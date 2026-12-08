@@ -7,10 +7,27 @@ RealitySim.registerSeason("big-brother", "bb23", {
   castSize: 16,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb23/first-last.jpg" },
   cast: [
+    { first: "Xavier", last: "Prather", photo: "assets/big-brother/bb23/xavier-prather.jpg" },
+    { first: "Derek", last: "Frazier", photo: "assets/big-brother/bb23/derek-frazier.jpg" },
+    { first: "Azah", last: "Awasum", photo: "assets/big-brother/bb23/azah-awasum.jpg" },
+    { first: "Kyland", last: "Young", photo: "assets/big-brother/bb23/kyland-young.jpg" },
+    { first: "Hannah", last: "Chaddha", photo: "assets/big-brother/bb23/hannah-chaddha.jpg" },
+    { first: "Tiffany", last: "Mitchell", photo: "assets/big-brother/bb23/tiffany-mitchell.jpg" },
+    { first: "Alyssa", last: "Lopez", photo: "assets/big-brother/bb23/alyssa-lopez.jpg" },
+    { first: "Claire", last: "Rehfuss", photo: "assets/big-brother/bb23/claire-rehfuss.jpg" },
+    { first: "Sarah Beth", last: "Steagall", photo: "assets/big-brother/bb23/sarah-beth-steagall.jpg" },
+    { first: "Derek", last: "Xiao", photo: "assets/big-brother/bb23/derek-xiao.jpg" },
+    { first: "Britini", last: "D'Angelo", photo: "assets/big-brother/bb23/britini-dangelo.jpg" },
+    { first: "Christian", last: "Birkenberger", photo: "assets/big-brother/bb23/christian-birkenberger.jpg" },
+    { first: "Whitney", last: "Williams", photo: "assets/big-brother/bb23/whitney-williams.jpg" },
+    { first: "Brent", last: "Champagne", photo: "assets/big-brother/bb23/brent-champagne.jpg" },
+    { first: "Frenchie", last: "French", photo: "assets/big-brother/bb23/frenchie-french.jpg" },
+    { first: "Travis", last: "Long", photo: "assets/big-brother/bb23/travis-long.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
