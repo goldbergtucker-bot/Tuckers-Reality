@@ -24,7 +24,7 @@
      * opts: { cast, min, max, onSave(cast), onCancel(), onDefault() }
      */
     render: function (el, opts) {
-      var rows = opts.cast.map(function (c) { return { first: c.first, last: c.last, photo: c.photo || '' }; });
+      var rows = opts.cast.map(function (c) { return { first: c.first, last: c.last, photo: c.photo || '', gender: c.gender || '' }; });
       var min = opts.min || 4, max = opts.max || 24;
 
       function rowHtml(r, i) {
@@ -87,7 +87,7 @@
             seen[key] = 1;
             var ph = cleanPhoto(rows[i].photo);
             if (ph === null) return draw('The photo for ' + f + ' must be a web address (https://...) or a path inside your site.');
-            out.push({ first: f, last: l, photo: ph });
+            out.push({ first: f, last: l, photo: ph, gender: rows[i].gender || '' });
           }
           if (out.length < min || out.length > max) return draw('A cast needs between ' + min + ' and ' + max + ' houseguests.');
           return opts.onSave(out);
