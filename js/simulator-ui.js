@@ -193,7 +193,7 @@
     ev.groups.forEach(function (g) {
       if (g.label) html += '<div class="group-label">' + esc(g.label) + '</div>';
       html += rowsHtml(g.hgs);
-      if (g.note) html += '<div class="event-text event-note"><p>' + g.note + '</p></div>';
+      if (g.note) html += '<div class="event-text event-note">' + [].concat(g.note).map(function (n) { return '<p>' + n + '</p>'; }).join('') + '</div>';
     });
     if (ev.type === 'otherStats') html += tableOtherStats();
     if (ev.type === 'votingChart') html += tableVotingChart();
