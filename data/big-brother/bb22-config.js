@@ -12,22 +12,22 @@ RealitySim.registerSeason("big-brother", "bb22", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb22/first-last.jpg" },
   cast: [
-    { first: "Cody", last: "Calafiore", photo: "assets/big-brother/seasons/bb22/cody-calafiore.jpg" },
-    { first: "Enzo", last: "Palumbo", photo: "assets/big-brother/seasons/bb22/enzo-palumbo.jpg" },
-    { first: "Nicole", last: "Franzel", photo: "assets/big-brother/seasons/bb22/nicole-franzel.jpg" },
-    { first: "Christmas", last: "Abbott", photo: "assets/big-brother/seasons/bb22/christmas-abbott.jpg" },
-    { first: "Memphis", last: "Garrett", photo: "assets/big-brother/seasons/bb22/memphis-garrett.jpg" },
-    { first: "Tyler", last: "Crispen", photo: "assets/big-brother/seasons/bb22/tyler-crispen.jpg" },
-    { first: "Dani", last: "Briones", photo: "assets/big-brother/seasons/bb22/dani-briones.jpg" },
-    { first: "David", last: "Alexander", photo: "assets/big-brother/seasons/bb22/david-alexander.jpg" },
-    { first: "Kevin", last: "Campbell", photo: "assets/big-brother/seasons/bb22/kevin-campbell.jpg" },
-    { first: "Da'Vonne", last: "Rogers", photo: "assets/big-brother/seasons/bb22/davonne-rogers.jpg" },
-    { first: "Ian", last: "Terry", photo: "assets/big-brother/seasons/bb22/ian-terry.jpg" },
-    { first: "Bayleigh", last: "Dayton", photo: "assets/big-brother/seasons/bb22/bayleigh-dayton.jpg" },
-    { first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb22/kaysar-ridha.jpg" },
-    { first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb22/janelle-pierzina.jpg" },
-    { first: "Nicole", last: "Anthony", photo: "assets/big-brother/seasons/bb22/nicole-anthony.jpg" },
-    { first: "Keesha", last: "Smith", photo: "assets/big-brother/seasons/bb22/keesha-smith.jpg" }
+    { gender: "m", first: "Cody", last: "Calafiore", photo: "assets/big-brother/seasons/bb22/cody-calafiore.jpg" },
+    { gender: "m", first: "Enzo", last: "Palumbo", photo: "assets/big-brother/seasons/bb22/enzo-palumbo.jpg" },
+    { gender: "f", first: "Nicole", last: "Franzel", photo: "assets/big-brother/seasons/bb22/nicole-franzel.jpg" },
+    { gender: "f", first: "Christmas", last: "Abbott", photo: "assets/big-brother/seasons/bb22/christmas-abbott.jpg" },
+    { gender: "m", first: "Memphis", last: "Garrett", photo: "assets/big-brother/seasons/bb22/memphis-garrett.jpg" },
+    { gender: "m", first: "Tyler", last: "Crispen", photo: "assets/big-brother/seasons/bb22/tyler-crispen.jpg" },
+    { gender: "f", first: "Dani", last: "Briones", photo: "assets/big-brother/seasons/bb22/dani-briones.jpg" },
+    { gender: "m", first: "David", last: "Alexander", photo: "assets/big-brother/seasons/bb22/david-alexander.jpg" },
+    { gender: "m", first: "Kevin", last: "Campbell", photo: "assets/big-brother/seasons/bb22/kevin-campbell.jpg" },
+    { gender: "f", first: "Da'Vonne", last: "Rogers", photo: "assets/big-brother/seasons/bb22/davonne-rogers.jpg" },
+    { gender: "m", first: "Ian", last: "Terry", photo: "assets/big-brother/seasons/bb22/ian-terry.jpg" },
+    { gender: "f", first: "Bayleigh", last: "Dayton", photo: "assets/big-brother/seasons/bb22/bayleigh-dayton.jpg" },
+    { gender: "m", first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb22/kaysar-ridha.jpg" },
+    { gender: "f", first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb22/janelle-pierzina.jpg" },
+    { gender: "f", first: "Nicole", last: "Anthony", photo: "assets/big-brother/seasons/bb22/nicole-anthony.jpg" },
+    { gender: "f", first: "Keesha", last: "Smith", photo: "assets/big-brother/seasons/bb22/keesha-smith.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
