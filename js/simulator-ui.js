@@ -16,7 +16,7 @@
   /* ---------------- keys / persistence ---------------- */
   function key(k) { return 'bb.' + S.seasonId + '.' + k; }
   function castSig() {
-    return RS.hashString(JSON.stringify(S.cast.map(function (c) { return [c.first, c.last, c.photo || '']; })) + '|' + JSON.stringify(S.options || {})).toString(36);
+    return RS.hashString(JSON.stringify(S.cast.map(function (c) { return [c.first, c.last, c.photo || '']; })) + '|' + JSON.stringify(S.options || {}) + '|' + JSON.stringify(S.social || {}) + '|' + JSON.stringify(S.toggles || {})).toString(36);
   }
   function saveProgress() {
     Store().set(key('progress'), { seed: S.seed, revealed: S.revealed, view: S.view, sig: castSig() });
@@ -41,11 +41,20 @@
     return defaultCast();
   }
 
+  /* ---------------- social settings ---------------- */
+  function loadSocial() {
+    var stored = Store().get(key('social'), null);
+    S.socialSource = stored ? 'custom' : (S.config.social ? 'season' : 'none');
+    S.social = stored || JSON.parse(JSON.stringify(S.config.social || {}));
+    S.toggles = Store().get(key('toggles'), null) || { logic: true, events: true };
+  }
+
   /* ---------------- simulate ---------------- */
   function simulate() {
     S.error = null;
     try {
-      S.result = RS.simulateBigBrother({ config: S.config, title: S.entry.title }, S.cast, { seed: S.seed, format: S.options });
+      S.result = RS.simulateBigBrother({ config: S.config, title: S.entry.title }, S.cast,
+        { seed: S.seed, format: S.options, social: S.social, logic: S.toggles.logic, events: S.toggles.events });
     } catch (e) {
       S.result = null;
       S.error = e.message;
@@ -58,6 +67,7 @@
   }
   function restart(newSeed, msg) {
     S.cast = currentCast();
+    loadSocial();
     S.options = Store().get(key('options'), {}) || {};
     S.seed = newSeed ? RS.newSeed() : S.seed;
     S.revealed = 0; S.view = 0; S.mode = 'event';
@@ -157,7 +167,15 @@
         (S.castSource === 'custom' ? '<a data-sim-action="defaultcast">Use Default Cast</a><span class="sep">|</span>' : '') +
         '<a data-sim-action="editcast">Edit Cast</a><span class="sep">|</span><a data-sim-action="randomcast">Random Cast</a><span class="sep">|</span><a data-sim-action="advanced">Advanced Options</a><br>' +
         '<span class="note">Cast: ' + (S.castSource === 'custom' ? 'Custom' : S.castSource === 'default' ? 'Season Cast' : 'Placeholder Houseguests') +
-        ' (' + S.cast.length + ')  ·  Jury: ' + (S.result.jurySize || 'None') + '  ·  Style: The simulator decides all outcomes.</span></div>';
+        ' (' + S.cast.length + ')  ·  Jury: ' + (S.result.jurySize || 'None') + '  ·  Style: The simulator decides all outcomes.</span><br>' +
+        '<a data-sim-action="social" data-mode="alliances">Alliances</a><span class="sep">|</span>' +
+        '<a data-sim-action="social" data-mode="relationships">Relationships</a><span class="sep">|</span>' +
+        '<a data-sim-action="social" data-mode="popularity">Popularity</a><span class="sep">|</span>' +
+        '<a data-sim-action="social" data-mode="profiles">Profiles</a><br>' +
+        'Logic: <a data-sim-action="toggle" data-toggle="logic">' + (S.toggles.logic ? 'Included' : 'Excluded') + '</a><span class="sep">|</span>' +
+        'House Events: <a data-sim-action="toggle" data-toggle="events">' + (S.toggles.events ? 'Included' : 'Excluded') + '</a>' +
+        (S.socialSource === 'custom' ? '<span class="sep">|</span><a data-sim-action="socialreset">Use Default Social Settings</a>' : '') +
+        '</div>';
       if (S.castSource === 'placeholder') html += '<p class="event-text" style="font-weight:normal">This season\'s cast hasn\'t been added yet, so numbered placeholder houseguests are being used. Use Edit Cast or Random Cast to play with names now.</p>';
       return html;
     }
@@ -165,6 +183,7 @@
     ev.groups.forEach(function (g) {
       if (g.label) html += '<div class="group-label">' + esc(g.label) + '</div>';
       html += rowsHtml(g.hgs);
+      if (g.note) html += '<div class="event-text event-note"><p>' + g.note + '</p></div>';
     });
     if (ev.type === 'otherStats') html += tableOtherStats();
     if (ev.type === 'votingChart') html += tableVotingChart();
@@ -262,6 +281,8 @@
       heading = 'Advanced Options'; body = advancedHtml();
     } else if (S.mode === 'saves') {
       heading = 'Your Seasons'; body = savesHtml();
+    } else if (S.mode === 'social') {
+      heading = { alliances: 'Alliances', relationships: 'Relationships', popularity: 'Popularity', profiles: 'Profiles' }[S.socialMode];
     } else {
       heading = S.result.events[S.view].heading;
       body = eventHtml(S.view);
@@ -276,6 +297,18 @@
       (S.flash ? '<div class="flash">' + esc(S.flash) + '</div>' : '') +
       '<div id="view">' + body + '</div>' + proceed +
       '<div class="bottom-nav">' + RS.Nav.topNavHtml('sim', { seasonsHref: seasonsHref() }) + '</div>';
+    if (S.result && S.mode === 'social') {
+      RS.SocialEditor.render(doc.getElementById('view'), {
+        mode: S.socialMode, cast: S.cast, social: S.social,
+        onMode: function (m) {
+          S.socialMode = m;
+          var tb = doc.querySelectorAll('#main .title-stack .title-box')[1];
+          if (tb) tb.textContent = { alliances: 'Alliances', relationships: 'Relationships', popularity: 'Popularity', profiles: 'Profiles' }[m];
+        },
+        onSave: function (social) { Store().set(key('social'), social); restart(true, 'Settings saved. The season has been re-simulated.'); },
+        onCancel: function () { S.mode = 'event'; S.flash = ''; render(); }
+      });
+    }
     if (S.result && S.mode === 'editCast') {
       RS.CastEditor.render(doc.getElementById('view'), {
         cast: S.cast, min: 4, max: 24,
@@ -324,7 +357,8 @@
     } else {
       Store().addSave({
         show: S.show.id, season: S.seasonId, title: S.entry.title, seed: S.seed, sig: castSig(),
-        cast: S.cast, castSource: S.castSource, options: S.options, revealed: S.revealed, view: S.view,
+        cast: S.cast, castSource: S.castSource, options: S.options, social: S.social, socialSource: S.socialSource, toggles: S.toggles,
+        revealed: S.revealed, view: S.view,
         totalEvents: S.result.events.length
       });
     }
@@ -336,6 +370,9 @@
     S.cast = currentCast();
     if (save.castSource === 'placeholder' || save.castSource === 'default') S.cast = save.cast; // keep saved names even if defaults changed
     S.options = save.options || {};
+    if (save.socialSource === 'custom') Store().set(key('social'), save.social); else Store().remove(key('social'));
+    Store().set(key('toggles'), save.toggles || { logic: true, events: true });
+    loadSocial();
     S.seed = save.seed; S.revealed = save.revealed; S.view = save.view; S.mode = 'event';
     simulate(); saveProgress();
     S.flash = 'Loaded saved season from ' + new Date(save.savedAt).toLocaleString() + '.';
@@ -357,6 +394,7 @@
     var seed = doc.getElementById('adv-seed').value.trim();
     S.options = o;
     S.cast = currentCast();
+    loadSocial();
     S.seed = seed || RS.newSeed();
     S.revealed = 0; S.view = 0; S.mode = 'event';
     simulate(); saveProgress();
@@ -384,6 +422,13 @@
       case 'randomcast': return randomCast();
       case 'defaultcast': Store().remove(key('cast')); return restart(true, 'Default cast restored.');
       case 'advanced': S.mode = 'advanced'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'social': S.mode = 'social'; S.socialMode = t.getAttribute('data-mode'); S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'toggle': {
+        var tg = t.getAttribute('data-toggle'); S.toggles[tg] = !S.toggles[tg];
+        Store().set(key('toggles'), S.toggles);
+        return restart(true, (tg === 'logic' ? 'Logic ' : 'House events ') + (S.toggles[tg] ? 'included.' : 'excluded.') + ' The season has been re-simulated.');
+      }
+      case 'socialreset': Store().remove(key('social')); return restart(true, 'Default social settings restored.');
       case 'advapply': return applyAdvanced();
       case 'advreset': Store().remove(key('options')); return restart(false, 'Season rules restored.');
       case 'saves': S.mode = 'saves'; S.flash = ''; render(); global.scrollTo(0, 0); return;
@@ -436,6 +481,7 @@
 
         S.cast = currentCast();
         S.options = Store().get(key('options'), {}) || {};
+        loadSocial();
         var prog = Store().get(key('progress'), null);
         if (prog && prog.sig === castSig()) {
           S.seed = prog.seed; S.revealed = prog.revealed; S.view = prog.view;
