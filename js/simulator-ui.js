@@ -31,7 +31,7 @@
   }
   function defaultCast() {
     var c = (S.config.cast || []).filter(function (x) { return x && x.first; });
-    if (c.length >= 4) return c.map(function (x) { return { first: x.first, last: x.last || '', photo: x.photo || '' }; });
+    if (c.length >= 4) return c.map(function (x) { return { first: x.first, last: x.last || '', photo: x.photo || '', gender: x.gender || '' }; });
     return placeholderCast(Number(S.config.castSize) || 16);
   }
   function currentCast() {
@@ -136,7 +136,7 @@
       html += '<td class="' + (h === R.winner ? 'win' : (!h.juror && h.placement > 2 ? 'out' : '')) + '">' + fin + '</td></tr>';
     });
     html += '<tr><td class="left">Evicted</td>' + rounds.map(function (r) {
-      return '<td>' + esc(shortName(r.evicted)) + '<br>' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally[1] + '</td>';
+      return '<td>' + esc(shortName(r.evicted)) + '<br>' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally.slice(1).join('-') + '</td>';
     }).join('') + '<td>' + esc(shortName(R.winner)) + '<br>' + (R.jurySize ? R.winner.stats.juryVotes + '-' + R.runnerUp.stats.juryVotes : '') + '</td></tr>';
     return html + '</table></div><p class="event-text" style="font-weight:normal">* = tie broken by the Head of Household</p>';
   }
@@ -148,10 +148,11 @@
           '</td><td>' + esc(r.evicted.name) + ' (1-0)</td></tr>';
         return;
       }
-      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + esc(r.hoh.name) + '</td><td>' +
+      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + esc(r.hoh.name) + (r.dethroned ? ' (dethroned ' + esc(r.dethroned.name) + ')' : '') + '</td><td>' +
         esc(r.initialNoms.map(function (x) { return x.name; }).join(', ')) + '</td><td>' + esc(r.pov.name) + '</td><td>' +
-        (r.saved ? esc(r.saved.name) : 'Not used') + '</td><td>' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
-        '</td><td>' + esc(r.evicted.name) + ' (' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally[1] + ')</td></tr>';
+        ((r.savedList || (r.saved ? [r.saved] : [])).length ? esc((r.savedList || [r.saved]).map(function (x) { return x.name; }).join(', ')) : 'Not used') +
+        '</td><td>' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
+        '</td><td>' + esc(r.evicted.name) + ' (' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally.slice(1).join('-') + ')</td></tr>';
     });
     return html + '</table></div>';
   }
@@ -180,6 +181,7 @@
       return html;
     }
     if (ev.subtitle && ev.type !== 'houseStatus') html += '<div class="group-label">' + esc(ev.subtitle) + '</div>';
+    if (ev.desc) html += '<div class="comp-desc">' + esc(ev.desc) + '</div>';
     ev.groups.forEach(function (g) {
       if (g.label) html += '<div class="group-label">' + esc(g.label) + '</div>';
       html += rowsHtml(g.hgs);
@@ -284,7 +286,7 @@
     } else if (S.mode === 'social') {
       heading = { alliances: 'Alliances', relationships: 'Relationships', popularity: 'Popularity', profiles: 'Profiles' }[S.socialMode];
     } else {
-      heading = S.result.events[S.view].heading;
+      heading = S.result.events[S.view].title || S.result.events[S.view].heading;
       body = eventHtml(S.view);
     }
     var last = S.result ? S.result.events.length - 1 : 0;
