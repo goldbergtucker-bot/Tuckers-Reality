@@ -813,7 +813,7 @@
       var place = active().length + 1;
       evicted.placement = place;
       evicted.evictedIn = round.label;
-      evicted.voteRecord = tie ? counts[0] + '*-' + counts.slice(1).join('-') : (voters.length ? countStr : '0-0');
+      evicted.voteRecord = tie ? (counts[0] + 1) + '-*' + counts.slice(1).join('-') : (voters.length ? countStr : '0-0');
       round.evicted = evicted; round.tally = counts; round.tie = tie;
       var isJuror = jurySize > 0 && place <= jurySize + 2;
       evicted.juror = isJuror;
@@ -984,22 +984,36 @@
         jv[finalists[0].id].length < jv[finalists[1].id].length ? finalists[1] :
           finalists[0]; // a tie can only happen with an even jury; the Final HoH wins it
       runnerUp = winner === finalists[0] ? finalists[1] : finalists[0];
-      push({ type: 'juryVotes', sidebar: 'Jury Votes', subtitle: 'Jury Votes',
-        groups: finalists.map(function (f) { return { label: 'Voted for ' + dn(f) + ' to Win', hgs: jv[f.id].map(function (j) { return card(j, []); }) }; }).filter(function (g) { return g.hgs.length; }),
-        text: ['The jury has voted ' + winner.stats.juryVotes + ' to ' + runnerUp.stats.juryVotes + '.'] });
     } else {
       var ps = finalists.map(function (f) { return f.social + threat(f) + rng() * 0.6; });
       winner = ps[0] >= ps[1] ? finalists[0] : finalists[1];
       runnerUp = winner === finalists[0] ? finalists[1] : finalists[0];
-      push({ type: 'juryVotes', sidebar: 'The Vote', subtitle: 'The Vote', groups: [{ hgs: finalists.map(function (f) { return card(f, [{ t: 'Finalist', cls: 'status-win' }]); }) }],
-        text: ['With no jury this season, the winner is decided by the final vote.'] });
     }
     winner.active = false; runnerUp.active = false;
     winner.placement = 1; runnerUp.placement = 2;
-    push({ type: 'winner', sidebar: 'The Winner', subtitle: 'The Winner',
-      groups: [{ hgs: [card(winner, [], { bare: true })] }],
-      text: [RS.esc(dn(winner)) + ' has won ' + RS.esc(season.title || 'Big Brother') + (jury.length ? ' by a vote of ' + winner.stats.juryVotes + ' to ' + runnerUp.stats.juryVotes : '') +
-        (config.prize ? ' and the grand prize of ' + RS.esc(config.prize) : '') + '!'] });
+    var seasonName = RS.esc(season.title || 'Big Brother');
+    var winGroups = [{ hgs: finalists.map(function (f) { return card(f, []); }), note: 'The final two wait for the winner to be revealed.' }];
+    if (jury.length) {
+      winGroups.push({ hgs: [], note: 'All of the votes are in.' });
+      var run = {}; finalists.forEach(function (f) { run[f.id] = 0; });
+      jury.forEach(function (j) {
+        run[j.juryVote.id]++;
+        winGroups.push({ hgs: [card(j, [], { bare: true }), card(j.juryVote, [], { bare: true })],
+          note: [RS.esc(dn(j)) + ' has voted for ' + RS.esc(dn(j.juryVote)) + ' to win.',
+            finalists.map(function (f) { return RS.esc(dn(f)) + ': <span class="tally-num">' + run[f.id] + '</span>'; }).join(' | ')] });
+      });
+    } else {
+      winGroups.push({ hgs: [], note: 'With no jury this season, the winner is decided by the final vote.' });
+    }
+    winGroups.push({ hgs: [card(winner, [], { bare: true })], note: ['Congratulations, ' + RS.esc(dn(winner)) + '!', 'You are the winner of ' + seasonName + '!'] });
+    winGroups.push({ hgs: [card(runnerUp, [], { bare: true, gray: true })], note: RS.esc(dn(runnerUp)) + ' finishes second.' });
+    push({ type: 'winner', sidebar: 'The Winner', title: 'The Winner', groups: winGroups, text: [] });
+    if (jury.length) {
+      push({ type: 'juryVotes', sidebar: 'Jury Votes', title: 'Jury Votes',
+        groups: [{ hgs: [], note: 'Let\'s see how all the jurors voted.' }].concat(jury.map(function (j) {
+          return { hgs: [card(j, [], { bare: true }), card(j.juryVote, [], { bare: true })], note: RS.esc(dn(j)) + ' voted for ' + RS.esc(dn(j.juryVote)) + ' to win.' };
+        })), text: [] });
+    }
     if (config.americasFavorite) {
       var afp = hgs.slice().sort(function (a, b) { return (b.pop + b.social * 0.2 + rng() * 0.25) - (a.pop + a.social * 0.2 + rng() * 0.25); });
       push({ type: 'afp', sidebar: 'America\'s Favorite', subtitle: 'America\'s Favorite Houseguest',
