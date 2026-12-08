@@ -12,20 +12,20 @@ RealitySim.registerSeason("big-brother", "bb7", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb7/first-last.jpg" },
   cast: [
-    { first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb7/mike-malin.jpg" },
-    { first: "Erika", last: "Landin", photo: "assets/big-brother/seasons/bb7/erika-landin.jpg" },
-    { first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb7/janelle-pierzina.jpg" },
-    { first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb7/will-kirby.jpg" },
-    { first: "George", last: "Boswell", photo: "assets/big-brother/seasons/bb7/george-boswell.jpg" },
-    { first: "Danielle", last: "Reyes", photo: "assets/big-brother/seasons/bb7/danielle-reyes.jpg" },
-    { first: "James", last: "Rhine", photo: "assets/big-brother/seasons/bb7/james-rhine.jpg" },
-    { first: "Howie", last: "Gordon", photo: "assets/big-brother/seasons/bb7/howie-gordon.jpg" },
-    { first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/seasons/bb7/marcellas-reynolds.jpg" },
-    { first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb7/kaysar-ridha.jpg" },
-    { first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb7/diane-henry.jpg" },
-    { first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb7/jase-wirey.jpg" },
-    { first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb7/nakomis-dedmon.jpg" },
-    { first: "Alison", last: "Irwin", photo: "assets/big-brother/seasons/bb7/alison-irwin.jpg" }
+    { gender: "m", first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb7/mike-malin.jpg" },
+    { gender: "f", first: "Erika", last: "Landin", photo: "assets/big-brother/seasons/bb7/erika-landin.jpg" },
+    { gender: "f", first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb7/janelle-pierzina.jpg" },
+    { gender: "m", first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb7/will-kirby.jpg" },
+    { gender: "m", first: "George", last: "Boswell", photo: "assets/big-brother/seasons/bb7/george-boswell.jpg" },
+    { gender: "f", first: "Danielle", last: "Reyes", photo: "assets/big-brother/seasons/bb7/danielle-reyes.jpg" },
+    { gender: "m", first: "James", last: "Rhine", photo: "assets/big-brother/seasons/bb7/james-rhine.jpg" },
+    { gender: "m", first: "Howie", last: "Gordon", photo: "assets/big-brother/seasons/bb7/howie-gordon.jpg" },
+    { gender: "m", first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/seasons/bb7/marcellas-reynolds.jpg" },
+    { gender: "m", first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb7/kaysar-ridha.jpg" },
+    { gender: "f", first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb7/diane-henry.jpg" },
+    { gender: "m", first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb7/jase-wirey.jpg" },
+    { gender: "f", first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb7/nakomis-dedmon.jpg" },
+    { gender: "f", first: "Alison", last: "Irwin", photo: "assets/big-brother/seasons/bb7/alison-irwin.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
