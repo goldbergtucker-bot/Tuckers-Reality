@@ -7,10 +7,24 @@ RealitySim.registerSeason("big-brother", "bb11", {
   castSize: 13,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb11/first-last.jpg" },
   cast: [
+    { first: "Jordan", last: "Lloyd", photo: "assets/big-brother/bb11/jordan-lloyd.jpg" },
+    { first: "Natalie", last: "Martinez", photo: "assets/big-brother/bb11/natalie-martinez.jpg" },
+    { first: "Kevin", last: "Campbell", photo: "assets/big-brother/bb11/kevin-campbell.jpg" },
+    { first: "Michele", last: "Noonan", photo: "assets/big-brother/bb11/michele-noonan.jpg" },
+    { first: "Jeff", last: "Schroeder", photo: "assets/big-brother/bb11/jeff-schroeder.jpg" },
+    { first: "Russell", last: "Kairouz", photo: "assets/big-brother/bb11/russell-kairouz.jpg" },
+    { first: "Lydia", last: "Tavera", photo: "assets/big-brother/bb11/lydia-tavera.jpg" },
+    { first: "Chima", last: "Simone", photo: "assets/big-brother/bb11/chima-simone.jpg" },
+    { first: "Jessie", last: "Godderz", photo: "assets/big-brother/bb11/jessie-godderz.jpg" },
+    { first: "Ronnie", last: "Talbott", photo: "assets/big-brother/bb11/ronnie-talbott.jpg" },
+    { first: "Casey", last: "Turner", photo: "assets/big-brother/bb11/casey-turner.jpg" },
+    { first: "Laura", last: "Crosby", photo: "assets/big-brother/bb11/laura-crosby.jpg" },
+    { first: "Braden", last: "Bacha", photo: "assets/big-brother/bb11/braden-bacha.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
