@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 206">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4f8b"/><stop offset=".6" stop-color="#ff9a5a"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>
+<rect width="312" height="206" fill="url(#sky)"/>
+<circle cx="156" cy="150" r="46" fill="#fff3c4" opacity=".85"/>
+<rect y="150" width="312" height="56" fill="#1d7f9e"/><path d="M0 162 h312 M0 176 h312 M0 190 h312" stroke="#7fd3e6" stroke-width="2" opacity=".6"/>
+<path d="M40 150 q4 -50 -6 -80" stroke="#2b1a12" stroke-width="5" fill="none"/>
+<path d="M34 70 q-26 -4 -36 14 M34 70 q20 -18 40 -6 M34 70 q-8 -24 -28 -26 M34 70 q14 -2 26 22" stroke="#1f5a2a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<text x="168" y="70" text-anchor="middle" font-family="'Brush Script MT', 'Segoe Script', cursive" font-size="54" fill="#fff" stroke="#b0124f" stroke-width="1.5">Love</text>
+<text x="168" y="118" text-anchor="middle" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="44" fill="#fff" stroke="#b0124f" stroke-width="1.5" letter-spacing="3" font-weight="bold" textLength="136" lengthAdjust="spacingAndGlyphs">ISLAND</text>
+<path d="M262 40 c-8 -12 -26 -4 -18 10 l18 18 l18 -18 c8 -14 -10 -22 -18 -10z" fill="#ff1f5a" stroke="#fff" stroke-width="2"/>
+</svg>
