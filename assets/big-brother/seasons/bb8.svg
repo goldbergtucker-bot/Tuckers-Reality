@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9a9a9"/></linearGradient></defs>
+<path d="M200 50 L240 18 L280 50 L280 112 L200 112 Z" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+<text x="240" y="98" text-anchor="middle" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="42" fill="#ffffff" stroke="#3a2600" stroke-width="1" font-weight="bold" textLength="19" lengthAdjust="spacingAndGlyphs">8</text>
+<text x="190" y="58" text-anchor="end" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="44" fill="url(#g)" stroke="#3a2600" stroke-width=".8" font-weight="bold" textLength="61" lengthAdjust="spacingAndGlyphs">BIG</text>
+<rect x="18" y="64" width="174" height="4" fill="url(#g)"/>
+<text x="190" y="114" text-anchor="end" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="48" fill="url(#g)" stroke="#3a2600" stroke-width=".8" font-weight="bold" textLength="155" lengthAdjust="spacingAndGlyphs">BROTHER</text></svg>
