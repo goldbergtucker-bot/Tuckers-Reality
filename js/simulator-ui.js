@@ -91,6 +91,8 @@
       c.lines.map(function (l) { return '<div class="line ' + (l.cls || '') + '">' + esc(l.t) + '</div>'; }).join('') +
       '</div>';
   }
+  function tieStr(r) { return r.tie ? (r.tally[0] + 1) + '-*' + r.tally.slice(1).join('-') : r.tally.join('-'); }
+
   function rowsHtml(cards) {
     var sizes = RS.rowSizes(cards.length, 6), i = 0, html = '<div class="hg-rows">';
     sizes.forEach(function (n) {
@@ -137,7 +139,7 @@
       html += '<td class="' + (h === R.winner ? 'win' : (!h.juror && h.placement > 2 ? 'out' : '')) + '">' + fin + '</td></tr>';
     });
     html += '<tr><td class="left">Evicted</td>' + rounds.map(function (r) {
-      return '<td>' + esc(shortName(r.evicted)) + '<br>' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally.slice(1).join('-') + '</td>';
+      return '<td>' + esc(shortName(r.evicted)) + '<br>' + tieStr(r) + '</td>';
     }).join('') + '<td>' + esc(shortName(R.winner)) + '<br>' + (R.jurySize ? R.winner.stats.juryVotes + '-' + R.runnerUp.stats.juryVotes : '') + '</td></tr>';
     return html + '</table></div><p class="event-text" style="font-weight:normal">* = tie broken by the Head of Household</p>';
   }
@@ -153,7 +155,7 @@
         esc(r.initialNoms.map(function (x) { return x.name; }).join(', ')) + '</td><td>' + esc(r.pov.name) + '</td><td>' +
         ((r.savedList || (r.saved ? [r.saved] : [])).length ? esc((r.savedList || [r.saved]).map(function (x) { return x.name; }).join(', ')) : 'Not used') +
         '</td><td>' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
-        '</td><td>' + esc(r.evicted.name) + ' (' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally.slice(1).join('-') + ')</td></tr>';
+        '</td><td>' + esc(r.evicted.name) + ' (' + tieStr(r) + ')</td></tr>';
     });
     return html + '</table></div>';
   }
