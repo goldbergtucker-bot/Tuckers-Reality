@@ -203,7 +203,10 @@
       curGroup = { label: label, kind: kind || 'week', events: [] };
       groups.push(curGroup);
     }
+    function tidy(t) { return typeof t === 'string' ? t.replace(/([^.])\.\.(?!\.)/g, '$1.') : t; } // "Derek F.." -> "Derek F."
     function push(ev) {
+      ev.text = (ev.text || []).map(tidy);
+      (ev.groups || []).forEach(function (g) { if (g.note) g.note = Array.isArray(g.note) ? g.note.map(tidy) : tidy(g.note); });
       ev.group = groups.length - 1;
       ev.heading = curGroup.label;
       events.push(ev);
@@ -382,7 +385,16 @@
       var pool = rng.shuffle(act);
       var size = Math.ceil(pool.length / count);
       var capGroups = [], captains = [];
-      for (var g = 0; g < count; g++) capGroups.push(pool.slice(g * size, (g + 1) * size));
+      var men = pool.filter(function (h) { return h.gender === 'm'; }), women = pool.filter(function (h) { return h.gender === 'f'; });
+      if (count % 2 === 0 && men.length + women.length === pool.length && men.length === women.length && men.length % (count / 2) === 0) {
+        // move-in groups are all men or all women, so half the captains are men and half are women
+        var per = men.length / (count / 2);
+        for (var gm = 0; gm < count / 2; gm++) capGroups.push(men.slice(gm * per, (gm + 1) * per));
+        for (var gw = 0; gw < count / 2; gw++) capGroups.push(women.slice(gw * per, (gw + 1) * per));
+        capGroups = rng.shuffle(capGroups);
+      } else {
+        for (var g = 0; g < count; g++) capGroups.push(pool.slice(g * size, (g + 1) * size));
+      }
       var capComp = compFrom(sp.teams.captainsComp, 'hoh');
       capGroups.forEach(function (grp) { if (grp.length) captains.push(compete(grp, capComp)[0]); });
       compEvent({ type: 'captains', sidebar: 'Team Captains', title: 'Team Captains', comp: capComp,
@@ -782,14 +794,14 @@
       var countStr = counts.join('-'), countWords = counts.join(' to ');
       var running = {}; finalNoms.forEach(function (n) { running[n.id] = 0; });
       function tallyLine() {
-        return '<span class="tally-line">' + finalNoms.map(function (n) {
+        return finalNoms.map(function (n) {
           return RS.esc(dn(n)) + ': <span class="tally-num">' + running[n.id] + '</span>';
-        }).join(' | ') + '</span>';
+        }).join(' | ');
       }
       var voteGroups = [{ hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominated houseguests wait as the other houseguests vote.' }];
       voters.forEach(function (v) {
         var t = round.votes[v.id]; running[t.id]++;
-        voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.' + tallyLine() });
+        voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.', tallyLine()] });
       });
       if (!voters.length) voteGroups.push({ hgs: [card(hoh, [], { bare: true }), card(evicted, [], { bare: true })], note: 'With no one else left to vote, ' + RS.esc(dn(hoh)) + ' votes to evict ' + RS.esc(dn(evicted)) + '.' });
       else if (tie) voteGroups.push({ hgs: [card(hoh, [], { bare: true }), card(evicted, [], { bare: true })],
