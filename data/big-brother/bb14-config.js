@@ -7,10 +7,27 @@ RealitySim.registerSeason("big-brother", "bb14", {
   castSize: 16,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb14/first-last.jpg" },
   cast: [
+    { first: "Ian", last: "Terry", photo: "assets/big-brother/bb14/ian-terry.jpg" },
+    { first: "Dan", last: "Gheesling", photo: "assets/big-brother/bb14/dan-gheesling.jpg" },
+    { first: "Danielle", last: "Murphree", photo: "assets/big-brother/bb14/danielle-murphree.jpg" },
+    { first: "Shane", last: "Meaney", photo: "assets/big-brother/bb14/shane-meaney.jpg" },
+    { first: "Jenn", last: "Arroyo", photo: "assets/big-brother/bb14/jenn-arroyo.jpg" },
+    { first: "Joe", last: "Arvin", photo: "assets/big-brother/bb14/joe-arvin.jpg" },
+    { first: "Frank", last: "Eudy", photo: "assets/big-brother/bb14/frank-eudy.jpg" },
+    { first: "Britney", last: "Haynes", photo: "assets/big-brother/bb14/britney-haynes.jpg" },
+    { first: "Ashley", last: "Iocco", photo: "assets/big-brother/bb14/ashley-iocco.jpg" },
+    { first: "Mike", last: "Malin", photo: "assets/big-brother/bb14/mike-malin.jpg" },
+    { first: "Wil", last: "Heuser", photo: "assets/big-brother/bb14/wil-heuser.jpg" },
+    { first: "Janelle", last: "Pierzina", photo: "assets/big-brother/bb14/janelle-pierzina.jpg" },
+    { first: "JoJo", last: "Spatafora", photo: "assets/big-brother/bb14/jojo-spatafora.jpg" },
+    { first: "Willie", last: "Hantz", photo: "assets/big-brother/bb14/willie-hantz.jpg" },
+    { first: "Kara", last: "Monaco", photo: "assets/big-brother/bb14/kara-monaco.jpg" },
+    { first: "Jodi", last: "Rollins", photo: "assets/big-brother/bb14/jodi-rollins.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
