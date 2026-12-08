@@ -40,7 +40,7 @@
 
       function draw(err) {
         el.innerHTML = '<div class="editor">' +
-          '<p class="help">Change names, paste a photo URL (or a path to an image in your site, e.g. <i>assets/big-brother/bb21/name.jpg</i>), and add or remove houseguests (' + min + '–' + max + '). ' +
+          '<p class="help">Change names, paste a photo URL (or a path to an image in your site, e.g. <i>assets/big-brother/seasons/bb21/name.jpg</i>), and add or remove houseguests (' + min + '–' + max + '). ' +
           'Saving starts a new simulation with this cast. Your cast is stored in this browser only.</p>' +
           (err ? '<p class="error">' + esc(err) + '</p>' : '') +
           '<table>' + rows.map(rowHtml).join('') + '</table>' +
