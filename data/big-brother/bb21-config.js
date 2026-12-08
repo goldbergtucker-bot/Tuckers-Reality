@@ -10,24 +10,24 @@ RealitySim.registerSeason("big-brother", "bb21", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb21/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb21/first-last.jpg" },
   cast: [
-    { first: "Jackson", last: "Michie", photo: "assets/big-brother/bb21/jackson-michie.jpg" },
-    { first: "Holly", last: "Allen", photo: "assets/big-brother/bb21/holly-allen.jpg" },
-    { first: "Nicole", last: "Anthony", photo: "assets/big-brother/bb21/nicole-anthony.jpg" },
-    { first: "Cliff", last: "Hogg III", photo: "assets/big-brother/bb21/cliff-hogg-iii.jpg" },
-    { first: "Tommy", last: "Bracco", photo: "assets/big-brother/bb21/tommy-bracco.jpg" },
-    { first: "Christie", last: "Murphy", photo: "assets/big-brother/bb21/christie-murphy.jpg" },
-    { first: "Jessica", last: "Milagros", photo: "assets/big-brother/bb21/jessica-milagros.jpg" },
-    { first: "Nick", last: "Maccarone", photo: "assets/big-brother/bb21/nick-maccarone.jpg" },
-    { first: "Analyse", last: "Talavera", photo: "assets/big-brother/bb21/analyse-talavera.jpg" },
-    { first: "Kathryn", last: "Dunn", photo: "assets/big-brother/bb21/kathryn-dunn.jpg" },
-    { first: "Jack", last: "Matthews", photo: "assets/big-brother/bb21/jack-matthews.jpg" },
-    { first: "Sam", last: "Smith", photo: "assets/big-brother/bb21/sam-smith.jpg" },
-    { first: "Isabella", last: "Wang", photo: "assets/big-brother/bb21/isabella-wang.jpg" },
-    { first: "Kemi", last: "Fakunle", photo: "assets/big-brother/bb21/kemi-fakunle.jpg" },
-    { first: "Ovi", last: "Kabir", photo: "assets/big-brother/bb21/ovi-kabir.jpg" },
-    { first: "David", last: "Alexander", photo: "assets/big-brother/bb21/david-alexander.jpg" }
+    { first: "Jackson", last: "Michie", photo: "assets/big-brother/seasons/bb21/jackson-michie.jpg" },
+    { first: "Holly", last: "Allen", photo: "assets/big-brother/seasons/bb21/holly-allen.jpg" },
+    { first: "Nicole", last: "Anthony", photo: "assets/big-brother/seasons/bb21/nicole-anthony.jpg" },
+    { first: "Cliff", last: "Hogg III", photo: "assets/big-brother/seasons/bb21/cliff-hogg-iii.jpg" },
+    { first: "Tommy", last: "Bracco", photo: "assets/big-brother/seasons/bb21/tommy-bracco.jpg" },
+    { first: "Christie", last: "Murphy", photo: "assets/big-brother/seasons/bb21/christie-murphy.jpg" },
+    { first: "Jessica", last: "Milagros", photo: "assets/big-brother/seasons/bb21/jessica-milagros.jpg" },
+    { first: "Nick", last: "Maccarone", photo: "assets/big-brother/seasons/bb21/nick-maccarone.jpg" },
+    { first: "Analyse", last: "Talavera", photo: "assets/big-brother/seasons/bb21/analyse-talavera.jpg" },
+    { first: "Kathryn", last: "Dunn", photo: "assets/big-brother/seasons/bb21/kathryn-dunn.jpg" },
+    { first: "Jack", last: "Matthews", photo: "assets/big-brother/seasons/bb21/jack-matthews.jpg" },
+    { first: "Sam", last: "Smith", photo: "assets/big-brother/seasons/bb21/sam-smith.jpg" },
+    { first: "Isabella", last: "Wang", photo: "assets/big-brother/seasons/bb21/isabella-wang.jpg" },
+    { first: "Kemi", last: "Fakunle", photo: "assets/big-brother/seasons/bb21/kemi-fakunle.jpg" },
+    { first: "Ovi", last: "Kabir", photo: "assets/big-brother/seasons/bb21/ovi-kabir.jpg" },
+    { first: "David", last: "Alexander", photo: "assets/big-brother/seasons/bb21/david-alexander.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.

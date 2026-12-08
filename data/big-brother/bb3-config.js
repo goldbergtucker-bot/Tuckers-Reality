@@ -10,20 +10,20 @@ RealitySim.registerSeason("big-brother", "bb3", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb3/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb3/first-last.jpg" },
   cast: [
-    { first: "Lisa", last: "Donahue", photo: "assets/big-brother/bb3/lisa-donahue.jpg" },
-    { first: "Danielle", last: "Reyes", photo: "assets/big-brother/bb3/danielle-reyes.jpg" },
-    { first: "Jason", last: "Guy", photo: "assets/big-brother/bb3/jason-guy.jpg" },
-    { first: "Amy", last: "Crews", photo: "assets/big-brother/bb3/amy-crews.jpg" },
-    { first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/bb3/marcellas-reynolds.jpg" },
-    { first: "Roddy", last: "Mancuso", photo: "assets/big-brother/bb3/roddy-mancuso.jpg" },
-    { first: "Gerry", last: "Lancaster", photo: "assets/big-brother/bb3/gerry-lancaster.jpg" },
-    { first: "Kiki", last: "Berti", photo: "assets/big-brother/bb3/kiki-berti.jpg" },
-    { first: "Josh", last: "Feinberg", photo: "assets/big-brother/bb3/josh-feinberg.jpg" },
-    { first: "Eric", last: "Ouellette", photo: "assets/big-brother/bb3/eric-ouellette.jpg" },
-    { first: "Tonya", last: "Paoni", photo: "assets/big-brother/bb3/tonya-paoni.jpg" },
-    { first: "Lori", last: "Olson", photo: "assets/big-brother/bb3/lori-olson.jpg" }
+    { first: "Lisa", last: "Donahue", photo: "assets/big-brother/seasons/bb3/lisa-donahue.jpg" },
+    { first: "Danielle", last: "Reyes", photo: "assets/big-brother/seasons/bb3/danielle-reyes.jpg" },
+    { first: "Jason", last: "Guy", photo: "assets/big-brother/seasons/bb3/jason-guy.jpg" },
+    { first: "Amy", last: "Crews", photo: "assets/big-brother/seasons/bb3/amy-crews.jpg" },
+    { first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/seasons/bb3/marcellas-reynolds.jpg" },
+    { first: "Roddy", last: "Mancuso", photo: "assets/big-brother/seasons/bb3/roddy-mancuso.jpg" },
+    { first: "Gerry", last: "Lancaster", photo: "assets/big-brother/seasons/bb3/gerry-lancaster.jpg" },
+    { first: "Kiki", last: "Berti", photo: "assets/big-brother/seasons/bb3/kiki-berti.jpg" },
+    { first: "Josh", last: "Feinberg", photo: "assets/big-brother/seasons/bb3/josh-feinberg.jpg" },
+    { first: "Eric", last: "Ouellette", photo: "assets/big-brother/seasons/bb3/eric-ouellette.jpg" },
+    { first: "Tonya", last: "Paoni", photo: "assets/big-brother/seasons/bb3/tonya-paoni.jpg" },
+    { first: "Lori", last: "Olson", photo: "assets/big-brother/seasons/bb3/lori-olson.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.

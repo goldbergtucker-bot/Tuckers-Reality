@@ -10,24 +10,24 @@ RealitySim.registerSeason("big-brother", "bb15", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb15/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb15/first-last.jpg" },
   cast: [
-    { first: "Andy", last: "Herren", photo: "assets/big-brother/bb15/andy-herren.jpg" },
-    { first: "GinaMarie", last: "Zimmerman", photo: "assets/big-brother/bb15/ginamarie-zimmerman.jpg" },
-    { first: "Spencer", last: "Clawson", photo: "assets/big-brother/bb15/spencer-clawson.jpg" },
-    { first: "McCrae", last: "Olson", photo: "assets/big-brother/bb15/mccrae-olson.jpg" },
-    { first: "Judd", last: "Daugherty", photo: "assets/big-brother/bb15/judd-daugherty.jpg" },
-    { first: "Elissa", last: "Slater", photo: "assets/big-brother/bb15/elissa-slater.jpg" },
-    { first: "Amanda", last: "Zuckerman", photo: "assets/big-brother/bb15/amanda-zuckerman.jpg" },
-    { first: "Aaryn", last: "Gries", photo: "assets/big-brother/bb15/aaryn-gries.jpg" },
-    { first: "Helen", last: "Kim", photo: "assets/big-brother/bb15/helen-kim.jpg" },
-    { first: "Jessie", last: "Kowalski", photo: "assets/big-brother/bb15/jessie-kowalski.jpg" },
-    { first: "Candice", last: "Stewart", photo: "assets/big-brother/bb15/candice-stewart.jpg" },
-    { first: "Howard", last: "Overby", photo: "assets/big-brother/bb15/howard-overby.jpg" },
-    { first: "Kaitlin", last: "Barnaby", photo: "assets/big-brother/bb15/kaitlin-barnaby.jpg" },
-    { first: "Jeremy", last: "McGuire", photo: "assets/big-brother/bb15/jeremy-mcguire.jpg" },
-    { first: "Nick", last: "Uhas", photo: "assets/big-brother/bb15/nick-uhas.jpg" },
-    { first: "David", last: "Girton", photo: "assets/big-brother/bb15/david-girton.jpg" }
+    { first: "Andy", last: "Herren", photo: "assets/big-brother/seasons/bb15/andy-herren.jpg" },
+    { first: "GinaMarie", last: "Zimmerman", photo: "assets/big-brother/seasons/bb15/ginamarie-zimmerman.jpg" },
+    { first: "Spencer", last: "Clawson", photo: "assets/big-brother/seasons/bb15/spencer-clawson.jpg" },
+    { first: "McCrae", last: "Olson", photo: "assets/big-brother/seasons/bb15/mccrae-olson.jpg" },
+    { first: "Judd", last: "Daugherty", photo: "assets/big-brother/seasons/bb15/judd-daugherty.jpg" },
+    { first: "Elissa", last: "Slater", photo: "assets/big-brother/seasons/bb15/elissa-slater.jpg" },
+    { first: "Amanda", last: "Zuckerman", photo: "assets/big-brother/seasons/bb15/amanda-zuckerman.jpg" },
+    { first: "Aaryn", last: "Gries", photo: "assets/big-brother/seasons/bb15/aaryn-gries.jpg" },
+    { first: "Helen", last: "Kim", photo: "assets/big-brother/seasons/bb15/helen-kim.jpg" },
+    { first: "Jessie", last: "Kowalski", photo: "assets/big-brother/seasons/bb15/jessie-kowalski.jpg" },
+    { first: "Candice", last: "Stewart", photo: "assets/big-brother/seasons/bb15/candice-stewart.jpg" },
+    { first: "Howard", last: "Overby", photo: "assets/big-brother/seasons/bb15/howard-overby.jpg" },
+    { first: "Kaitlin", last: "Barnaby", photo: "assets/big-brother/seasons/bb15/kaitlin-barnaby.jpg" },
+    { first: "Jeremy", last: "McGuire", photo: "assets/big-brother/seasons/bb15/jeremy-mcguire.jpg" },
+    { first: "Nick", last: "Uhas", photo: "assets/big-brother/seasons/bb15/nick-uhas.jpg" },
+    { first: "David", last: "Girton", photo: "assets/big-brother/seasons/bb15/david-girton.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.

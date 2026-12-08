@@ -10,20 +10,20 @@ RealitySim.registerSeason("big-brother", "bb2", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb2/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb2/first-last.jpg" },
   cast: [
-    { first: "Will", last: "Kirby", photo: "assets/big-brother/bb2/will-kirby.jpg" },
-    { first: "Nicole", last: "Schaffrich", photo: "assets/big-brother/bb2/nicole-schaffrich.jpg" },
-    { first: "Monica", last: "Bailey", photo: "assets/big-brother/bb2/monica-bailey.jpg" },
-    { first: "Hardy", last: "Ames-Hill", photo: "assets/big-brother/bb2/hardy-ames-hill.jpg" },
-    { first: "Bunky", last: "Miller", photo: "assets/big-brother/bb2/bunky-miller.jpg" },
-    { first: "Krista", last: "Stegall", photo: "assets/big-brother/bb2/krista-stegall.jpg" },
-    { first: "Kent", last: "Blackwelder", photo: "assets/big-brother/bb2/kent-blackwelder.jpg" },
-    { first: "Mike", last: "Malin", photo: "assets/big-brother/bb2/mike-malin.jpg" },
-    { first: "Shannon", last: "Dragoo", photo: "assets/big-brother/bb2/shannon-dragoo.jpg" },
-    { first: "Autumn", last: "Daly", photo: "assets/big-brother/bb2/autumn-daly.jpg" },
-    { first: "Sheryl", last: "Braxton", photo: "assets/big-brother/bb2/sheryl-braxton.jpg" },
-    { first: "Justin", last: "Sebik", photo: "assets/big-brother/bb2/justin-sebik.jpg" }
+    { first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb2/will-kirby.jpg" },
+    { first: "Nicole", last: "Schaffrich", photo: "assets/big-brother/seasons/bb2/nicole-schaffrich.jpg" },
+    { first: "Monica", last: "Bailey", photo: "assets/big-brother/seasons/bb2/monica-bailey.jpg" },
+    { first: "Hardy", last: "Ames-Hill", photo: "assets/big-brother/seasons/bb2/hardy-ames-hill.jpg" },
+    { first: "Bunky", last: "Miller", photo: "assets/big-brother/seasons/bb2/bunky-miller.jpg" },
+    { first: "Krista", last: "Stegall", photo: "assets/big-brother/seasons/bb2/krista-stegall.jpg" },
+    { first: "Kent", last: "Blackwelder", photo: "assets/big-brother/seasons/bb2/kent-blackwelder.jpg" },
+    { first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb2/mike-malin.jpg" },
+    { first: "Shannon", last: "Dragoo", photo: "assets/big-brother/seasons/bb2/shannon-dragoo.jpg" },
+    { first: "Autumn", last: "Daly", photo: "assets/big-brother/seasons/bb2/autumn-daly.jpg" },
+    { first: "Sheryl", last: "Braxton", photo: "assets/big-brother/seasons/bb2/sheryl-braxton.jpg" },
+    { first: "Justin", last: "Sebik", photo: "assets/big-brother/seasons/bb2/justin-sebik.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.

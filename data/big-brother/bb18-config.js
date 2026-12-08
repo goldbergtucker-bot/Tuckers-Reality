@@ -10,24 +10,24 @@ RealitySim.registerSeason("big-brother", "bb18", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb18/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb18/first-last.jpg" },
   cast: [
-    { first: "Nicole", last: "Franzel", photo: "assets/big-brother/bb18/nicole-franzel.jpg" },
-    { first: "Paul", last: "Abrahamian", photo: "assets/big-brother/bb18/paul-abrahamian.jpg" },
-    { first: "James", last: "Huling", photo: "assets/big-brother/bb18/james-huling.jpg" },
-    { first: "Corey", last: "Brooks", photo: "assets/big-brother/bb18/corey-brooks.jpg" },
-    { first: "Victor", last: "Arroyo", photo: "assets/big-brother/bb18/victor-arroyo.jpg" },
-    { first: "Natalie", last: "Negrotti", photo: "assets/big-brother/bb18/natalie-negrotti.jpg" },
-    { first: "Michelle", last: "Meyer", photo: "assets/big-brother/bb18/michelle-meyer.jpg" },
-    { first: "Paulie", last: "Calafiore", photo: "assets/big-brother/bb18/paulie-calafiore.jpg" },
-    { first: "Bridgette", last: "Dunning", photo: "assets/big-brother/bb18/bridgette-dunning.jpg" },
-    { first: "Zakiyah", last: "Everette", photo: "assets/big-brother/bb18/zakiyah-everette.jpg" },
-    { first: "Da'Vonne", last: "Rogers", photo: "assets/big-brother/bb18/davonne-rogers.jpg" },
-    { first: "Frank", last: "Eudy", photo: "assets/big-brother/bb18/frank-eudy.jpg" },
-    { first: "Tiffany", last: "Rousso", photo: "assets/big-brother/bb18/tiffany-rousso.jpg" },
-    { first: "Bronte", last: "D'Acquisto", photo: "assets/big-brother/bb18/bronte-dacquisto.jpg" },
-    { first: "Jozea", last: "Flores", photo: "assets/big-brother/bb18/jozea-flores.jpg" },
-    { first: "Glenn", last: "Garcia", photo: "assets/big-brother/bb18/glenn-garcia.jpg" }
+    { first: "Nicole", last: "Franzel", photo: "assets/big-brother/seasons/bb18/nicole-franzel.jpg" },
+    { first: "Paul", last: "Abrahamian", photo: "assets/big-brother/seasons/bb18/paul-abrahamian.jpg" },
+    { first: "James", last: "Huling", photo: "assets/big-brother/seasons/bb18/james-huling.jpg" },
+    { first: "Corey", last: "Brooks", photo: "assets/big-brother/seasons/bb18/corey-brooks.jpg" },
+    { first: "Victor", last: "Arroyo", photo: "assets/big-brother/seasons/bb18/victor-arroyo.jpg" },
+    { first: "Natalie", last: "Negrotti", photo: "assets/big-brother/seasons/bb18/natalie-negrotti.jpg" },
+    { first: "Michelle", last: "Meyer", photo: "assets/big-brother/seasons/bb18/michelle-meyer.jpg" },
+    { first: "Paulie", last: "Calafiore", photo: "assets/big-brother/seasons/bb18/paulie-calafiore.jpg" },
+    { first: "Bridgette", last: "Dunning", photo: "assets/big-brother/seasons/bb18/bridgette-dunning.jpg" },
+    { first: "Zakiyah", last: "Everette", photo: "assets/big-brother/seasons/bb18/zakiyah-everette.jpg" },
+    { first: "Da'Vonne", last: "Rogers", photo: "assets/big-brother/seasons/bb18/davonne-rogers.jpg" },
+    { first: "Frank", last: "Eudy", photo: "assets/big-brother/seasons/bb18/frank-eudy.jpg" },
+    { first: "Tiffany", last: "Rousso", photo: "assets/big-brother/seasons/bb18/tiffany-rousso.jpg" },
+    { first: "Bronte", last: "D'Acquisto", photo: "assets/big-brother/seasons/bb18/bronte-dacquisto.jpg" },
+    { first: "Jozea", last: "Flores", photo: "assets/big-brother/seasons/bb18/jozea-flores.jpg" },
+    { first: "Glenn", last: "Garcia", photo: "assets/big-brother/seasons/bb18/glenn-garcia.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.

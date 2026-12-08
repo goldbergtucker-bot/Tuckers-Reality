@@ -10,21 +10,21 @@ RealitySim.registerSeason("big-brother", "bb10", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb10/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb10/first-last.jpg" },
   cast: [
-    { first: "Dan", last: "Gheesling", photo: "assets/big-brother/bb10/dan-gheesling.jpg" },
-    { first: "Memphis", last: "Garrett", photo: "assets/big-brother/bb10/memphis-garrett.jpg" },
-    { first: "Jerry", last: "MacDonald", photo: "assets/big-brother/bb10/jerry-macdonald.jpg" },
-    { first: "Keesha", last: "Smith", photo: "assets/big-brother/bb10/keesha-smith.jpg" },
-    { first: "Renny", last: "Martyn", photo: "assets/big-brother/bb10/renny-martyn.jpg" },
-    { first: "Bryan", last: "Ollie", photo: "assets/big-brother/bb10/bryan-ollie.jpg" },
-    { first: "Michelle", last: "Costa", photo: "assets/big-brother/bb10/michelle-costa.jpg" },
-    { first: "April", last: "Dowling", photo: "assets/big-brother/bb10/april-dowling.jpg" },
-    { first: "Libra", last: "Thompson", photo: "assets/big-brother/bb10/libra-thompson.jpg" },
-    { first: "Jessie", last: "Godderz", photo: "assets/big-brother/bb10/jessie-godderz.jpg" },
-    { first: "Angie", last: "Swindell", photo: "assets/big-brother/bb10/angie-swindell.jpg" },
-    { first: "Steven", last: "Daigle", photo: "assets/big-brother/bb10/steven-daigle.jpg" },
-    { first: "Brian", last: "Hart", photo: "assets/big-brother/bb10/brian-hart.jpg" }
+    { first: "Dan", last: "Gheesling", photo: "assets/big-brother/seasons/bb10/dan-gheesling.jpg" },
+    { first: "Memphis", last: "Garrett", photo: "assets/big-brother/seasons/bb10/memphis-garrett.jpg" },
+    { first: "Jerry", last: "MacDonald", photo: "assets/big-brother/seasons/bb10/jerry-macdonald.jpg" },
+    { first: "Keesha", last: "Smith", photo: "assets/big-brother/seasons/bb10/keesha-smith.jpg" },
+    { first: "Renny", last: "Martyn", photo: "assets/big-brother/seasons/bb10/renny-martyn.jpg" },
+    { first: "Bryan", last: "Ollie", photo: "assets/big-brother/seasons/bb10/bryan-ollie.jpg" },
+    { first: "Michelle", last: "Costa", photo: "assets/big-brother/seasons/bb10/michelle-costa.jpg" },
+    { first: "April", last: "Dowling", photo: "assets/big-brother/seasons/bb10/april-dowling.jpg" },
+    { first: "Libra", last: "Thompson", photo: "assets/big-brother/seasons/bb10/libra-thompson.jpg" },
+    { first: "Jessie", last: "Godderz", photo: "assets/big-brother/seasons/bb10/jessie-godderz.jpg" },
+    { first: "Angie", last: "Swindell", photo: "assets/big-brother/seasons/bb10/angie-swindell.jpg" },
+    { first: "Steven", last: "Daigle", photo: "assets/big-brother/seasons/bb10/steven-daigle.jpg" },
+    { first: "Brian", last: "Hart", photo: "assets/big-brother/seasons/bb10/brian-hart.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.

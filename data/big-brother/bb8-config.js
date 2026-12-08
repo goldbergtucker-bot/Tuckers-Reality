@@ -10,22 +10,22 @@ RealitySim.registerSeason("big-brother", "bb8", {
   // Photos: put each image at the path shown (square, about 160x160). Missing photos
   // automatically show a generated portrait instead.
   // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/bb8/first-last.jpg" },
+  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb8/first-last.jpg" },
   cast: [
-    { first: "Dick", last: "Donato", photo: "assets/big-brother/bb8/dick-donato.jpg" },
-    { first: "Daniele", last: "Donato", photo: "assets/big-brother/bb8/daniele-donato.jpg" },
-    { first: "Zach", last: "Swerdzewski", photo: "assets/big-brother/bb8/zach-swerdzewski.jpg" },
-    { first: "Jameka", last: "Cameron", photo: "assets/big-brother/bb8/jameka-cameron.jpg" },
-    { first: "Eric", last: "Stein", photo: "assets/big-brother/bb8/eric-stein.jpg" },
-    { first: "Jessica", last: "Hughbanks", photo: "assets/big-brother/bb8/jessica-hughbanks.jpg" },
-    { first: "Amber", last: "Siyavus", photo: "assets/big-brother/bb8/amber-siyavus.jpg" },
-    { first: "Jen", last: "Johnson", photo: "assets/big-brother/bb8/jen-johnson.jpg" },
-    { first: "Dustin", last: "Erikstrup", photo: "assets/big-brother/bb8/dustin-erikstrup.jpg" },
-    { first: "Kail", last: "Harbick", photo: "assets/big-brother/bb8/kail-harbick.jpg" },
-    { first: "Nick", last: "Starcevic", photo: "assets/big-brother/bb8/nick-starcevic.jpg" },
-    { first: "Mike", last: "Dutz", photo: "assets/big-brother/bb8/mike-dutz.jpg" },
-    { first: "Joe", last: "Barber", photo: "assets/big-brother/bb8/joe-barber.jpg" },
-    { first: "Carol", last: "Journey", photo: "assets/big-brother/bb8/carol-journey.jpg" }
+    { first: "Dick", last: "Donato", photo: "assets/big-brother/seasons/bb8/dick-donato.jpg" },
+    { first: "Daniele", last: "Donato", photo: "assets/big-brother/seasons/bb8/daniele-donato.jpg" },
+    { first: "Zach", last: "Swerdzewski", photo: "assets/big-brother/seasons/bb8/zach-swerdzewski.jpg" },
+    { first: "Jameka", last: "Cameron", photo: "assets/big-brother/seasons/bb8/jameka-cameron.jpg" },
+    { first: "Eric", last: "Stein", photo: "assets/big-brother/seasons/bb8/eric-stein.jpg" },
+    { first: "Jessica", last: "Hughbanks", photo: "assets/big-brother/seasons/bb8/jessica-hughbanks.jpg" },
+    { first: "Amber", last: "Siyavus", photo: "assets/big-brother/seasons/bb8/amber-siyavus.jpg" },
+    { first: "Jen", last: "Johnson", photo: "assets/big-brother/seasons/bb8/jen-johnson.jpg" },
+    { first: "Dustin", last: "Erikstrup", photo: "assets/big-brother/seasons/bb8/dustin-erikstrup.jpg" },
+    { first: "Kail", last: "Harbick", photo: "assets/big-brother/seasons/bb8/kail-harbick.jpg" },
+    { first: "Nick", last: "Starcevic", photo: "assets/big-brother/seasons/bb8/nick-starcevic.jpg" },
+    { first: "Mike", last: "Dutz", photo: "assets/big-brother/seasons/bb8/mike-dutz.jpg" },
+    { first: "Joe", last: "Barber", photo: "assets/big-brother/seasons/bb8/joe-barber.jpg" },
+    { first: "Carol", last: "Journey", photo: "assets/big-brother/seasons/bb8/carol-journey.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
