@@ -1,0 +1,12 @@
+Big Brother 1 houseguest photos. Use exactly these file names (.jpg):
+
+eddie-mcgee.jpg   (Eddie McGee)
+josh-souza.jpg   (Josh Souza)
+curtis-kin.jpg   (Curtis Kin)
+jamie-kern.jpg   (Jamie Kern)
+george-boswell.jpg   (George Boswell)
+cassandra-waldon.jpg   (Cassandra Waldon)
+brittany-petros.jpg   (Brittany Petros)
+karen-fowler.jpg   (Karen Fowler)
+jean-jordan.jpg   (Jean Jordan)
+william-collins.jpg   (William Collins)
