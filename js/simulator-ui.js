@@ -85,8 +85,8 @@
   }
   function cardHtml(c) {
     var h = S.result.byId[c.id];
-    return '<div class="hg' + (c.gray ? ' gray' : '') + '">' + photoOf(h) +
-      '<div class="name">' + esc(h.name) + '</div>' +
+    return '<div class="hg' + (c.gray ? ' gray' : '') + (c.noName ? ' bare' : '') + '">' + photoOf(h) +
+      (c.noName ? '' : '<div class="name">' + esc(h.name) + '</div>') +
       c.lines.map(function (l) { return '<div class="line ' + (l.cls || '') + '">' + esc(l.t) + '</div>'; }).join('') +
       '</div>';
   }
@@ -157,6 +157,13 @@
     return html + '</table></div>';
   }
 
+  /* Title box text: the page name (e.g. "Nomination Ceremony"); House Status pages show the week */
+  function evHeading(ev) {
+    if (ev.title) return ev.title;
+    if (ev.type === 'houseStatus') return ev.heading;
+    if (ev.type === 'twist') return 'The Twist';
+    return ev.subtitle || ev.heading;
+  }
   function eventHtml(idx) {
     var ev = S.result.events[idx];
     var html = '';
@@ -180,7 +187,7 @@
       if (S.castSource === 'placeholder') html += '<p class="event-text" style="font-weight:normal">This season\'s cast hasn\'t been added yet, so numbered placeholder houseguests are being used. Use Edit Cast or Random Cast to play with names now.</p>';
       return html;
     }
-    if (ev.subtitle && ev.type !== 'houseStatus') html += '<div class="group-label">' + esc(ev.subtitle) + '</div>';
+    if (ev.subtitle && ev.type !== 'houseStatus' && ev.subtitle !== evHeading(ev)) html += '<div class="group-label">' + esc(ev.subtitle) + '</div>';
     if (ev.desc) html += '<div class="comp-desc">' + esc(ev.desc) + '</div>';
     ev.groups.forEach(function (g) {
       if (g.label) html += '<div class="group-label">' + esc(g.label) + '</div>';
@@ -286,7 +293,7 @@
     } else if (S.mode === 'social') {
       heading = { alliances: 'Alliances', relationships: 'Relationships', popularity: 'Popularity', profiles: 'Profiles' }[S.socialMode];
     } else {
-      heading = S.result.events[S.view].title || S.result.events[S.view].heading;
+      heading = evHeading(S.result.events[S.view]);
       body = eventHtml(S.view);
     }
     var last = S.result ? S.result.events.length - 1 : 0;
