@@ -47,6 +47,7 @@
 .hg.gray .photo { filter: grayscale(1); }
 .hg.bare { margin-bottom: 4px; }
 .event-note { margin-top: -2px; font-weight: normal; font-size: 13.5px; }
+.event-note p { margin: 0 0 14px; }
 .hg .name { color: #fff; }
 .hg .line { color: #fff; }
 .hg .line.status-hoh  { color: var(--active); }
@@ -168,3 +169,7 @@ a.hg.se-toggle.selected .name { color: var(--link); }
 .se-mini { display: inline-flex; flex-direction: column; align-items: center; width: 70px; font-size: 10.5px; font-weight: bold; }
 .se-mini img.thumb { width: 40px; height: 40px; }
 .se-new { margin-top: 18px; border-top: 1px solid rgba(255,255,255,.25); padding-top: 6px; }
+
+/* eviction vote tally */
+
+.tally-num { color: var(--link); font-weight: bold; }
