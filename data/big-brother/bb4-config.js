@@ -7,10 +7,24 @@ RealitySim.registerSeason("big-brother", "bb4", {
   castSize: 13,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb4/first-last.jpg" },
   cast: [
+    { first: "Jun", last: "Song", photo: "assets/big-brother/bb4/jun-song.jpg" },
+    { first: "Alison", last: "Irwin", photo: "assets/big-brother/bb4/alison-irwin.jpg" },
+    { first: "Robert", last: "Roman", photo: "assets/big-brother/bb4/robert-roman.jpg" },
+    { first: "Erika", last: "Landin", photo: "assets/big-brother/bb4/erika-landin.jpg" },
+    { first: "Jee", last: "Choe", photo: "assets/big-brother/bb4/jee-choe.jpg" },
+    { first: "Jack", last: "Owens", photo: "assets/big-brother/bb4/jack-owens.jpg" },
+    { first: "Justin", last: "Giovinco", photo: "assets/big-brother/bb4/justin-giovinco.jpg" },
+    { first: "Nathan", last: "Marlow", photo: "assets/big-brother/bb4/nathan-marlow.jpg" },
+    { first: "Dana", last: "Varela", photo: "assets/big-brother/bb4/dana-varela.jpg" },
+    { first: "David", last: "Lane", photo: "assets/big-brother/bb4/david-lane.jpg" },
+    { first: "Michelle", last: "Maradie", photo: "assets/big-brother/bb4/michelle-maradie.jpg" },
+    { first: "Amanda", last: "Craig", photo: "assets/big-brother/bb4/amanda-craig.jpg" },
+    { first: "Scott", last: "Weintraub", photo: "assets/big-brother/bb4/scott-weintraub.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
