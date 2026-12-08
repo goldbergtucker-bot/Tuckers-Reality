@@ -1,0 +1,451 @@
+/* ==========================================================================
+   simulator-ui.js — the Big Brother simulator page.
+   Left: season logo + week/event sidebar.  Centre: houseguests and results,
+   PROCEED.  Right: site logo, news, save/load and menus.
+   Progress (seed + position) is saved per season, so a refresh resumes.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  var RS = global.RealitySim = global.RealitySim || {};
+  var doc = global.document;
+  var esc = function (s) { return RS.esc(s); };
+  var Store = function () { return RS.Storage; };
+
+  var S = {};   // page state
+
+  /* ---------------- keys / persistence ---------------- */
+  function key(k) { return 'bb.' + S.seasonId + '.' + k; }
+  function castSig() {
+    return RS.hashString(JSON.stringify(S.cast.map(function (c) { return [c.first, c.last, c.photo || '']; })) + '|' + JSON.stringify(S.options || {})).toString(36);
+  }
+  function saveProgress() {
+    Store().set(key('progress'), { seed: S.seed, revealed: S.revealed, view: S.view, sig: castSig() });
+    refreshSavedLine();
+  }
+
+  /* ---------------- cast resolution ---------------- */
+  function placeholderCast(n) {
+    var out = [];
+    for (var i = 1; i <= n; i++) out.push({ first: 'Houseguest', last: String(i), photo: '' });
+    return out;
+  }
+  function defaultCast() {
+    var c = (S.config.cast || []).filter(function (x) { return x && x.first; });
+    if (c.length >= 4) return c.map(function (x) { return { first: x.first, last: x.last || '', photo: x.photo || '' }; });
+    return placeholderCast(Number(S.config.castSize) || 16);
+  }
+  function currentCast() {
+    var custom = Store().get(key('cast'), null);
+    if (custom && custom.length >= 4) { S.castSource = 'custom'; return custom; }
+    S.castSource = (S.config.cast || []).length >= 4 ? 'default' : 'placeholder';
+    return defaultCast();
+  }
+
+  /* ---------------- simulate ---------------- */
+  function simulate() {
+    S.error = null;
+    try {
+      S.result = RS.simulateBigBrother({ config: S.config, title: S.entry.title }, S.cast, { seed: S.seed, format: S.options });
+    } catch (e) {
+      S.result = null;
+      S.error = e.message;
+    }
+    if (S.result) {
+      var last = S.result.events.length - 1;
+      S.revealed = Math.max(0, Math.min(S.revealed || 0, last));
+      S.view = Math.max(0, Math.min(S.view || 0, S.revealed));
+    }
+  }
+  function restart(newSeed, msg) {
+    S.cast = currentCast();
+    S.options = Store().get(key('options'), {}) || {};
+    S.seed = newSeed ? RS.newSeed() : S.seed;
+    S.revealed = 0; S.view = 0; S.mode = 'event';
+    simulate();
+    saveProgress();
+    S.flash = msg || '';
+    render();
+  }
+
+  /* ---------------- rendering helpers ---------------- */
+  function photoOf(h) {
+    var fb = RS.placeholderPhoto(h.first, h.last);
+    var src = RS.CastEditor.cleanPhoto(h.photo) || fb;
+    return '<img class="photo" src="' + esc(src) + '" data-fallback="' + esc(fb) + '" alt="' + esc(h.name) + '" loading="lazy">';
+  }
+  function cardHtml(c) {
+    var h = S.result.byId[c.id];
+    return '<div class="hg' + (c.gray ? ' gray' : '') + '">' + photoOf(h) +
+      '<div class="name">' + esc(h.name) + '</div>' +
+      c.lines.map(function (l) { return '<div class="line ' + (l.cls || '') + '">' + esc(l.t) + '</div>'; }).join('') +
+      '</div>';
+  }
+  function rowsHtml(cards) {
+    var sizes = RS.rowSizes(cards.length, 6), i = 0, html = '<div class="hg-rows">';
+    sizes.forEach(function (n) {
+      html += '<div class="hg-row">' + cards.slice(i, i + n).map(cardHtml).join('') + '</div>';
+      i += n;
+    });
+    return html + '</div>';
+  }
+
+  function tableOtherStats() {
+    var hs = S.result.houseguests.slice().sort(function (a, b) { return a.placement - b.placement; });
+    var html = '<div class="sim-table-wrap"><table class="sim-table"><tr><th>Houseguest</th><th>Place</th><th>HoH Wins</th><th>PoV Wins</th>' +
+      '<th>Times Nominated</th><th>Saved by Veto</th><th>Eviction Votes Against</th><th>Veto Comps Played</th><th>Jury Votes</th></tr>';
+    hs.forEach(function (h) {
+      html += '<tr><td class="left">' + esc(h.name) + '</td><td>' + (h.placement === 1 ? 'Winner' : RS.ordinal(h.placement)) + '</td><td>' + h.stats.hoh +
+        '</td><td>' + h.stats.pov + '</td><td>' + h.stats.noms + '</td><td>' + h.stats.saved + '</td><td>' + h.stats.votesAgainst +
+        '</td><td>' + h.stats.vetoPlayed + '</td><td>' + (h.placement <= 2 && S.result.jurySize ? h.stats.juryVotes : '—') + '</td></tr>';
+    });
+    return html + '</table></div>';
+  }
+  // first names in the chart, unless two houseguests share one
+  function shortName(h) {
+    var dup = S.result.houseguests.filter(function (x) { return x.first === h.first; }).length > 1;
+    return dup ? h.name : h.first;
+  }
+  function tableVotingChart() {
+    var R = S.result, rounds = R.rounds;
+    var hs = R.houseguests.slice().sort(function (a, b) { return a.placement - b.placement; });
+    var html = '<div class="sim-table-wrap"><table class="sim-table"><tr><th></th>' +
+      rounds.map(function (r) { return '<th>' + esc(r.label) + '</th>'; }).join('') + '<th>Finale</th></tr>';
+    hs.forEach(function (h) {
+      html += '<tr><td class="left">' + esc(h.name) + '</td>';
+      var out = false;
+      rounds.forEach(function (r) {
+        var cls = '', txt = '';
+        if (out) { cls = 'out'; }
+        else if (r.hoh === h) { cls = 'hoh'; txt = r.final3 ? esc(shortName(r.evicted)) : 'Head of Household'; }
+        else if (r.finalNoms.indexOf(h) >= 0) { cls = 'nom'; txt = 'Nominated'; }
+        else if (r.votes[h.id]) txt = esc(shortName(r.votes[h.id]));
+        if (r.evicted === h) { out = true; cls = 'nom'; txt = 'Evicted'; }
+        html += '<td class="' + cls + '">' + txt + '</td>';
+      });
+      var fin = h.placement <= 2 ? (h === R.winner ? 'Winner' : 'Runner Up') : (h.juror && h.juryVote ? esc(shortName(h.juryVote)) : '');
+      html += '<td class="' + (h === R.winner ? 'win' : (!h.juror && h.placement > 2 ? 'out' : '')) + '">' + fin + '</td></tr>';
+    });
+    html += '<tr><td class="left">Evicted</td>' + rounds.map(function (r) {
+      return '<td>' + esc(shortName(r.evicted)) + '<br>' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally[1] + '</td>';
+    }).join('') + '<td>' + esc(shortName(R.winner)) + '<br>' + (R.jurySize ? R.winner.stats.juryVotes + '-' + R.runnerUp.stats.juryVotes : '') + '</td></tr>';
+    return html + '</table></div><p class="event-text" style="font-weight:normal">* = tie broken by the Head of Household</p>';
+  }
+  function tableWeekSummary() {
+    var html = '<div class="sim-table-wrap"><table class="sim-table"><tr><th>Week</th><th>Head of Household</th><th>Nominations</th><th>Veto Winner</th><th>Veto Used On</th><th>Final Nominees</th><th>Evicted</th></tr>';
+    S.result.rounds.forEach(function (r) {
+      if (r.final3) {
+        html += '<tr><td>Final 3</td><td>' + esc(r.hoh.name) + '</td><td colspan="4">' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
+          '</td><td>' + esc(r.evicted.name) + ' (1-0)</td></tr>';
+        return;
+      }
+      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + esc(r.hoh.name) + '</td><td>' +
+        esc(r.initialNoms.map(function (x) { return x.name; }).join(', ')) + '</td><td>' + esc(r.pov.name) + '</td><td>' +
+        (r.saved ? esc(r.saved.name) : 'Not used') + '</td><td>' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
+        '</td><td>' + esc(r.evicted.name) + ' (' + r.tally[0] + (r.tie ? '*' : '') + '-' + r.tally[1] + ')</td></tr>';
+    });
+    return html + '</table></div>';
+  }
+
+  function eventHtml(idx) {
+    var ev = S.result.events[idx];
+    var html = '';
+    if (idx === 0) {
+      // Week 1 opening screen: "The Cast"
+      html += '<div class="group-label">The Cast</div>';
+      html += rowsHtml(S.result.houseguests.map(function (h) { return { id: h.id, lines: [] }; }));
+      html += '<div class="sim-links">' +
+        (S.castSource === 'custom' ? '<a data-sim-action="defaultcast">Use Default Cast</a><span class="sep">|</span>' : '') +
+        '<a data-sim-action="editcast">Edit Cast</a><span class="sep">|</span><a data-sim-action="randomcast">Random Cast</a><span class="sep">|</span><a data-sim-action="advanced">Advanced Options</a><br>' +
+        '<span class="note">Cast: ' + (S.castSource === 'custom' ? 'Custom' : S.castSource === 'default' ? 'Season Cast' : 'Placeholder Houseguests') +
+        ' (' + S.cast.length + ')  ·  Jury: ' + (S.result.jurySize || 'None') + '  ·  Style: The simulator decides all outcomes.</span></div>';
+      if (S.castSource === 'placeholder') html += '<p class="event-text" style="font-weight:normal">This season\'s cast hasn\'t been added yet, so numbered placeholder houseguests are being used. Use Edit Cast or Random Cast to play with names now.</p>';
+      return html;
+    }
+    if (ev.subtitle && ev.type !== 'houseStatus') html += '<div class="group-label">' + esc(ev.subtitle) + '</div>';
+    ev.groups.forEach(function (g) {
+      if (g.label) html += '<div class="group-label">' + esc(g.label) + '</div>';
+      html += rowsHtml(g.hgs);
+    });
+    if (ev.type === 'otherStats') html += tableOtherStats();
+    if (ev.type === 'votingChart') html += tableVotingChart();
+    if (ev.type === 'weekSummary') html += tableWeekSummary();
+    if (ev.text && ev.text.length) html += '<div class="event-text">' + ev.text.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div>';
+    return html;
+  }
+
+  /* ---------------- sidebar ---------------- */
+  function weekNavHtml() {
+    var R = S.result;
+    if (!R) return '';
+    var viewGroup = R.events[S.view].group;
+    return R.groups.map(function (g, gi) {
+      var first = g.events[0];
+      var unlocked = first <= S.revealed;
+      var isCurrent = S.mode === 'event' && gi === viewGroup;
+      var expand = isCurrent || (g.kind === 'stats' && unlocked);
+      var label = unlocked
+        ? '<a class="wk' + (isCurrent ? ' current' : '') + '" data-go="' + first + '">' + esc(g.label) + '</a>'
+        : '<span class="wk locked">' + esc(g.label) + '</span>';
+      var evs = '';
+      if (expand) {
+        evs = '<div class="events">' + g.events.map(function (ei) {
+          var ev = R.events[ei];
+          var lbl = ei === 0 ? 'House Status' : ev.sidebar;
+          if (ei > S.revealed) return '<span class="ev locked">' + esc(lbl) + '</span>';
+          return '<a class="ev' + (S.mode === 'event' && ei === S.view ? ' current' : '') + '" data-go="' + ei + '">' + esc(lbl) + '</a>';
+        }).join('') + '</div>';
+      }
+      return '<div class="wk-block">' + label + evs + '</div>';
+    }).join('');
+  }
+
+  function savePanelHtml() {
+    return '<div class="panel menu-panel" id="save-panel">' +
+      '<div class="menu-text"><span class="saved-line">Saved: </span><span id="saved-flag" class="saved-no">No</span></div>' +
+      '<a data-sim-action="save">Save Season</a>' +
+      '<a data-sim-action="load">Load Season</a>' +
+      '<a data-sim-action="saves">Your Seasons</a>' +
+      '<a data-sim-action="advanced">Advanced Options</a></div>';
+  }
+  function matchingSave() {
+    var sig = castSig();
+    return Store().listSaves().filter(function (s) { return s.season === S.seasonId && s.seed === S.seed && s.sig === sig; })[0] || null;
+  }
+  function refreshSavedLine() {
+    var el = doc.getElementById('saved-flag');
+    if (!el) return;
+    var m = S.result && matchingSave();
+    var yes = !!(m && m.revealed === S.revealed);
+    el.textContent = yes ? 'Yes' : 'No';
+    el.className = yes ? 'saved-yes' : 'saved-no';
+  }
+
+  /* ---------------- other centre views ---------------- */
+  function advancedHtml() {
+    var f = RS.resolveBBFormat(S.config, S.options);
+    var o = S.options || {};
+    return '<div class="editor"><p class="help">These options override this season\'s rules in your browser only. ' +
+      'Applying them starts the season over. Leave a box empty to use the season\'s own setting.</p>' +
+      '<div class="form-grid">' +
+      '<label>Simulation seed</label><input type="text" id="adv-seed" value="' + esc(S.seed) + '">' +
+      '<label>Jury size</label><input type="number" id="adv-jury" min="0" max="' + (S.cast.length - 2) + '" value="' + esc(o.jurySize != null ? o.jurySize : '') + '" placeholder="' + esc(f.jurySize == null ? 'auto' : f.jurySize) + '">' +
+      '<label>Veto players</label><input type="number" id="adv-veto" min="3" max="12" value="' + esc(o.vetoPlayers != null ? o.vetoPlayers : '') + '" placeholder="' + esc(f.vetoPlayers) + '">' +
+      '<label>Double Eviction after week(s)</label><input type="text" id="adv-de" value="' + esc(o.doubleEvictions ? o.doubleEvictions.join(', ') : '') + '" placeholder="' + esc((f.doubleEvictions || []).join(', ') || 'none') + '">' +
+      '<label>Luxury Comp week(s)</label><input type="text" id="adv-lux" value="' + esc(o.luxuryCompWeeks ? o.luxuryCompWeeks.join(', ') : '') + '" placeholder="' + esc((f.luxuryCompWeeks || []).join(', ') || 'none') + '">' +
+      '<label>Final HoH parts (1 or 3)</label><input type="number" id="adv-fhoh" min="1" max="3" step="2" value="' + esc(o.finalHohParts != null ? o.finalHohParts : '') + '" placeholder="' + esc(f.finalHohParts) + '">' +
+      '</div><div class="actions"><a data-sim-action="advapply">Apply &amp; Re-Simulate</a> | <a data-sim-action="advreset">Use Season Rules</a> | <a data-sim-action="back">Cancel</a></div></div>';
+  }
+  function savesHtml() {
+    var saves = Store().listSaves();
+    if (!saves.length) return '<p class="event-text" style="font-weight:normal">You haven\'t saved any seasons yet. Use <b>Save Season</b> to keep one.</p><div class="sim-links"><a data-sim-action="back">Back</a></div>';
+    return '<div class="saves-list">' + saves.map(function (s) {
+      var d = new Date(s.savedAt);
+      var where = s.revealed >= (s.totalEvents || 1) - 1 ? 'Finished' : 'In progress';
+      return '<div class="save"><div><div>' + esc(s.title) + '</div><div class="meta">' + esc(d.toLocaleString()) + ' · ' + where + ' · ' + esc(s.cast.length) + ' houseguests</div></div>' +
+        '<div><a data-load-save="' + esc(s.id) + '">Load</a> | <a data-delete-save="' + esc(s.id) + '" style="color:var(--danger)">Delete</a></div></div>';
+    }).join('') + '</div><div class="sim-links"><a data-sim-action="back">Back</a></div>';
+  }
+
+  /* ---------------- main render ---------------- */
+  function render() {
+    var left = doc.getElementById('left-col'), main = doc.getElementById('main');
+    left.innerHTML = '<a class="panel logo-panel" href="show.html?show=' + encodeURIComponent(S.show.id) + '"><img src="' + esc(S.entry.logo) + '" alt="' + esc(S.entry.title) + '" data-fallback="' + esc(S.index.sidebarLogo || 'assets/logos/coming-soon.svg') + '"></a>' +
+      '<nav class="panel week-nav">' + weekNavHtml() + '</nav>';
+
+    var heading = '', body = '';
+    if (!S.result) {
+      heading = 'Error';
+      body = '<p class="event-text">This season could not be simulated: ' + esc(S.error || 'unknown error') + '</p><div class="sim-links"><a data-sim-action="editcast">Edit Cast</a><span class="sep">|</span><a data-sim-action="defaultcast">Use Default Cast</a></div>';
+    } else if (S.mode === 'editCast') {
+      heading = 'Edit Cast';
+    } else if (S.mode === 'advanced') {
+      heading = 'Advanced Options'; body = advancedHtml();
+    } else if (S.mode === 'saves') {
+      heading = 'Your Seasons'; body = savesHtml();
+    } else {
+      heading = S.result.events[S.view].heading;
+      body = eventHtml(S.view);
+    }
+    var last = S.result ? S.result.events.length - 1 : 0;
+    var proceed = '';
+    if (S.result && S.mode === 'event') {
+      proceed = S.view < last ? '<a class="proceed" data-sim-action="proceed">Proceed.</a>'
+        : '<span class="proceed disabled">End of Season.</span><div class="sim-links"><a data-sim-action="resim">Re-Simulate</a></div>';
+    }
+    main.innerHTML = '<div class="title-stack"><div class="title-box">' + esc(S.entry.title) + '</div><div class="title-box">' + esc(heading) + '</div></div>' +
+      (S.flash ? '<div class="flash">' + esc(S.flash) + '</div>' : '') +
+      '<div id="view">' + body + '</div>' + proceed +
+      '<div class="bottom-nav">' + RS.Nav.topNavHtml('sim', { seasonsHref: seasonsHref() }) + '</div>';
+    if (S.result && S.mode === 'editCast') {
+      RS.CastEditor.render(doc.getElementById('view'), {
+        cast: S.cast, min: 4, max: 24,
+        onSave: function (cast) { Store().set(key('cast'), cast); restart(true, 'New cast saved. The season has been re-simulated.'); },
+        onCancel: function () { S.mode = 'event'; S.flash = ''; render(); },
+        onDefault: function () { Store().remove(key('cast')); restart(true, 'Default cast restored.'); }
+      });
+    }
+    refreshSavedLine();
+  }
+  function seasonsHref() { return 'show.html?show=' + encodeURIComponent(S.show.id); }
+
+  /* ---------------- actions ---------------- */
+  function go(idx) {
+    if (!S.result || idx > S.revealed || idx < 0) return;
+    S.mode = 'event'; S.view = idx; S.flash = '';
+    saveProgress(); render();
+    global.scrollTo(0, 0);
+  }
+  function proceed() {
+    if (!S.result) return;
+    var last = S.result.events.length - 1;
+    if (S.mode !== 'event') { S.mode = 'event'; render(); return; }
+    if (S.view < S.revealed) S.view++;
+    else if (S.revealed < last) { S.revealed++; S.view = S.revealed; }
+    S.flash = '';
+    saveProgress(); render();
+    global.scrollTo(0, 0);
+  }
+  function randomCast() {
+    var size = S.cast.length;
+    var pool = (RS.BB_CAST_POOL || []).concat(S.config.cast || []);
+    var seen = {}, uniq = [];
+    pool.forEach(function (p) { var k = (p.first + ' ' + (p.last || '')).toLowerCase(); if (!seen[k] && p.first) { seen[k] = 1; uniq.push(p); } });
+    var picks = RS.makeRng(RS.newSeed()).shuffle(uniq).slice(0, size).map(function (p) { return { first: p.first, last: p.last || '', photo: p.photo || '' }; });
+    var n = picks.length;
+    while (picks.length < size) picks.push({ first: 'Houseguest', last: String(++n), photo: '' });
+    Store().set(key('cast'), picks);
+    restart(true, 'Random cast generated from the cast pool.');
+  }
+  function saveSeason() {
+    var existing = matchingSave(), saves = Store().listSaves();
+    if (existing) {
+      saves.forEach(function (s) { if (s.id === existing.id) { s.revealed = S.revealed; s.view = S.view; s.savedAt = new Date().toISOString(); } });
+      Store().set('saves', saves);
+    } else {
+      Store().addSave({
+        show: S.show.id, season: S.seasonId, title: S.entry.title, seed: S.seed, sig: castSig(),
+        cast: S.cast, castSource: S.castSource, options: S.options, revealed: S.revealed, view: S.view,
+        totalEvents: S.result.events.length
+      });
+    }
+    S.flash = 'Season saved.'; render();
+  }
+  function applySave(save) {
+    if (save.castSource === 'custom') Store().set(key('cast'), save.cast); else Store().remove(key('cast'));
+    Store().set(key('options'), save.options || {});
+    S.cast = currentCast();
+    if (save.castSource === 'placeholder' || save.castSource === 'default') S.cast = save.cast; // keep saved names even if defaults changed
+    S.options = save.options || {};
+    S.seed = save.seed; S.revealed = save.revealed; S.view = save.view; S.mode = 'event';
+    simulate(); saveProgress();
+    S.flash = 'Loaded saved season from ' + new Date(save.savedAt).toLocaleString() + '.';
+    render();
+  }
+  function parseWeeks(v) {
+    return String(v || '').split(/[\s,]+/).map(Number).filter(function (n) { return n > 0 && n < 40; });
+  }
+  function applyAdvanced() {
+    var o = {};
+    var jury = doc.getElementById('adv-jury').value, veto = doc.getElementById('adv-veto').value;
+    var de = doc.getElementById('adv-de').value, lux = doc.getElementById('adv-lux').value, fh = doc.getElementById('adv-fhoh').value;
+    if (jury !== '') o.jurySize = Math.max(0, Math.min(S.cast.length - 2, parseInt(jury, 10) || 0));
+    if (veto !== '') o.vetoPlayers = Math.max(3, Math.min(12, parseInt(veto, 10) || 6));
+    if (de.trim() !== '') o.doubleEvictions = parseWeeks(de);
+    if (lux.trim() !== '') o.luxuryCompWeeks = parseWeeks(lux);
+    if (fh !== '') o.finalHohParts = Number(fh) === 1 ? 1 : 3;
+    Store().set(key('options'), o);
+    var seed = doc.getElementById('adv-seed').value.trim();
+    S.options = o;
+    S.cast = currentCast();
+    S.seed = seed || RS.newSeed();
+    S.revealed = 0; S.view = 0; S.mode = 'event';
+    simulate(); saveProgress();
+    S.flash = 'Advanced options applied.'; render();
+  }
+
+  function onClick(e) {
+    var t = e.target.closest ? e.target.closest('[data-sim-action],[data-go],[data-load-save],[data-delete-save]') : null;
+    if (!t) return;
+    e.preventDefault();
+    if (t.hasAttribute('data-go')) return go(Number(t.getAttribute('data-go')));
+    if (t.hasAttribute('data-load-save')) {
+      var sv = Store().getSave(t.getAttribute('data-load-save'));
+      if (!sv) return;
+      if (sv.season === S.seasonId && sv.show === S.show.id) return applySave(sv);
+      global.location.href = 'simulator.html?show=' + encodeURIComponent(sv.show) + '&season=' + encodeURIComponent(sv.season) + '&load=' + encodeURIComponent(sv.id);
+      return;
+    }
+    if (t.hasAttribute('data-delete-save')) { Store().deleteSave(t.getAttribute('data-delete-save')); render(); return; }
+    var a = t.getAttribute('data-sim-action');
+    switch (a) {
+      case 'proceed': return proceed();
+      case 'resim': return restart(true, 'Season re-simulated.');
+      case 'editcast': S.mode = 'editCast'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'randomcast': return randomCast();
+      case 'defaultcast': Store().remove(key('cast')); return restart(true, 'Default cast restored.');
+      case 'advanced': S.mode = 'advanced'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'advapply': return applyAdvanced();
+      case 'advreset': Store().remove(key('options')); return restart(false, 'Season rules restored.');
+      case 'saves': S.mode = 'saves'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'back': S.mode = 'event'; S.flash = ''; render(); return;
+      case 'save': if (S.result) saveSeason(); return;
+      case 'load': {
+        var mine = Store().listSaves().filter(function (s) { return s.season === S.seasonId && s.show === S.show.id; });
+        if (!mine.length) { S.flash = 'You have no saved ' + S.entry.title + ' seasons yet.'; render(); return; }
+        return applySave(mine[0]);
+      }
+    }
+  }
+
+  /* ---------------- boot ---------------- */
+  RS.pages = RS.pages || {};
+  RS.pages.simulator = function () {
+    var p = RS.params();
+    var show = RS.findShow(p.show || 'big-brother');
+    var main = doc.getElementById('main');
+    function fail(msg) {
+      RS.Nav.renderChrome({ variant: 'home' });
+      main.innerHTML = '<div class="title-box">Simulator</div><p class="notice" style="text-align:center">' + msg + '</p>';
+    }
+    if (!show) return fail('Unknown show. <a href="index.html">Choose a simulator</a>.');
+    if (show.simulator !== 'big-brother') return fail(esc(show.label || show.name + ' Simulator') + ' is coming soon. <a href="show.html?show=' + encodeURIComponent(show.id) + '">Back to seasons</a>.');
+
+    RS.loadScript(show.seasonIndex).then(function () {
+      var index = RS.seasonIndexes[show.id];
+      var entry = index && index.seasons.filter(function (s) { return s.id === p.season; })[0];
+      if (!entry) return fail('Season not found. <a href="show.html?show=' + encodeURIComponent(show.id) + '">Choose a season</a>.');
+      return Promise.all([
+        RS.loadScript('data/big-brother/defaults.js'),
+        RS.loadScript('data/big-brother/cast-pool.js'),
+        RS.loadScript(entry.config)
+      ]).then(function () {
+        var config = RS.seasonConfigs[show.id + '/' + entry.id];
+        if (!config) return fail('This season\'s configuration file (' + esc(entry.config) + ') could not be loaded.');
+        S = { show: show, index: index, entry: entry, seasonId: entry.id, config: config, mode: 'event', flash: '' };
+        doc.title = entry.title + ' — ' + RS.Nav.siteName();
+
+        RS.Nav.renderChrome({ variant: 'sim', rightExtra: savePanelHtml(), seasonsHref: seasonsHref() });
+        doc.addEventListener('click', onClick);
+
+        // ?load=<saveId> from "Your Seasons" on another season's page
+        if (p.load) {
+          var sv = Store().getSave(p.load);
+          if (global.history && global.history.replaceState) global.history.replaceState(null, '', 'simulator.html?show=' + encodeURIComponent(show.id) + '&season=' + encodeURIComponent(entry.id));
+          if (sv && sv.season === entry.id) return applySave(sv);
+        }
+
+        S.cast = currentCast();
+        S.options = Store().get(key('options'), {}) || {};
+        var prog = Store().get(key('progress'), null);
+        if (prog && prog.sig === castSig()) {
+          S.seed = prog.seed; S.revealed = prog.revealed; S.view = prog.view;
+        } else {
+          S.seed = RS.newSeed(); S.revealed = 0; S.view = 0;
+        }
+        simulate();
+        saveProgress();
+        render();
+      });
+    });
+  };
+})(window);
