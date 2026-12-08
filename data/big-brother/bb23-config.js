@@ -1,56 +1,149 @@
 /* ==========================================================================
    Big Brother 23 — season configuration.
-   Only this file holds Big Brother 23 data; editing it cannot affect other seasons.
-   Anything left out falls back to data/big-brother/defaults.js.
+   Structure, competitions and twists follow the real season (sources: the
+   Big Brother Wiki and Wikipedia season pages). Descriptions are written
+   for this simulator. Only this file holds Big Brother 23 data.
    ========================================================================== */
 RealitySim.registerSeason("big-brother", "bb23", {
   castSize: 16,
+  prize: "$750,000",
+  americasFavorite: { prize: "$50,000" },
 
-  // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Photos: put each image at the path shown (square, about 160x160). Missing photos
-  // automatically show a generated portrait instead.
-  // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb23/first-last.jpg" },
+  // gender is used by the team draft (two men and two women per team)
   cast: [
-    { first: "Xavier", last: "Prather", photo: "assets/big-brother/seasons/bb23/xavier-prather.jpg" },
-    { first: "Derek", last: "Frazier", photo: "assets/big-brother/seasons/bb23/derek-frazier.jpg" },
-    { first: "Azah", last: "Awasum", photo: "assets/big-brother/seasons/bb23/azah-awasum.jpg" },
-    { first: "Kyland", last: "Young", photo: "assets/big-brother/seasons/bb23/kyland-young.jpg" },
-    { first: "Hannah", last: "Chaddha", photo: "assets/big-brother/seasons/bb23/hannah-chaddha.jpg" },
-    { first: "Tiffany", last: "Mitchell", photo: "assets/big-brother/seasons/bb23/tiffany-mitchell.jpg" },
-    { first: "Alyssa", last: "Lopez", photo: "assets/big-brother/seasons/bb23/alyssa-lopez.jpg" },
-    { first: "Claire", last: "Rehfuss", photo: "assets/big-brother/seasons/bb23/claire-rehfuss.jpg" },
-    { first: "Sarah Beth", last: "Steagall", photo: "assets/big-brother/seasons/bb23/sarah-beth-steagall.jpg" },
-    { first: "Derek", last: "Xiao", photo: "assets/big-brother/seasons/bb23/derek-xiao.jpg" },
-    { first: "Britini", last: "D'Angelo", photo: "assets/big-brother/seasons/bb23/britini-dangelo.jpg" },
-    { first: "Christian", last: "Birkenberger", photo: "assets/big-brother/seasons/bb23/christian-birkenberger.jpg" },
-    { first: "Whitney", last: "Williams", photo: "assets/big-brother/seasons/bb23/whitney-williams.jpg" },
-    { first: "Brent", last: "Champagne", photo: "assets/big-brother/seasons/bb23/brent-champagne.jpg" },
-    { first: "Frenchie", last: "French", photo: "assets/big-brother/seasons/bb23/frenchie-french.jpg" },
-    { first: "Travis", last: "Long", photo: "assets/big-brother/seasons/bb23/travis-long.jpg" }
+    { gender: "m", first: "Xavier", last: "Prather", photo: "assets/big-brother/seasons/bb23/xavier-prather.jpg" },
+    { gender: "m", first: "Derek", last: "Frazier", photo: "assets/big-brother/seasons/bb23/derek-frazier.jpg" },
+    { gender: "f", first: "Azah", last: "Awasum", photo: "assets/big-brother/seasons/bb23/azah-awasum.jpg" },
+    { gender: "m", first: "Kyland", last: "Young", photo: "assets/big-brother/seasons/bb23/kyland-young.jpg" },
+    { gender: "f", first: "Hannah", last: "Chaddha", photo: "assets/big-brother/seasons/bb23/hannah-chaddha.jpg" },
+    { gender: "f", first: "Tiffany", last: "Mitchell", photo: "assets/big-brother/seasons/bb23/tiffany-mitchell.jpg" },
+    { gender: "f", first: "Alyssa", last: "Lopez", photo: "assets/big-brother/seasons/bb23/alyssa-lopez.jpg" },
+    { gender: "f", first: "Claire", last: "Rehfuss", photo: "assets/big-brother/seasons/bb23/claire-rehfuss.jpg" },
+    { gender: "f", first: "Sarah Beth", last: "Steagall", photo: "assets/big-brother/seasons/bb23/sarah-beth-steagall.jpg" },
+    { gender: "m", first: "Derek", last: "Xiao", photo: "assets/big-brother/seasons/bb23/derek-xiao.jpg" },
+    { gender: "f", first: "Britini", last: "D'Angelo", photo: "assets/big-brother/seasons/bb23/britini-dangelo.jpg" },
+    { gender: "m", first: "Christian", last: "Birkenberger", photo: "assets/big-brother/seasons/bb23/christian-birkenberger.jpg" },
+    { gender: "f", first: "Whitney", last: "Williams", photo: "assets/big-brother/seasons/bb23/whitney-williams.jpg" },
+    { gender: "m", first: "Brent", last: "Champagne", photo: "assets/big-brother/seasons/bb23/brent-champagne.jpg" },
+    { gender: "m", first: "Frenchie", last: "French", photo: "assets/big-brother/seasons/bb23/frenchie-french.jpg" },
+    { gender: "m", first: "Travis", last: "Long", photo: "assets/big-brother/seasons/bb23/travis-long.jpg" }
   ],
 
-  // Season rules. Remove the // in front of a line to override the default.
   format: {
-    // jurySize: 7,
-    // vetoPlayers: 6,
-    // doubleEvictions: [],      // e.g. [7] = Double Eviction after Week 7
-    // luxuryCompWeeks: [],
-    // finalHohParts: 3,
-    // outgoingHohCanPlay: false
+    jurySize: 9,
+    vetoPlayers: 6,
+    doubleEvictions: [9, 10],   // Double Evictions after Weeks 9 and 10
+    finalHohParts: 3
   },
 
-  // Competition names in the order they happened (optional).
-  // Strings or { name: "...", type: "physical|mental|endurance|luck" }.
+  /* ---------------- Season twists ---------------- */
+  special: {
+    teams: {
+      weeks: 4, count: 4,
+      names: ["Jokers", "Aces", "Kings", "Queens"],
+      captainsHoh: true,   // only the captains compete in the first HoH
+      captainsComp: { name: "Move-In Competition", type: "physical",
+        desc: "Houseguests enter the house in groups of four and compete for power. The winner of each group becomes a Team Captain and drafts three teammates, building four teams of four with two men and two women each. The Head of Household's whole team is safe every week until the teams end after Week 4." }
+    },
+    doubleOrNothing: { week: 1 },
+    haveNots: { 1: "losingTeam", 9: "firstThreeOut" },
+    wildcard: {
+      weeks: [1, 2, 3, 4],
+      // the risk/reward offer the Wildcard winner faces each week
+      offers: { 1: "wheel", 2: "swap", 3: "chance", 4: "juryOrTeam" }
+    },
+    highRollers: {
+      amounts: [100, 75, 50],
+      games: { 6: "vetoDerby", 7: "choppingBlock", 8: "coinOfDestiny" },
+      costs: { vetoDerby: 50, choppingBlock: 125, coinOfDestiny: 250 },
+      gameNames: { vetoDerby: "Veto Derby", choppingBlock: "Chopping Block Roulette", coinOfDestiny: "Coin of Destiny" },
+      compInfo: {
+        vetoDerby: { name: "Veto Derby", type: "luck",
+          desc: "BB$50 to play. Players who score higher than 0 and finish in the top six bet on one of the six Veto players. If their pick wins the Power of Veto, they earn a second Veto of their own and decide before the regular Veto holder." },
+        choppingBlock: { name: "Chopping Block Roulette", type: "luck",
+          desc: "BB$125 to play. The winner is safe for the week and takes one nominee off the block, who is also safe. A roulette wheel then picks the replacement nominee at random from everyone eligible." },
+        coinOfDestiny: { name: "Coin of Destiny", type: "luck",
+          desc: "BB$250 to play. The winner challenges the Head of Household to a coin toss. A correct call dethrones the HoH, and the winner secretly becomes Head of Household and renominates. The dethroned HoH stays immune and can play in the next HoH competition." }
+      }
+    }
+  },
+
+  /* ---------------- Week-by-week competitions ---------------- */
+  weeks: {
+    "1": {
+      hoh: { name: "House of Cards", type: "physical", desc: "The four Team Captains build pyramids of giant playing cards on platforms that their teammates must keep balanced." },
+      wildcard: { name: "Do Not Disturb", type: "mental", desc: "Players search a hotel room for a set of keys, a wallet and a cellphone while making as little noise as possible. Every noise adds points, and the lowest combined total wins." },
+      pov: { name: "Massive Cocktails", type: "physical", desc: "Players send fruit down a ramp, trying to land it inside a glass box." }
+    },
+    "2": {
+      hoh: { name: "Pool Sharks", type: "physical", desc: "Houseguests take shots from numbered spots around a giant pool table. Harder spots carry higher numbers, and whoever sinks a shot from the highest-numbered spot wins." },
+      wildcard: { name: "BB Flying Colors", type: "mental", desc: "Players study a series of colorful images, then answer questions whose answers are colors. The first player to three points wins." },
+      pov: { name: "Fun Tan Lotion", type: "physical", desc: "Players fill containers with suntan oil until they can reach a whistle. The fastest time wins." }
+    },
+    "3": {
+      hoh: { name: "Tom Talks BB", type: "mental", desc: "A true-or-false quiz about videos featuring Tom Green. A wrong answer means elimination, and the last houseguest standing wins." },
+      wildcard: { name: "Unlucky 13", type: "luck", desc: "Players carry cards one at a time across a balance beam and place them in an opponent's slots. Anyone whose cards add up to exactly thirteen is eliminated." },
+      pov: { name: "Room Key Rumble", type: "physical", desc: "Six head-to-head rounds. Players spin a handle to lower a barrier over six numbered pins, then knock down three so the three left standing match a room number." }
+    },
+    "4": {
+      hoh: { name: "Pier Pressure", type: "mental", desc: "A team relay where players race surfboard pieces down a pier to complete a puzzle." },
+      wildcard: { name: "Olive Shook Up", type: "physical", desc: "Players roll olives down a ramp shaped like a martini glass, trying to land them in a straw." },
+      pov: { name: "Bump, Set, Veto", type: "physical", desc: "Players roll a volleyball down a curved ramp and catch it, aiming for 100 catches. A dropped ball resets the count." }
+    },
+    "5": {
+      hoh: { name: "Whale of a Time", type: "endurance", desc: "An endurance competition on a wall. The last houseguest still hanging on wins." },
+      pov: { name: "Kingdom of Curl-a-Lot", type: "physical", desc: "A head-to-head strength competition built around curl reps. Cash offers come up along the way, and players can take the money instead of the Veto." }
+    },
+    "6": {
+      hoh: { name: "Name That Croon", type: "mental", desc: "An elimination quiz. Players decide whether each past competition described was an HoH, Veto or Wildcard competition. A wrong answer means elimination." },
+      pov: { name: "OTEV the Jacked Jellyfish", type: "mental", desc: "OTEV returns as a jellyfish. Players search the yard for the jelly plaque showing the names of the two houseguests who answered OTEV's questions." }
+    },
+    "7": {
+      hoh: { name: "Dash to Dinner", type: "physical", desc: "Players race through a balance-beam maze to the dinner table. The fastest time wins." },
+      pov: { name: "Domino Effect", type: "physical", punishments: ["thirdNominee", "bankrupt", "shutdown"],
+        desc: "Players build a chain of dominoes and knock it down, and the chain must pass through three punishment dominoes. Players can opt out to take a prize instead, but then they can't win the Veto. The punishments: Third Nominee (automatically nominated next week), BB Bankrupt (lose all BB Bucks) and Strategy Shutdown (24 hours in solitary)." }
+    },
+    "8": {
+      hoh: { name: "BB NFTs", type: "mental", desc: "A true-or-false memory quiz about a gallery of digital artwork. The last houseguest standing wins." },
+      pov: { name: "BB High School Hijinks", type: "mental", desc: "Players put a series of high school photos in the correct order." }
+    },
+    "9": {
+      hoh: { name: "The Flying BB-inos", type: "endurance", desc: "An endurance competition on swinging trapeze platforms. The first three to drop become Have-Nots, and the last houseguest hanging on wins." },
+      pov: { name: "Micro Cocktails", type: "physical", desc: "Players use tweezers to stack miniature cocktail glasses as high as they can." }
+    },
+    "9de": {
+      hoh: { name: "Crash, Boom, Pow", type: "mental", desc: "Players race to arrange comic-book tiles into the correct phrases." },
+      pov: { name: "Logo, Let's Go", type: "mental", desc: "Players race to complete a BB Comics puzzle and hit their buzzer." }
+    },
+    "10": {
+      hoh: { name: "The Cluckster", type: "physical", desc: "Players race to get eggs through a chicken-wire course." },
+      pov: { name: "BB Comics", type: "mental", desc: "Players ride a zipline to view comic panels, then spot the differences." }
+    },
+    "10de": {
+      hoh: { name: "BB Ballers", type: "physical", desc: "Players roll small balls up a ramp to knock twelve larger balls off the grass, then hit a buzzer. In the final round, whoever has the most balls left on the grass after ten throws wins." },
+      pov: { name: "What the Bleep", type: "mental", desc: "Players watch clips with bleeped-out phrases and answer true-or-false questions about the missing words." }
+    },
+    "11": {
+      hoh: { name: "BB Crime Lab", type: "mental", desc: "Players use blacklights to examine the evidence and solve the crime." },
+      pov: { name: "BB Winning Days", type: "mental", desc: "Players balance on a seesaw while putting events in date order." }
+    }
+  },
+
   competitions: {
-    hoh: [],
-    pov: [],
-    luxury: []
+    finalHoh: [
+      { name: "Bouncy Boat Bash", type: "endurance", desc: "The final three hang on to a suspended boat as it rocks. The last one holding on wins Part 1." },
+      { name: "Four of a Kind", type: "mental", desc: "The two players who lost Part 1 spin slot dials to match the faces of the jurors who answered each question. The fastest time wins Part 2." },
+      { name: "Houseguest Headliners", type: "mental", desc: "The winners of Parts 1 and 2 watch the jury members' videos and pick out which statements are false. The winner becomes the Final Head of Household." }
+    ]
   },
 
-  // Season-specific twists (optional). Each entry adds an event to the week:
-  //   { week: 1, after: "hoh", title: "The Twist", text: "Describe what happened." }
-  // `after` can be: start, hoh, noms, vetoSelect, pov, vetoCeremony, eviction.
-  // For twists that change the game, add `run: function (api) { ... }` — see README.md.
-  twists: []
+  /* Twist announcements shown in the weekly sidebar */
+  twists: [
+    { week: 1, after: "start", title: "Biggest Cash Prize Ever", sidebar: "The Twist",
+      text: "For the first time since Big Brother 6, the grand prize is bigger: the winner of Big Brother 23 will take home $750,000." },
+    { week: 6, after: "start", title: "The High Roller's Room", sidebar: "The Twist",
+      text: "The High Roller's Room is open to the final eleven! Each week, America's votes hand out BB Bucks. Houseguests can pay to play games of luck and skill for powers, and the stronger the power, the higher the price. BB Bucks can be saved, but each power only works in the week it's bought." }
+  ],
+
+  social: {}
 });
