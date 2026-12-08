@@ -7,10 +7,28 @@ RealitySim.registerSeason("big-brother", "bb17", {
   castSize: 17,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb17/first-last.jpg" },
   cast: [
+    { first: "Steve", last: "Moses", photo: "assets/big-brother/bb17/steve-moses.jpg" },
+    { first: "Liz", last: "Nolan", photo: "assets/big-brother/bb17/liz-nolan.jpg" },
+    { first: "Vanessa", last: "Rousso", photo: "assets/big-brother/bb17/vanessa-rousso.jpg" },
+    { first: "John", last: "McGuire", photo: "assets/big-brother/bb17/john-mcguire.jpg" },
+    { first: "Austin", last: "Matelson", photo: "assets/big-brother/bb17/austin-matelson.jpg" },
+    { first: "Julia", last: "Nolan", photo: "assets/big-brother/bb17/julia-nolan.jpg" },
+    { first: "James", last: "Huling", photo: "assets/big-brother/bb17/james-huling.jpg" },
+    { first: "Meg", last: "Maley", photo: "assets/big-brother/bb17/meg-maley.jpg" },
+    { first: "Becky", last: "Burgess", photo: "assets/big-brother/bb17/becky-burgess.jpg" },
+    { first: "Jackie", last: "Ibarra", photo: "assets/big-brother/bb17/jackie-ibarra.jpg" },
+    { first: "Shelli", last: "Poole", photo: "assets/big-brother/bb17/shelli-poole.jpg" },
+    { first: "Clay", last: "Honeycutt", photo: "assets/big-brother/bb17/clay-honeycutt.jpg" },
+    { first: "Jason", last: "Roy", photo: "assets/big-brother/bb17/jason-roy.jpg" },
+    { first: "Audrey", last: "Middleton", photo: "assets/big-brother/bb17/audrey-middleton.jpg" },
+    { first: "Jeff", last: "Weldon", photo: "assets/big-brother/bb17/jeff-weldon.jpg" },
+    { first: "Da'Vonne", last: "Rogers", photo: "assets/big-brother/bb17/davonne-rogers.jpg" },
+    { first: "Jace", last: "Agolli", photo: "assets/big-brother/bb17/jace-agolli.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
