@@ -1,0 +1,21 @@
+/* ==========================================================================
+   Site-wide settings. Edit this file to rename the site, add your community
+   links and post news items. Links left as "" are shown greyed out (not
+   clickable) until you fill them in.
+   ========================================================================== */
+window.SITE_CONFIG = {
+  name: "Tuckers Reality",              // shown in the top nav and the right-hand logo box
+  logoImage: "",                   // optional: path to your own site logo image (e.g. "assets/logos/site.png")
+  links: {
+    blog: "",                      // e.g. "https://yourblog.example.com"
+    discord: "",                   // e.g. "https://discord.gg/yourcode"
+    subreddit: "",                 // e.g. "https://www.reddit.com/r/yoursubreddit"
+    reportBug: ""                  // e.g. "https://github.com/you/your-repo/issues"
+  },
+  // Newest first. `href` may be a page on this site or a full URL.
+  news: [
+    { date: "12/8/26", text: "Big Brother Simulator", href: "show.html?show=big-brother" },
+    { date: "12/8/26", text: "Seasons 1-23 Added",    href: "show.html?show=big-brother" },
+    { date: "12/8/26", text: "Site Launch",          href: "index.html" }
+  ]
+};
