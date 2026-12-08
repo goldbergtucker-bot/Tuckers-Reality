@@ -996,8 +996,14 @@
     if (jury.length) {
       winGroups.push({ hgs: [], note: 'All of the votes are in.' });
       var run = {}; finalists.forEach(function (f) { run[f.id] = 0; });
+      // Reveal like the live show: stop as soon as the winner clinches a majority.
+      // Only a vote that goes down to the last juror (e.g. 5-4) shows every vote here;
+      // the full list always lives on the Jury Votes page.
+      var needed = Math.floor(jury.length / 2) + 1, clinched = false;
       jury.forEach(function (j) {
+        if (clinched) return;
         run[j.juryVote.id]++;
+        if (run[winner.id] >= needed) clinched = true;
         winGroups.push({ hgs: [card(j, [], { bare: true }), card(j.juryVote, [], { bare: true })],
           note: [RS.esc(dn(j)) + ' has voted for ' + RS.esc(dn(j.juryVote)) + ' to win.',
             finalists.map(function (f) { return RS.esc(dn(f)) + ': <span class="tally-num">' + run[f.id] + '</span>'; }).join(' | ')] });
