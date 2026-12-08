@@ -135,8 +135,11 @@
       };
     });
     hgs.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
-    var byId = {}, byName = {};
-    hgs.forEach(function (h) { byId[h.id] = h; byName[h.name] = h; });
+    var byId = {}, byName = {}, firstCount = {};
+    hgs.forEach(function (h) { byId[h.id] = h; byName[h.name] = h; firstCount[h.first] = (firstCount[h.first] || 0) + 1; });
+    /* Display name used in story text: first name, plus last initial when two houseguests share it */
+    function dn(h) { return firstCount[h.first] > 1 && h.last ? h.first + ' ' + h.last.charAt(0) + '.' : h.first; }
+    hgs.forEach(function (h) { h.display = dn(h); });
 
     /* relationships: rel[a][b] = how much a likes b (-1..1).
        Set levels (-2 Enemies .. +2 Close Friends) give the starting point; the rest is noise. */
@@ -214,9 +217,9 @@
       opts = opts || {};
       var lines = (extra || []).slice();
       if (opts.stats) lines = lines.concat(statLines(h));
-      return { id: h.id, lines: lines, gray: !!opts.gray };
+      return { id: h.id, lines: opts.bare ? [] : lines, gray: !!opts.gray, noName: !!opts.bare };
     }
-    function nm(h) { return h.name; }
+    function nm(h) { return dn(h); }
     function list(arr) {
       var n = arr.map(nm);
       if (n.length <= 1) return n.join('');
@@ -344,7 +347,7 @@
       push({ type: 'houseEvents', sidebar: 'House Events', subtitle: 'House Events', text: [],
         groups: out.map(function (e) {
           return { hgs: e.hgs.map(function (h) { return card(h, []); }),
-            note: RS.esc(e.note).replace('{A}', RS.esc(e.hgs[0].name)).replace('{B}', e.hgs[1] ? RS.esc(e.hgs[1].name) : '') };
+            note: RS.esc(e.note).replace('{A}', RS.esc(dn(e.hgs[0]))).replace('{B}', e.hgs[1] ? RS.esc(dn(e.hgs[1])) : '') };
         }) });
     }
 
@@ -440,26 +443,26 @@
       var hoh = hohRank[0];
       hoh.stats.hoh++;
       compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
-        groups: [{ hgs: [card(hoh, [{ t: 'Head of Household', cls: 'status-hoh' }], { stats: true })] }],
-        text: [RS.esc(hoh.first) + ' wins the Head of Household competition!'] });
+        groups: [{ hgs: [card(hoh, [], { bare: true })] }],
+        text: [RS.esc(dn(hoh)) + ' wins the Head of Household competition!'] });
       if (!isDE) runTwists('hoh');
 
       /* Double or Nothing */
       if (!isDE && sp.doubleOrNothing && sp.doubleOrNothing.week === weekNo && teamPhase() && hohRank[1]) {
         var second = hohRank[1];
         var accept = !logic ? rng() < 0.5 : rng() < 0.2 + hoh.strategy * 0.25 + hoh.skill.physical * 0.15;
-        var dtext = [RS.esc(hoh.name) + ' is offered Double or Nothing: risk the HoH and the team\'s safety in one more competition against ' + RS.esc(second.name) + '.'];
+        var dtext = [RS.esc(dn(hoh)) + ' is offered Double or Nothing: risk the HoH and the team\'s safety in one more competition against ' + RS.esc(dn(second)) + '.'];
         var dgroups = [{ hgs: [card(hoh, [{ t: 'Head of Household', cls: 'status-hoh' }]), card(second, [{ t: 'Second Place' }])] }];
         if (!accept) {
-          dtext.push(RS.esc(hoh.first) + ' rejects the offer. ' + RS.esc(hoh.first) + ' stays Head of Household, but the ' + RS.esc(teamOf(hoh).name) + ' are only safe for this week.');
+          dtext.push(RS.esc(dn(hoh)) + ' rejects the offer. ' + RS.esc(dn(hoh)) + ' stays Head of Household, but the ' + RS.esc(teamOf(hoh).name) + ' are only safe for this week.');
         } else {
           var duel = compete([hoh, second], { name: 'Double or Nothing', type: 'luck' })[0];
           if (duel === hoh) {
             donSafeTeam = teamOf(hoh); donSafeWeek = weekNo + 1;
-            dtext.push(RS.esc(hoh.first) + ' accepts and wins! The ' + RS.esc(donSafeTeam.name) + ' are safe this week and next week.');
+            dtext.push(RS.esc(dn(hoh)) + ' accepts and wins! The ' + RS.esc(dn(donSafeTeam)) + ' are safe this week and next week.');
           } else {
             hoh.stats.hoh--; second.stats.hoh++;
-            dtext.push(RS.esc(hoh.first) + ' accepts and loses! ' + RS.esc(hoh.first) + ' is dethroned, and ' + RS.esc(second.name) + ' becomes Head of Household. The ' + RS.esc(teamOf(hoh).name) + ' are now vulnerable.');
+            dtext.push(RS.esc(dn(hoh)) + ' accepts and loses! ' + RS.esc(dn(hoh)) + ' is dethroned, and ' + RS.esc(dn(second)) + ' becomes Head of Household. The ' + RS.esc(teamOf(hoh).name) + ' are now vulnerable.');
             hoh = second;
             dgroups.push({ label: 'New Head of Household', hgs: [card(hoh, [{ t: 'Head of Household', cls: 'status-hoh' }])] });
           }
@@ -490,7 +493,7 @@
         var luxWin = compete(act, lux)[0];
         luxWin.stats.luxury++;
         compEvent({ type: 'luxury', sidebar: 'Luxury Competition', title: 'Luxury Competition', comp: lux,
-          groups: [{ hgs: [card(luxWin, [{ t: 'Luxury Winner' }])] }], text: [RS.esc(luxWin.first) + ' wins the Luxury Competition!'] });
+          groups: [{ hgs: [card(luxWin, [], { bare: true })] }], text: [RS.esc(dn(luxWin)) + ' wins the Luxury Competition!'] });
       }
 
       /* Wildcard Competition */
@@ -534,18 +537,20 @@
         alliances.forEach(function (al) {
           if (al.broken || al.members.indexOf(hoh) < 0 || al.members.indexOf(n) < 0) return;
           bump(n, hoh, -0.4); al.loyalty -= 3;
-          if (al.loyalty <= 2) { al.broken = true; al.brokenWeek = weekNo; betrayal.push(al.name + ' has fallen apart after ' + hoh.name + ' nominated ' + n.name + '.'); }
-          else betrayal.push(hoh.name + ' betrayed ' + al.name + ' by nominating ' + n.name + '.');
+          if (al.loyalty <= 2) { al.broken = true; al.brokenWeek = weekNo; betrayal.push(al.name + ' has fallen apart after ' + dn(hoh) + ' nominated ' + dn(n) + '.'); }
+          else betrayal.push(dn(hoh) + ' betrayed ' + al.name + ' by nominating ' + dn(n) + '.');
         });
       });
       var safeList = act.filter(function (h) { return safe[h.id] && h !== hoh; });
       push({
-        type: 'noms', sidebar: 'Nomination Ceremony', subtitle: 'Nomination Ceremony',
-        groups: [{ hgs: [card(hoh, [{ t: 'Head of Household', cls: 'status-hoh' }])] },
-          { hgs: noms.map(function (n) { return card(n, [{ t: n === third ? 'Third Nominee' : 'Nominated', cls: 'status-nom' }]); }) }]
+        type: 'noms', sidebar: 'Nomination Ceremony', title: 'Nomination Ceremony',
+        groups: [{ hgs: [card(hoh, [], { bare: true })], note: RS.esc(dn(hoh)) + ' begins the nomination ceremony.' },
+          { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }),
+            note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated.' +
+              (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee.' : '') +
+              betrayal.map(function (b) { return ' ' + RS.esc(b); }).join('') }]
           .concat(safeList.length ? [{ label: 'Safe This Week', hgs: safeList.map(function (h) { return card(h, [{ t: safe[h.id] }]); }) }] : []),
-        text: [RS.esc(hoh.name) + ' has nominated ' + RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' for eviction.']
-          .concat(third ? [RS.esc(third.name) + ' is automatically nominated as the Third Nominee.'] : []).concat(betrayal.map(RS.esc))
+        text: []
       });
       if (!isDE) runTwists('noms');
 
@@ -582,8 +587,8 @@
             removed.stats.saved++;
             cbGroups.push({ label: 'The Roulette', hgs: (removed === cbw ? [card(cbw, [{ t: 'Winner · Off the Block · Safe' }])] :
               [card(cbw, [{ t: 'Winner · Safe' }]), card(removed, [{ t: 'Removed · Safe' }])]).concat([card(spin, [{ t: 'Spun onto the Block', cls: 'status-nom' }])]) });
-            cbText.push(RS.esc(cbw.first) + ' wins Chopping Block Roulette, is safe for the week, and takes ' + (removed === cbw ? 'themselves' : RS.esc(removed.name)) + ' off the block.',
-              'The roulette wheel spins... ' + RS.esc(spin.name) + ' is the new nominee!');
+            cbText.push(RS.esc(dn(cbw)) + ' wins Chopping Block Roulette, is safe for the week, and takes ' + (removed === cbw ? 'themselves' : RS.esc(dn(removed))) + ' off the block.',
+              'The roulette wheel spins... ' + RS.esc(dn(spin)) + ' is the new nominee!');
           }
         }
         compEvent({ type: 'choppingBlock', sidebar: 'Chopping Block Roulette', title: 'High Roller\'s Room', comp: sp.highRollers.compInfo.choppingBlock, groups: cbGroups, text: cbText });
@@ -599,7 +604,7 @@
         else if (!cdw) cdText.push('Nobody scored higher than 0. The Coin of Destiny goes unclaimed.');
         else {
           var call = rng() < 0.5 ? 'heads' : 'tails', land = rng() < 0.5 ? 'heads' : 'tails';
-          cdText.push(RS.esc(cdw.first) + ' wins the right to challenge the Head of Household and calls ' + call + '. The coin lands on ' + land + '.');
+          cdText.push(RS.esc(dn(cdw)) + ' wins the right to challenge the Head of Household and calls ' + call + '. The coin lands on ' + land + '.');
           if (call === land) {
             dethroned = hoh; makeSafe(dethroned, 'Dethroned HoH');
             hoh = cdw; round.hoh = hoh; round.dethroned = dethroned; lastHoh = null;
@@ -612,9 +617,9 @@
             round.initialNoms = noms.slice();
             cdGroups.push({ label: 'The Secret Head of Household', hgs: [card(hoh, [{ t: 'Secret HoH', cls: 'status-hoh' }]), card(dethroned, [{ t: 'Dethroned · Immune' }])] });
             cdGroups.push({ label: 'New Nominations', hgs: noms.map(function (n) { return card(n, [{ t: n === third ? 'Third Nominee' : 'Nominated', cls: 'status-nom' }]); }) });
-            cdText.push(RS.esc(cdw.first) + ' anonymously dethrones ' + RS.esc(dethroned.name) + ' and becomes the secret Head of Household! ' + RS.esc(dethroned.first) + ' is immune and can play in the next HoH competition.',
+            cdText.push(RS.esc(dn(cdw)) + ' anonymously dethrones ' + RS.esc(dn(dethroned)) + ' and becomes the secret Head of Household! ' + RS.esc(dn(dethroned)) + ' is immune and can play in the next HoH competition.',
               'The secret Head of Household nominates ' + RS.esc(list(noms.filter(function (n) { return n !== third; }))) + '.');
-          } else cdText.push('Wrong call. ' + RS.esc(hoh.name) + ' remains Head of Household.');
+          } else cdText.push('Wrong call. ' + RS.esc(dn(hoh)) + ' remains Head of Household.');
         }
         compEvent({ type: 'coinOfDestiny', sidebar: 'Coin of Destiny', title: 'High Roller\'s Room', comp: sp.highRollers.compInfo.coinOfDestiny, groups: cdGroups, text: cdText });
       }
@@ -656,7 +661,7 @@
         compEvent({ type: 'vetoDerby', sidebar: 'Veto Derby', title: 'High Roller\'s Room', comp: sp.highRollers.compInfo.vetoDerby,
           groups: vdr.length ? [{ label: 'Players', hgs: vdr.map(function (r) { return card(r.h, [{ t: 'Score: ' + r.s }]); }) }] : [],
           text: !vdp.length ? ['Nobody chose to play the Veto Derby.'] :
-            (qual.length ? derbyBets.map(function (b) { return RS.esc(b.who.first) + ' bets on ' + RS.esc(b.on.name) + ' to win the Power of Veto.'; }) : ['Nobody scored higher than 0.']) });
+            (qual.length ? derbyBets.map(function (b) { return RS.esc(dn(b.who)) + ' bets on ' + RS.esc(dn(b.on)) + ' to win the Power of Veto.'; }) : ['Nobody scored higher than 0.']) });
       }
 
       /* PoV */
@@ -672,12 +677,12 @@
       round.pov = pov;
       var holders = derbyBets.filter(function (b) { return b.on === pov; }).map(function (b) { return { hg: b.who, src: 'Veto Derby' }; });
       holders.push({ hg: pov, src: 'Power of Veto' });
-      var povGroups = [{ hgs: [card(pov, [{ t: 'Power of Veto', cls: 'status-pov' }], { stats: true })] }];
-      var povText = [RS.esc(pov.first) + ' wins the Power of Veto!'];
+      var povGroups = [{ hgs: [card(pov, [], { bare: true })] }];
+      var povText = [RS.esc(dn(pov)) + ' wins the Power of Veto!'];
       if (optOuts.length) povText.push(RS.esc(list(optOuts)) + (optOuts.length === 1 ? ' opts' : ' opt') + ' out of the competition and takes a prize instead.');
       if (holders.length > 1) {
         povGroups.push({ label: 'Veto Derby Winners', hgs: holders.slice(0, -1).map(function (x) { return card(x.hg, [{ t: 'Second Veto', cls: 'status-pov' }]); }) });
-        povText.push(RS.esc(list(holders.slice(0, -1).map(function (x) { return x.hg; }))) + ' bet on ' + RS.esc(pov.first) + ' and also earn a Power of Veto!');
+        povText.push(RS.esc(list(holders.slice(0, -1).map(function (x) { return x.hg; }))) + ' bet on ' + RS.esc(dn(pov)) + ' and also earn a Power of Veto!');
       }
       if (povSpec.punishments) {
         var pun = [], pool = compPlayers.slice();
@@ -689,7 +694,7 @@
         });
         povGroups.push({ label: 'Punishments', hgs: pun.map(function (x) { return card(x.h, [{ t: x.t, cls: 'status-nom' }]); }) });
         pun.forEach(function (x) {
-          povText.push(RS.esc(x.h.first) + ' receives ' + x.t + (x.t === 'Third Nominee' ? ' and will automatically be nominated next week.' : x.t === 'BB Bankrupt' ? ' and loses all BB Bucks.' : ' and spends 24 hours in solitary.'));
+          povText.push(RS.esc(dn(x.h)) + ' receives ' + x.t + (x.t === 'Third Nominee' ? ' and will automatically be nominated next week.' : x.t === 'BB Bankrupt' ? ' and loses all BB Bucks.' : ' and spends 24 hours in solitary.'));
         });
       }
       compEvent({ type: 'pov', sidebar: 'PoV Competition', title: 'Power of Veto Competition', comp: povComp, groups: povGroups, text: povText });
@@ -697,10 +702,11 @@
 
       /* Veto ceremony (one or more Vetoes) */
       var curNoms = noms.slice(), savedList = [], replList = [];
-      var cerText = [], cerGroups = [];
+      var cerText = [], cerGroups = [{ hgs: noms.map(function (n) { return card(n, []); }),
+        note: 'The nominated houseguests give speeches about why the veto should be used on them.' }];
       holders.forEach(function (hd) {
         var holder = hd.hg, target = null;
-        cerGroups.push({ hgs: [card(holder, [{ t: hd.src, cls: 'status-pov' }])] });
+        var vetoName = hd.src === 'Power of Veto' ? 'Power of Veto' : 'Veto Derby Veto';
         if (curNoms.indexOf(holder) >= 0) target = holder;
         else {
           var fav = curNoms.slice().sort(function (a, b) { return like(holder, b) - like(holder, a); })[0];
@@ -713,24 +719,24 @@
           return h !== hoh && !safe[h.id] && curNoms.indexOf(h) < 0 && savedList.indexOf(h) < 0 && !holders.some(function (x) { return x.hg === h; });
         });
         if (target && !noRepl && !replPool.length) target = null;
-        if (!target) { cerText.push(RS.esc(holder.name) + ' has decided not to use the ' + hd.src + '.'); return; }
+        if (!target) { cerGroups.push({ hgs: [card(holder, [], { bare: true })], note: RS.esc(dn(holder)) + ' does not use the ' + vetoName + '.' }); return; }
         curNoms.splice(curNoms.indexOf(target), 1); savedList.push(target); target.stats.saved++;
         if (target !== holder) bump(target, holder, 0.4);
-        cerText.push(RS.esc(holder.name) + (target === holder ? ' uses the ' + hd.src + ' on themselves.' : ' uses the ' + hd.src + ' on ' + RS.esc(target.name) + '.'));
-        if (noRepl) { cerText.push('Because ' + RS.esc(target.first) + ' was the Third Nominee, no replacement is named.'); cerGroups.push({ hgs: [card(target, [{ t: 'Saved' }])] }); return; }
+        var useNote = RS.esc(dn(holder)) + (target === holder ? ' uses the ' + vetoName + ' on themselves.' : ' uses the ' + vetoName + ' on ' + RS.esc(dn(target)) + '.');
+        if (noRepl) { cerGroups.push({ hgs: [card(holder, [], { bare: true })], note: useNote + ' Because ' + RS.esc(dn(target)) + ' was the Third Nominee, no replacement is named.' }); return; }
+        cerGroups.push({ hgs: [card(holder, [], { bare: true })], note: useNote });
         var rsc = {};
         replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(hoh, h) - threat(h) * (0.2 + hoh.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(hoh, h) ? 1.5 : 0) + (rng() - 0.5) * 0.2; });
         replPool.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
         var repl = replPool[0];
         curNoms.push(repl); replList.push(repl); repl.stats.noms++; bump(repl, hoh, -0.4);
-        cerText.push(RS.esc(hoh.name) + ' names ' + RS.esc(repl.name) + ' as the replacement nominee.');
-        cerGroups.push({ hgs: [card(target, [{ t: 'Saved' }]), card(repl, [{ t: 'Replacement Nominee', cls: 'status-nom' }])] });
+        cerGroups.push({ hgs: [card(repl, [], { bare: true })], note: RS.esc(dn(hoh)) + ' names ' + RS.esc(dn(repl)) + ' as the replacement nominee.' });
       });
       var finalNoms = curNoms;
-      cerText.push('The final nominees are ' + RS.esc(list(finalNoms)) + '.');
+      cerGroups.push({ hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' });
       round.saved = savedList[0] || null; round.replacement = replList[0] || null;
       round.savedList = savedList; round.replList = replList; round.finalNoms = finalNoms.slice();
-      push({ type: 'vetoCeremony', sidebar: 'Veto Ceremony', subtitle: 'Veto Ceremony', groups: cerGroups, text: cerText });
+      push({ type: 'vetoCeremony', sidebar: 'Veto Ceremony', title: 'Veto Ceremony', groups: cerGroups, text: cerText });
       if (!isDE) runTwists('vetoCeremony');
 
       /* House status before the vote */
@@ -765,14 +771,14 @@
       finalNoms.forEach(function (n) { n.stats.votesAgainst += tally[n.id].length; });
       var countStr = counts.join('-'), countWords = counts.join(' to ');
       var voteGroups = finalNoms.map(function (n) {
-        return { label: 'Voted to Evict ' + n.name, hgs: tally[n.id].map(function (v) { return card(v, []); }) };
+        return { label: 'Voted to Evict ' + dn(n), hgs: tally[n.id].map(function (v) { return card(v, []); }) };
       }).filter(function (g) { return g.hgs.length; });
       var vtext = [];
-      if (!voters.length) vtext.push('With no one left to vote, ' + RS.esc(hoh.name) + ' decides to evict ' + RS.esc(evicted.name) + '.');
-      else if (voters.length === 1) vtext.push(RS.esc(voters[0].name) + ' cast the sole vote to evict ' + RS.esc(evicted.name) + '.');
-      else if (tie) vtext.push('The vote is tied ' + countStr + '. As Head of Household, ' + RS.esc(hoh.name) + ' breaks the tie and votes to evict ' + RS.esc(evicted.name) + '.');
-      else vtext.push('By a vote of ' + countWords + ', ' + RS.esc(evicted.name) + ' will be evicted.');
-      push({ type: 'voting', sidebar: 'Eviction Voting', subtitle: 'Eviction Voting', groups: voteGroups, text: vtext });
+      if (!voters.length) vtext.push('With no one left to vote, ' + RS.esc(dn(hoh)) + ' decides to evict ' + RS.esc(dn(evicted)) + '.');
+      else if (voters.length === 1) vtext.push(RS.esc(dn(voters[0])) + ' cast the sole vote to evict ' + RS.esc(dn(evicted)) + '.');
+      else if (tie) vtext.push('The vote is tied ' + countStr + '. As Head of Household, ' + RS.esc(dn(hoh)) + ' breaks the tie and votes to evict ' + RS.esc(dn(evicted)) + '.');
+      else vtext.push('By a vote of ' + countWords + ', ' + RS.esc(dn(evicted)) + ' will be evicted.');
+      push({ type: 'voting', sidebar: 'Eviction Voting', title: 'Eviction Voting', groups: voteGroups, text: vtext });
 
       /* Eviction */
       evicted.active = false;
@@ -784,13 +790,16 @@
       var isJuror = jurySize > 0 && place <= jurySize + 2;
       evicted.juror = isJuror;
       var juryNo = isJuror ? (jurySize + 2 - place + 1) : 0;
-      var etext = [RS.esc(evicted.name) + ' has been evicted from the Big Brother house' +
-        (voters.length > 1 ? ' by a vote of ' + countWords + (tie ? ' (HoH tiebreaker)' : '') + '.' : '.')];
-      if (isJuror) etext.push(RS.esc(evicted.first) + ' becomes the ' + RS.ordinal(juryNo) + ' member of the jury.');
+      var en = RS.esc(dn(evicted));
+      var verdict = !voters.length ? en + ', you have been evicted.' :
+        tie ? 'With the vote tied ' + countWords + ', the Head of Household breaks the tie. ' + en + ', you have been evicted.' :
+          'By a vote of ' + countWords + ', ' + en + ', you have been evicted.';
+      if (isJuror) verdict += ' ' + en + ' becomes the ' + RS.ordinal(juryNo) + ' member of the jury.';
       push({
-        type: 'eviction', sidebar: 'Eviction', subtitle: 'Eviction',
-        groups: [{ hgs: [card(evicted, [{ t: RS.ordinal(place) + ' Place' }, { t: isJuror ? 'Juror' : 'Evicted', cls: 'status-out' }], { gray: true })] }],
-        text: etext
+        type: 'eviction', sidebar: 'Eviction', title: 'Eviction',
+        groups: [{ hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominated houseguests await eviction results.' },
+          { hgs: [card(evicted, [], { bare: true, gray: true })], note: verdict }],
+        text: []
       });
       rounds.push(round);
       if (!isDE) runTwists('eviction');
@@ -809,13 +818,13 @@
       });
       var w = compete(reps, comp)[0], wt = teamOf(w);
       var offer = (sp.wildcard.offers || {})[weekNo] || 'self';
-      var text = [RS.esc(w.first) + ' wins the Wildcard Competition for the ' + RS.esc(wt.name) + '!'], extra = [];
+      var text = [RS.esc(dn(w)) + ' wins the Wildcard Competition for the ' + RS.esc(dn(wt)) + '!'], extra = [];
       var mates = wt.members.filter(function (m) { return m !== w && m.active; });
       if (offer === 'wheel') {
         var spin = rng.int(4), chosen = mates.slice().sort(function (a, b) { return like(w, b) - like(w, a); }).slice(0, spin);
         makeSafe(w, 'Wildcard Winner'); chosen.forEach(function (m) { makeSafe(m, 'Wildcard Safety'); });
-        text.push(RS.esc(w.first) + ' accepts safety and spins the wheel to see how many teammates join them. The wheel lands on ' + spin + '.');
-        if (chosen.length) text.push(RS.esc(w.first) + ' gives safety to ' + RS.esc(list(chosen)) + '.');
+        text.push(RS.esc(dn(w)) + ' accepts safety and spins the wheel to see how many teammates join them. The wheel lands on ' + spin + '.');
+        if (chosen.length) text.push(RS.esc(dn(w)) + ' gives safety to ' + RS.esc(list(chosen)) + '.');
         extra = chosen;
         mates.forEach(function (m) { if (chosen.indexOf(m) < 0) bump(m, w, -0.08); });
       } else if (offer === 'swap') {
@@ -827,46 +836,46 @@
           wt.members.splice(wt.members.indexOf(w), 1, out);
           delete safe[out.id]; makeSafe(w, 'Joined the ' + hohTeam.name);
           mates.forEach(function (m) { bump(m, w, -0.3); }); bump(out, w, -0.4);
-          text.push(RS.esc(w.first) + ' is offered safety in exchange for swapping teams, and accepts! ' + RS.esc(w.first) + ' joins the ' + RS.esc(hohTeam.name) + ' and ' + RS.esc(out.name) + ' moves to the ' + RS.esc(wt.name) + ', losing safety.');
+          text.push(RS.esc(dn(w)) + ' is offered safety in exchange for swapping teams, and accepts! ' + RS.esc(dn(w)) + ' joins the ' + RS.esc(dn(hohTeam)) + ' and ' + RS.esc(dn(out)) + ' moves to the ' + RS.esc(dn(wt)) + ', losing safety.');
           extra = [out];
         } else {
           mates.forEach(function (m) { bump(m, w, 0.12); });
-          text.push(RS.esc(w.first) + ' is offered safety in exchange for swapping teams, but declines to stay loyal to the ' + RS.esc(wt.name) + '.');
+          text.push(RS.esc(dn(w)) + ' is offered safety in exchange for swapping teams, but declines to stay loyal to the ' + RS.esc(dn(wt)) + '.');
         }
       } else if (offer === 'chance') {
         var acc = !logic ? rng() < 0.5 : rng() < 0.3 + (1 - w.loyalty) * 0.35;
         if (acc) {
           makeSafe(w, 'Wildcard Winner');
-          text.push(RS.esc(w.first) + ' accepts safety, which gives the other vulnerable teams a game of chance for immunity too.');
+          text.push(RS.esc(dn(w)) + ' accepts safety, which gives the other vulnerable teams a game of chance for immunity too.');
           open.forEach(function (t) {
             if (t === wt) return;
             var lucky = rng.pick(t.members.filter(function (m) { return m.active; }));
-            if (rng() < 0.5) { makeSafe(lucky, 'Won by Chance'); extra.push(lucky); text.push(RS.esc(lucky.first) + ' wins the game of chance for the ' + RS.esc(t.name) + '!'); }
-            else text.push(RS.esc(lucky.first) + ' plays the game of chance for the ' + RS.esc(t.name) + ' but loses.');
+            if (rng() < 0.5) { makeSafe(lucky, 'Won by Chance'); extra.push(lucky); text.push(RS.esc(dn(lucky)) + ' wins the game of chance for the ' + RS.esc(dn(t)) + '!'); }
+            else text.push(RS.esc(dn(lucky)) + ' plays the game of chance for the ' + RS.esc(dn(t)) + ' but loses.');
           });
         } else {
           mates.forEach(function (m) { bump(m, w, 0.05); });
-          text.push(RS.esc(w.first) + ' declines safety so the other teams don\'t get a chance at immunity.');
+          text.push(RS.esc(dn(w)) + ' declines safety so the other teams don\'t get a chance at immunity.');
         }
       } else if (offer === 'juryOrTeam') {
         var self = !logic ? rng() < 0.5 : rng() < 0.75 - w.loyalty * 0.5;
         if (self) {
           w.juryImmune = true; makeSafe(w, 'Immune Until Jury');
           mates.forEach(function (m) { bump(m, w, -0.2); });
-          text.push(RS.esc(w.first) + ' chooses safety for themselves until the jury phase, leaving the rest of the ' + RS.esc(wt.name) + ' vulnerable.');
+          text.push(RS.esc(dn(w)) + ' chooses safety for themselves until the jury phase, leaving the rest of the ' + RS.esc(dn(wt)) + ' vulnerable.');
         } else {
           wt.members.forEach(function (m) { if (m.active) makeSafe(m, 'Wildcard Team Safety'); });
           mates.forEach(function (m) { bump(m, w, 0.2); });
-          text.push(RS.esc(w.first) + ' chooses safety for the whole ' + RS.esc(wt.name) + ' this week.');
+          text.push(RS.esc(dn(w)) + ' chooses safety for the whole ' + RS.esc(dn(wt)) + ' this week.');
           extra = mates;
         }
       } else {
         makeSafe(w, 'Wildcard Winner');
-        text.push(RS.esc(w.first) + ' takes sole immunity, leaving the rest of the team vulnerable.');
+        text.push(RS.esc(dn(w)) + ' takes sole immunity, leaving the rest of the team vulnerable.');
       }
       compEvent({ type: 'wildcard', sidebar: 'Wildcard Competition', title: 'Wildcard Competition', comp: comp,
         groups: [{ label: 'Competitors', hgs: reps.map(function (r) { return card(r, [{ t: teamOf(r).name }]); }) },
-          { label: 'Winner', hgs: [card(w, [{ t: 'Wildcard Winner', cls: 'status-pov' }, { t: safe[w.id] || 'Not Safe' }])] }]
+          { label: 'Winner', hgs: [card(w, [], { bare: true })] }]
           .concat(extra.length ? [{ label: 'Also Affected', hgs: extra.map(function (h) { return card(h, [{ t: safe[h.id] || 'Lost Safety', cls: safe[h.id] ? '' : 'status-nom' }]); }) }] : []),
         text: text });
     }
@@ -891,24 +900,24 @@
       var c1 = nextComp('finalHoh'), r1 = compete(f3, c1);
       var w1 = r1[0];
       compEvent({ type: 'fhoh1', sidebar: 'Part 1', title: 'Final Head of Household: Part 1', comp: c1,
-        groups: [{ hgs: [card(w1, [{ t: 'Part 1 Winner', cls: 'status-hoh' }])] }],
-        text: [RS.esc(w1.first) + ' wins Part 1 of the Final Head of Household competition!'] });
+        groups: [{ hgs: [card(w1, [], { bare: true })] }],
+        text: [RS.esc(dn(w1)) + ' wins Part 1 of the Final Head of Household competition!'] });
       var losers = f3.filter(function (h) { return h !== w1; });
       var c2 = nextComp('finalHoh'), w2 = compete(losers, c2)[0];
       compEvent({ type: 'fhoh2', sidebar: 'Part 2', title: 'Final Head of Household: Part 2', comp: c2,
-        groups: [{ hgs: [card(w2, [{ t: 'Part 2 Winner', cls: 'status-hoh' }])] }],
-        text: [RS.esc(w2.first) + ' wins Part 2 of the Final Head of Household competition!'] });
+        groups: [{ hgs: [card(w2, [], { bare: true })] }],
+        text: [RS.esc(dn(w2)) + ' wins Part 2 of the Final Head of Household competition!'] });
       var c3 = nextComp('finalHoh'); finalHoh = compete([w1, w2], c3)[0];
       finalHoh.stats.hoh++;
       compEvent({ type: 'fhoh3', sidebar: 'Part 3', title: 'Final Head of Household: Part 3', comp: c3,
-        groups: [{ hgs: [card(finalHoh, [{ t: 'Final Head of Household', cls: 'status-hoh' }], { stats: true })] }],
-        text: [RS.esc(finalHoh.first) + ' wins the Final Head of Household!'] });
+        groups: [{ hgs: [card(finalHoh, [], { bare: true })] }],
+        text: [RS.esc(dn(finalHoh)) + ' wins the Final Head of Household!'] });
     } else {
       var cf = nextComp('finalHoh'); finalHoh = compete(f3, cf)[0];
       finalHoh.stats.hoh++;
       compEvent({ type: 'fhoh', sidebar: 'Final HoH Competition', title: 'Final Head of Household', comp: cf,
-        groups: [{ hgs: [card(finalHoh, [{ t: 'Final Head of Household', cls: 'status-hoh' }], { stats: true })] }],
-        text: [RS.esc(finalHoh.first) + ' wins the Final Head of Household!'] });
+        groups: [{ hgs: [card(finalHoh, [], { bare: true })] }],
+        text: [RS.esc(dn(finalHoh)) + ' wins the Final Head of Household!'] });
     }
     // Final eviction: the HoH takes who they like more, unless that person looks like a jury threat
     var others = f3.filter(function (h) { return h !== finalHoh; });
@@ -925,7 +934,7 @@
     push({ type: 'finalEviction', sidebar: 'Final Eviction', subtitle: 'Final Eviction',
       groups: [{ hgs: [card(finalHoh, [{ t: 'Final Head of Household', cls: 'status-hoh' }])] },
         { hgs: [card(kept, [{ t: 'Final Two', cls: 'status-win' }]), card(f3out, [{ t: '3rd Place' }, { t: f3out.juror ? 'Juror' : 'Evicted', cls: 'status-out' }], { gray: true })] }],
-      text: [RS.esc(finalHoh.name) + ' has cast the sole vote to evict ' + RS.esc(f3out.name) + ' and will sit in the final two with ' + RS.esc(kept.name) + '.'] });
+      text: [RS.esc(dn(finalHoh)) + ' has cast the sole vote to evict ' + RS.esc(dn(f3out)) + ' and will sit in the final two with ' + RS.esc(dn(kept)) + '.'] });
 
     /* ---------------- Finale ---------------- */
     newGroup('The Finale', 'finale');
@@ -948,7 +957,7 @@
           finalists[0]; // a tie can only happen with an even jury; the Final HoH wins it
       runnerUp = winner === finalists[0] ? finalists[1] : finalists[0];
       push({ type: 'juryVotes', sidebar: 'Jury Votes', subtitle: 'Jury Votes',
-        groups: finalists.map(function (f) { return { label: 'Voted for ' + f.name + ' to Win', hgs: jv[f.id].map(function (j) { return card(j, []); }) }; }).filter(function (g) { return g.hgs.length; }),
+        groups: finalists.map(function (f) { return { label: 'Voted for ' + dn(f) + ' to Win', hgs: jv[f.id].map(function (j) { return card(j, []); }) }; }).filter(function (g) { return g.hgs.length; }),
         text: ['The jury has voted ' + winner.stats.juryVotes + ' to ' + runnerUp.stats.juryVotes + '.'] });
     } else {
       var ps = finalists.map(function (f) { return f.social + threat(f) + rng() * 0.6; });
@@ -960,14 +969,14 @@
     winner.active = false; runnerUp.active = false;
     winner.placement = 1; runnerUp.placement = 2;
     push({ type: 'winner', sidebar: 'The Winner', subtitle: 'The Winner',
-      groups: [{ hgs: [card(winner, [{ t: 'Winner', cls: 'status-win' }], { stats: true })] }, { hgs: [card(runnerUp, [{ t: 'Runner Up' }], { stats: true })] }],
-      text: [RS.esc(winner.name) + ' has won ' + RS.esc(season.title || 'Big Brother') + (jury.length ? ' by a vote of ' + winner.stats.juryVotes + ' to ' + runnerUp.stats.juryVotes : '') +
+      groups: [{ hgs: [card(winner, [], { bare: true })] }],
+      text: [RS.esc(dn(winner)) + ' has won ' + RS.esc(season.title || 'Big Brother') + (jury.length ? ' by a vote of ' + winner.stats.juryVotes + ' to ' + runnerUp.stats.juryVotes : '') +
         (config.prize ? ' and the grand prize of ' + RS.esc(config.prize) : '') + '!'] });
     if (config.americasFavorite) {
       var afp = hgs.slice().sort(function (a, b) { return (b.pop + b.social * 0.2 + rng() * 0.25) - (a.pop + a.social * 0.2 + rng() * 0.25); });
       push({ type: 'afp', sidebar: 'America\'s Favorite', subtitle: 'America\'s Favorite Houseguest',
         groups: [{ hgs: [card(afp[0], [{ t: 'America\'s Favorite', cls: 'status-win' }])] }, { label: 'Runner-Up', hgs: [card(afp[1], [])] }],
-        text: ['America has voted! ' + RS.esc(afp[0].name) + ' is America\'s Favorite Houseguest' + (config.americasFavorite.prize ? ' and wins ' + RS.esc(config.americasFavorite.prize) : '') + '!'] });
+        text: ['America has voted! ' + RS.esc(dn(afp[0])) + ' is America\'s Favorite Houseguest' + (config.americasFavorite.prize ? ' and wins ' + RS.esc(config.americasFavorite.prize) : '') + '!'] });
     }
 
     /* ---------------- Statistics ---------------- */
