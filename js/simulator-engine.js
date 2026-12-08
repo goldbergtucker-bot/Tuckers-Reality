@@ -39,6 +39,29 @@
   RS.makeRng = makeRng;
   RS.newSeed = function () { return Math.random().toString(36).slice(2, 10); };
 
+  /* ---------------- social helpers shared with the editors ---------------- */
+  RS.BB_STATS = [
+    { key: 'physical', label: 'Physical' }, { key: 'mental', label: 'Mental' },
+    { key: 'endurance', label: 'Endurance' }, { key: 'social', label: 'Social' },
+    { key: 'strategy', label: 'Strategy' }, { key: 'loyalty', label: 'Loyalty' }
+  ];
+  RS.REL_LEVELS = [
+    { v: -2, label: 'Enemies' }, { v: -1, label: 'Dislike' }, { v: 0, label: 'Neutral' },
+    { v: 1, label: 'Like' }, { v: 2, label: 'Close Friends' }
+  ];
+  RS.POP_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  /* Default profile is derived from the name, so it is the same every time. */
+  RS.bbProfile = function (name, override) {
+    var h = RS.hashString('profile|' + name), out = {};
+    RS.BB_STATS.forEach(function (st, i) {
+      var v = 3 + (((h >>> (i * 5)) & 31) % 6);   // 3..8
+      if (override && override[st.key] != null) v = Number(override[st.key]);
+      out[st.key] = Math.max(1, Math.min(10, Math.round(v) || 5));
+    });
+    return out;
+  };
+  RS.relKey = function (a, b) { return a < b ? a + '|' + b : b + '|' + a; };
+
   /* ---------------- config merging ---------------- */
   function merge(base, over) {
     var out = {}, k;
@@ -79,45 +102,77 @@
     var luxWeeks = (fmt.luxuryCompWeeks || []).map(Number);
     var twists = (config.twists || []).slice();
 
+    /* ---------------- social settings (Profiles / Popularity / Relationships / Alliances) ---------------- */
+    var social = options.social || {};
+    var logic = options.logic !== false;     // "Logic: Included" -> decisions follow relationships/alliances
+    var eventsOn = options.events !== false; // "Events: Included" -> weekly house events
+    var profiles = social.profiles || {}, popularity = social.popularity || {};
+
     /* houseguests, sorted alphabetically like the reference */
     var hgs = cast.map(function (c, i) {
+      var first = String(c.first || '').trim() || 'Houseguest', last = String(c.last || '').trim();
+      var name = (first + ' ' + last).trim();
+      var p = RS.bbProfile(name, profiles[name]);
+      function sk(v) { return Math.max(0, Math.min(1, (v - 1) / 9 * 0.85 + rng() * 0.15)); }
       return {
-        id: 'hg' + i,
-        first: String(c.first || '').trim() || 'Houseguest',
-        last: String(c.last || '').trim(),
+        id: 'hg' + i, first: first, last: last, name: name,
         photo: c.photo || '',
-        skill: { physical: rng(), mental: rng(), endurance: rng(), luck: 0.5 },
-        social: rng(),
+        profile: p,
+        skill: { physical: sk(p.physical), mental: sk(p.mental), endurance: sk(p.endurance), luck: 0.5 },
+        social: p.social / 10, strategy: p.strategy / 10, loyalty: p.loyalty / 10,
+        pop: (popularity[name] != null ? Number(popularity[name]) : 5) / 10,
         active: true,
         placement: null, evictedIn: null, juror: false, voteRecord: '',
         stats: { hoh: 0, pov: 0, noms: 0, saved: 0, votesAgainst: 0, juryVotes: 0, luxury: 0, vetoPlayed: 0 }
       };
     });
-    hgs.forEach(function (h) { h.name = (h.first + ' ' + h.last).trim(); });
     hgs.sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
-    var byId = {};
-    hgs.forEach(function (h) { byId[h.id] = h; });
+    var byId = {}, byName = {};
+    hgs.forEach(function (h) { byId[h.id] = h; byName[h.name] = h; });
 
-    /* relationships: rel[a][b] = how much a likes b (-1..1) */
+    /* relationships: rel[a][b] = how much a likes b (-1..1).
+       Set levels (-2 Enemies .. +2 Close Friends) give the starting point; the rest is noise. */
     var rel = {};
+    var relLevels = social.relationships || {};
     hgs.forEach(function (a) {
       rel[a.id] = {};
-      hgs.forEach(function (b) { if (a !== b) rel[a.id][b.id] = (rng() - 0.5) * 0.8; });
+      hgs.forEach(function (b) { if (a !== b) rel[a.id][b.id] = (rng() - 0.5) * 0.5; });
     });
-    hgs.forEach(function (a) { hgs.forEach(function (b) { if (a.id < b.id) { var m = (rel[a.id][b.id] + rel[b.id][a.id]) / 2; rel[a.id][b.id] = rel[a.id][b.id] * 0.4 + m * 0.6; rel[b.id][a.id] = rel[b.id][a.id] * 0.4 + m * 0.6; } }); });
-    // starting alliances
-    var pool = rng.shuffle(hgs);
-    var alliances = [];
-    while (pool.length >= 2 && alliances.length < Math.ceil(N / 5)) {
-      var size = Math.min(pool.length, 2 + rng.int(3));
-      alliances.push(pool.splice(0, size));
-    }
-    alliances.forEach(function (al) {
-      al.forEach(function (a) { al.forEach(function (b) { if (a !== b) rel[a.id][b.id] = Math.min(1, rel[a.id][b.id] + 0.55); }); });
-    });
-    function bump(a, b, d) { if (a && b && a !== b) rel[a.id][b.id] = Math.max(-1, Math.min(1, rel[a.id][b.id] + d)); }
-    function like(a, b) { return rel[a.id][b.id]; }
+    hgs.forEach(function (a) { hgs.forEach(function (b) {
+      if (a.id >= b.id) return;
+      var m = (rel[a.id][b.id] + rel[b.id][a.id]) / 2;
+      var lvl = Number(relLevels[RS.relKey(a.name, b.name)] || 0);
+      rel[a.id][b.id] = rel[a.id][b.id] * 0.4 + m * 0.6 + lvl * 0.32;
+      rel[b.id][a.id] = rel[b.id][a.id] * 0.4 + m * 0.6 + lvl * 0.32;
+    }); });
+    function clamp(v) { return Math.max(-1, Math.min(1, v)); }
+    function bump(a, b, d) { if (a && b && a !== b) rel[a.id][b.id] = clamp(rel[a.id][b.id] + d * (logic ? 1 : 0.5)); }
+    function like(a, b) { return logic ? rel[a.id][b.id] : 0; }
     function threat(h) { return h.stats.hoh * 0.08 + h.stats.pov * 0.1 + h.social * 0.1; }
+    function popAdj(h, d) { h.pop = Math.max(0, Math.min(1, h.pop + d)); }
+
+    /* alliances: { name, members[], loyalty 1-10 } */
+    var alliances = (social.alliances || []).map(function (al) {
+      var mem = (al.members || []).map(function (n) { return byName[n]; }).filter(Boolean);
+      return { name: al.name || 'Alliance', members: mem, loyalty: Math.max(1, Math.min(10, Number(al.loyalty) || 6)), formedWeek: 0, preset: true };
+    }).filter(function (al) { return al.members.length >= 2; });
+    alliances.forEach(function (al) {
+      al.members.forEach(function (a) { al.members.forEach(function (b) { if (a !== b) bump(a, b, 0.2 + al.loyalty * 0.03); }); });
+    });
+    /* is b someone a will protect this time? (shared alliance, loyalty roll) */
+    function protects(a, b) {
+      if (!logic) return false;
+      for (var i = 0; i < alliances.length; i++) {
+        var al = alliances[i];
+        if (al.broken || al.members.indexOf(a) < 0 || al.members.indexOf(b) < 0) continue;
+        var chance = 0.35 + al.loyalty * 0.06 + (a.loyalty - 0.5) * 0.2;
+        if (rng() < chance) return true;
+      }
+      return false;
+    }
+    function allied(a, b) {
+      return alliances.some(function (al) { return !al.broken && al.members.indexOf(a) >= 0 && al.members.indexOf(b) >= 0; });
+    }
 
     var active = function () { return hgs.filter(function (h) { return h.active; }); };
 
@@ -210,13 +265,84 @@
       });
     }
 
+    /* ---------------- weekly house events ---------------- */
+    var AL_ADJ = ['Silent', 'Golden', 'Hidden', 'Royal', 'Late Night', 'Backyard', 'Midnight', 'Secret', 'Final', 'Lucky'];
+    var AL_NOUN = ['Six', 'Crew', 'Squad', 'Circle', 'Union', 'Pact', 'Order', 'Council', 'Club', 'Syndicate'];
+    function other(a, pool) { var o = pool.filter(function (x) { return x !== a; }); return rng.pick(o); }
+    function pickSocial(pool) { // more social houseguests drive more events
+      var tot = 0; pool.forEach(function (h) { tot += 0.3 + h.social; });
+      var r = rng() * tot;
+      for (var i = 0; i < pool.length; i++) { r -= 0.3 + pool[i].social; if (r <= 0) return pool[i]; }
+      return pool[pool.length - 1];
+    }
+    function formAlliance(a, act, threshold) {
+      var t = threshold == null ? 0.25 : threshold;
+      var partners = act.filter(function (x) { return x !== a && like(a, x) > t && like(x, a) > t; })
+        .sort(function (x, y) { return like(a, y) - like(a, x); }).slice(0, 1 + rng.int(3));
+      if (!partners.length) return null;
+      var members = [a].concat(partners);
+      var dup = alliances.some(function (al) { return !al.broken && members.every(function (m) { return al.members.indexOf(m) >= 0; }); });
+      if (dup) return null;
+      var al = { name: 'The ' + rng.pick(AL_ADJ) + ' ' + rng.pick(AL_NOUN), members: members, loyalty: 4 + rng.int(5), formedWeek: weekNo };
+      alliances.push(al);
+      members.forEach(function (x) { members.forEach(function (y) { if (x !== y) bump(x, y, 0.15); }); });
+      return { hgs: members, note: list(members) + ' form an alliance called "' + al.name + '".' };
+    }
+    function houseEvents() {
+      var act = active();
+      if (act.length < 4) return;
+      var out = [], count = 2 + rng.int(3);
+      if (logic && weekNo <= 3) { // most alliances form early in the season
+        var tries = weekNo === 1 ? 2 + rng.int(2) : rng.int(2);
+        for (var k = 0; k < tries; k++) { var fa = formAlliance(pickSocial(act), act, 0.05); if (fa) out.push(fa); }
+      }
+      for (var i = 0; i < count; i++) {
+        var a = pickSocial(act), b = other(a, act), r = rng(), ev = null;
+        if (r < 0.2) { bump(a, b, 0.2); bump(b, a, 0.2);
+          ev = { hgs: [a, b], note: rng.pick(['{A} and {B} bond while cooking dinner together.', '{A} and {B} spend the afternoon talking by the pool.', '{A} and {B} stay up late laughing in the kitchen.']) };
+        } else if (r < 0.32) { bump(a, b, 0.3); bump(b, a, 0.3);
+          ev = { hgs: [a, b], note: '{A} opens up to {B} about life back home. They grow much closer.' };
+        } else if (r < 0.46) { bump(a, b, -0.25); bump(b, a, -0.25);
+          ev = { hgs: [a, b], note: rng.pick(['{A} and {B} argue over the dishes.', '{A} and {B} have a disagreement about game talk.', '{A} snaps at {B} for being too loud.']) };
+        } else if (r < 0.53) { bump(a, b, -0.45); bump(b, a, -0.45); popAdj(a, -0.06); popAdj(b, -0.06);
+          ev = { hgs: [a, b], note: '{A} and {B} get into a screaming match in front of the whole house.' };
+        } else if (r < 0.61 && like(a, b) > 0.2 && like(b, a) > 0.2) { bump(a, b, 0.4); bump(b, a, 0.4); popAdj(a, 0.04); popAdj(b, 0.04);
+          ev = { hgs: [a, b], note: '{A} and {B} share a kiss. A showmance is born!' };
+        } else if (r < 0.69) { act.forEach(function (x) { bump(x, a, 0.08); }); popAdj(a, 0.04);
+          ev = { hgs: [a], note: rng.pick(['{A} cooks a big breakfast for the whole house.', '{A} wins extra food money for the house.', '{A} invents a game the whole house enjoys.']) };
+        } else if (r < 0.76) { act.forEach(function (x) { bump(x, a, -0.12); }); popAdj(a, -0.07);
+          ev = { hgs: [a], note: '{A} is caught telling different stories to different people.' };
+        } else if (r < 0.83) { bump(b, a, -0.15); popAdj(a, 0.04);
+          ev = { hgs: [a, b], note: '{A} pranks {B} by flipping their bed.' };
+        } else if (r < 0.9) { popAdj(a, 0.05);
+          ev = { hgs: [a], note: '{A} breaks down in the diary room, missing their family.' };
+        } else ev = formAlliance(a, act);
+        if (ev) out.push(ev);
+      }
+      // low popularity reactions
+      act.forEach(function (h) {
+        if (h.pop >= 0.25 || rng() > 0.4) return;
+        if (rng() < 0.5) { act.forEach(function (x) { bump(x, h, -0.06); });
+          out.push({ hgs: [h], note: '{A} feels isolated and withdraws from the house. Their relationships suffer.' });
+        } else { popAdj(h, 0.1);
+          out.push({ hgs: [h], note: '{A} takes desperate measures to win over the audience.' });
+        }
+      });
+      if (!out.length) return;
+      push({ type: 'houseEvents', sidebar: 'House Events', subtitle: 'House Events', text: [],
+        groups: out.map(function (e) {
+          return { hgs: e.hgs.map(function (h) { return card(h, []); }),
+            note: RS.esc(e.note).replace('{A}', RS.esc(e.hgs[0].name)).replace('{B}', e.hgs[1] ? RS.esc(e.hgs[1].name) : '') };
+        }) });
+    }
+
     /* ---------------- one eviction round ---------------- */
     var lastHoh = null;
     function evictionRound(isDE) {
       var round = { label: isDE ? 'DE' : 'Wk ' + weekNo, week: weekNo, de: isDE, votes: {} };
       var act = active();
 
-      if (!isDE) { houseStatus('House Status'); runTwists('start'); }
+      if (!isDE) { houseStatus('House Status'); if (eventsOn) houseEvents(); runTwists('start'); }
 
       /* HoH */
       var hohComp = nextComp('hoh');
@@ -248,16 +374,32 @@
 
       /* Nominations: the HoH targets who they like least, weighted by threat */
       var candidates = act.filter(function (h) { return h !== hoh; });
-      function nomScore(h) { return like(hoh, h) - threat(h) * 0.6 + (rng() - 0.5) * 0.25; }
+      var shielded = {};
+      candidates.forEach(function (h) { if (protects(hoh, h)) shielded[h.id] = 1; });
+      var nsc = {};
+      candidates.forEach(function (h) {
+        nsc[h.id] = !logic ? rng() :
+          like(hoh, h) - threat(h) * (0.3 + hoh.strategy * 0.6) + (h.pop - 0.5) * 0.35 + (shielded[h.id] ? 2 : 0) + (rng() - 0.5) * 0.25;
+      });
+      function nomScore(h) { return nsc[h.id]; }
       candidates.sort(function (a, b) { return nomScore(a) - nomScore(b); });
       var noms = candidates.slice(0, 2);
       noms.forEach(function (n) { n.stats.noms++; bump(n, hoh, -0.35); });
       round.initialNoms = noms.slice();
+      var betrayal = [];
+      noms.forEach(function (n) {
+        alliances.forEach(function (al) {
+          if (al.broken || al.members.indexOf(hoh) < 0 || al.members.indexOf(n) < 0) return;
+          bump(n, hoh, -0.4); al.loyalty -= 3;
+          if (al.loyalty <= 2) { al.broken = true; al.brokenWeek = weekNo; betrayal.push(al.name + ' has fallen apart after ' + hoh.name + ' nominated ' + n.name + '.'); }
+          else betrayal.push(hoh.name + ' betrayed ' + al.name + ' by nominating ' + n.name + '.');
+        });
+      });
       push({
         type: 'noms', sidebar: 'Nomination Ceremony', subtitle: 'Nomination Ceremony',
         groups: [{ hgs: [card(hoh, [{ t: 'Head of Household', cls: 'status-hoh' }])] },
           { hgs: noms.map(function (n) { return card(n, [{ t: 'Nominated', cls: 'status-nom' }]); }) }],
-        text: [RS.esc(hoh.name) + ' has nominated ' + RS.esc(list(noms)) + ' for eviction.']
+        text: [RS.esc(hoh.name) + ' has nominated ' + RS.esc(list(noms)) + ' for eviction.'].concat(betrayal.map(RS.esc))
       });
       if (!isDE) runTwists('noms');
 
@@ -307,7 +449,8 @@
       } else {
         // a non-nominee uses it on a nominee they like enough (HoH only if it helps them)
         var fav = noms.slice().sort(function (a, b) { return like(pov, b) - like(pov, a); })[0];
-        var willing = pov === hoh ? like(hoh, fav) > 0.45 : like(pov, fav) > 0.35 + rng() * 0.15;
+        var willing = !logic ? rng() < 0.3 :
+          protects(pov, fav) || (pov === hoh ? like(hoh, fav) > 0.45 : like(pov, fav) > 0.35 + rng() * 0.15);
         if (willing && replacementPool(fav).length) saved = fav;
       }
       var cerText = [], cerGroups = [{ hgs: [card(pov, [{ t: 'Power of Veto', cls: 'status-pov' }])] }];
@@ -315,7 +458,9 @@
         var poolR = replacementPool(saved);
         if (!poolR.length) { saved = null; }
         else {
-          poolR.sort(function (a, b) { return (like(hoh, a) - threat(a) * 0.5) - (like(hoh, b) - threat(b) * 0.5); });
+          var rsc = {};
+          poolR.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(hoh, h) - threat(h) * (0.2 + hoh.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(hoh, h) ? 1.5 : 0) + (rng() - 0.5) * 0.2; });
+          poolR.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
           replacement = poolR[0];
           finalNoms = noms.map(function (n) { return n === saved ? replacement : n; });
           saved.stats.saved++;
@@ -350,8 +495,13 @@
       var tally = {}; finalNoms.forEach(function (n) { tally[n.id] = []; });
       voters.forEach(function (v) {
         var a = finalNoms[0], b = finalNoms[1];
-        var sa = like(v, a) + (rng() - 0.5) * 0.3 + threat(a) * -0.15;
-        var sb = like(v, b) + (rng() - 0.5) * 0.3 + threat(b) * -0.15;
+        var sa, sb;
+        if (!logic) { sa = rng(); sb = rng(); }
+        else {
+          // keep the one you like / are allied with; the HoH's wishes and popularity nudge the vote
+          sa = like(v, a) + (protects(v, a) ? 1 : 0) + (a.pop - 0.5) * 0.25 - threat(a) * 0.15 * (0.5 + v.strategy) + (rng() - 0.5) * 0.3;
+          sb = like(v, b) + (protects(v, b) ? 1 : 0) + (b.pop - 0.5) * 0.25 - threat(b) * 0.15 * (0.5 + v.strategy) + (rng() - 0.5) * 0.3;
+        }
         var target = sa < sb ? a : b;
         tally[target.id].push(v);
         round.votes[v.id] = target;
@@ -438,7 +588,9 @@
     }
     // Final eviction: the HoH takes who they like more, unless that person looks like a jury threat
     var others = f3.filter(function (h) { return h !== finalHoh; });
-    function keepScore(h) { return like(finalHoh, h) - threat(h) * 0.5 + (rng() - 0.5) * 0.2; }
+    var ksc = {};
+    f3.forEach(function (h) { ksc[h.id] = !logic ? rng() : like(finalHoh, h) + (allied(finalHoh, h) ? 0.6 : 0) - threat(h) * (0.2 + finalHoh.strategy * 0.6) - h.pop * 0.2 + (rng() - 0.5) * 0.2; });
+    function keepScore(h) { return ksc[h.id]; }
     others.sort(function (a, b) { return keepScore(b) - keepScore(a); });
     var kept = others[0], f3out = others[1];
     f3out.active = false; f3out.placement = 3; f3out.evictedIn = 'F3'; f3out.voteRecord = '1-0';
@@ -459,7 +611,9 @@
     var winner, runnerUp;
     if (jury.length) {
       jury.forEach(function (j) {
-        var s = finalists.map(function (f) { return like(j, f) + threat(f) * 0.35 + f.social * 0.2 + (rng() - 0.5) * 0.35; });
+        var s = finalists.map(function (f) {
+          return !logic ? rng() : like(j, f) + (allied(j, f) ? 0.3 : 0) + threat(f) * 0.35 + f.social * 0.15 + f.pop * 0.5 + (rng() - 0.5) * 0.35;
+        });
         var choice = s[0] >= s[1] ? finalists[0] : finalists[1];
         jv[choice.id].push(j);
         j.juryVote = choice;
@@ -495,6 +649,16 @@
         return card(h, [{ t: l1, cls: h.placement === 1 ? 'status-win' : '' }].concat(l2 ? [{ t: l2 }] : []));
       }) }], text: [] });
     push({ type: 'otherStats', sidebar: 'Other Statistics', subtitle: 'Other Statistics', groups: [], text: [] });
+    push({ type: 'alliancesPage', sidebar: 'Alliances', subtitle: 'Alliances',
+      text: alliances.length ? [] : ['No alliances were formed this season.'],
+      groups: alliances.map(function (al) {
+        var best = Math.min.apply(null, al.members.map(function (m) { return m.placement; }));
+        var status = al.broken ? 'Fell apart in Week ' + al.brokenWeek : (best === 1 ? 'Won the game' : 'Best finish: ' + RS.ordinal(best) + ' Place');
+        return { label: al.name + ' — ' + (al.formedWeek ? 'Formed Week ' + al.formedWeek : 'Pre-season alliance') + ' — ' + status,
+          hgs: al.members.map(function (m) { return card(m, [{ t: m.placement === 1 ? 'Winner' : RS.ordinal(m.placement) + ' Place' }]); }) };
+      }) });
+    push({ type: 'popularityPage', sidebar: 'Final Popularity', subtitle: 'Final Popularity', text: ['Popularity at the end of the season (1–10).'],
+      groups: [{ hgs: placed.map(function (h) { return card(h, [{ t: 'Popularity: ' + Math.max(1, Math.round(h.pop * 10)) }]); }) }] });
     push({ type: 'votingChart', sidebar: 'Voting Chart', subtitle: 'Voting Chart', groups: [], text: [] });
     push({ type: 'weekSummary', sidebar: 'Week Summary', subtitle: 'Week Summary', groups: [], text: [] });
 
