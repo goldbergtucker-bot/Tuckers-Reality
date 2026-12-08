@@ -1,5 +1,5 @@
-[README.md](https://github.com/user-attachments/files/36048158/README.md)
-# Tuckers-Reality# Tuckers Reality — Reality TV Simulators
+[README.md](https://github.com/user-attachments/files/36051357/README.md)
+# Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
 
@@ -40,6 +40,10 @@ assets/
   icons/            Nav icons, favicon
 tools/              Asset generators + headless engine test
 ```
+
+## Logos and houseguest photos (drop-in)
+- **Season logos:** save as `assets/big-brother/seasons/bb1.png` … `bb23.png`. They are used automatically, and the original `.svg` placeholders show until a PNG exists.
+- **Houseguest photos:** every season's cast is already filled in. Each houseguest has a set photo path, and each `assets/big-brother/bbN/` folder has a `PUT-PHOTOS-HERE.txt` that lists the exact file names (for example `bb21/jackson-michie.jpg`). Any photo that's missing shows a generated portrait.
 
 ## Adding a season's real data (for example BB21)
 Edit only `data/big-brother/bb21-config.js`. Other seasons are never affected.
