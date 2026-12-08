@@ -7,10 +7,25 @@ RealitySim.registerSeason("big-brother", "bb7", {
   castSize: 14,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb7/first-last.jpg" },
   cast: [
+    { first: "Mike", last: "Malin", photo: "assets/big-brother/bb7/mike-malin.jpg" },
+    { first: "Erika", last: "Landin", photo: "assets/big-brother/bb7/erika-landin.jpg" },
+    { first: "Janelle", last: "Pierzina", photo: "assets/big-brother/bb7/janelle-pierzina.jpg" },
+    { first: "Will", last: "Kirby", photo: "assets/big-brother/bb7/will-kirby.jpg" },
+    { first: "George", last: "Boswell", photo: "assets/big-brother/bb7/george-boswell.jpg" },
+    { first: "Danielle", last: "Reyes", photo: "assets/big-brother/bb7/danielle-reyes.jpg" },
+    { first: "James", last: "Rhine", photo: "assets/big-brother/bb7/james-rhine.jpg" },
+    { first: "Howie", last: "Gordon", photo: "assets/big-brother/bb7/howie-gordon.jpg" },
+    { first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/bb7/marcellas-reynolds.jpg" },
+    { first: "Kaysar", last: "Ridha", photo: "assets/big-brother/bb7/kaysar-ridha.jpg" },
+    { first: "Diane", last: "Henry", photo: "assets/big-brother/bb7/diane-henry.jpg" },
+    { first: "Jase", last: "Wirey", photo: "assets/big-brother/bb7/jase-wirey.jpg" },
+    { first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/bb7/nakomis-dedmon.jpg" },
+    { first: "Alison", last: "Irwin", photo: "assets/big-brother/bb7/alison-irwin.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
