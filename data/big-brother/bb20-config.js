@@ -12,22 +12,22 @@ RealitySim.registerSeason("big-brother", "bb20", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb20/first-last.jpg" },
   cast: [
-    { first: "Kaycee", last: "Clark", photo: "assets/big-brother/seasons/bb20/kaycee-clark.jpg" },
-    { first: "Tyler", last: "Crispen", photo: "assets/big-brother/seasons/bb20/tyler-crispen.jpg" },
-    { first: "JC", last: "Mounduix", photo: "assets/big-brother/seasons/bb20/jc-mounduix.jpg" },
-    { first: "Angela", last: "Rummans", photo: "assets/big-brother/seasons/bb20/angela-rummans.jpg" },
-    { first: "Sam", last: "Bledsoe", photo: "assets/big-brother/seasons/bb20/sam-bledsoe.jpg" },
-    { first: "Brett", last: "Robinson", photo: "assets/big-brother/seasons/bb20/brett-robinson.jpg" },
-    { first: "Haleigh", last: "Broucher", photo: "assets/big-brother/seasons/bb20/haleigh-broucher.jpg" },
-    { first: "Scottie", last: "Salton", photo: "assets/big-brother/seasons/bb20/scottie-salton.jpg" },
-    { first: "Fessy", last: "Shafaat", photo: "assets/big-brother/seasons/bb20/fessy-shafaat.jpg" },
-    { first: "Rockstar", last: "Lantry", photo: "assets/big-brother/seasons/bb20/rockstar-lantry.jpg" },
-    { first: "Bayleigh", last: "Dayton", photo: "assets/big-brother/seasons/bb20/bayleigh-dayton.jpg" },
-    { first: "Rachel", last: "Swindler", photo: "assets/big-brother/seasons/bb20/rachel-swindler.jpg" },
-    { first: "Kaitlyn", last: "Herman", photo: "assets/big-brother/seasons/bb20/kaitlyn-herman.jpg" },
-    { first: "Winston", last: "Hines", photo: "assets/big-brother/seasons/bb20/winston-hines.jpg" },
-    { first: "Swaggy C", last: "Williams", photo: "assets/big-brother/seasons/bb20/swaggy-c-williams.jpg" },
-    { first: "Steve", last: "Arienta", photo: "assets/big-brother/seasons/bb20/steve-arienta.jpg" }
+    { gender: "f", first: "Kaycee", last: "Clark", photo: "assets/big-brother/seasons/bb20/kaycee-clark.jpg" },
+    { gender: "m", first: "Tyler", last: "Crispen", photo: "assets/big-brother/seasons/bb20/tyler-crispen.jpg" },
+    { gender: "m", first: "JC", last: "Mounduix", photo: "assets/big-brother/seasons/bb20/jc-mounduix.jpg" },
+    { gender: "f", first: "Angela", last: "Rummans", photo: "assets/big-brother/seasons/bb20/angela-rummans.jpg" },
+    { gender: "f", first: "Sam", last: "Bledsoe", photo: "assets/big-brother/seasons/bb20/sam-bledsoe.jpg" },
+    { gender: "m", first: "Brett", last: "Robinson", photo: "assets/big-brother/seasons/bb20/brett-robinson.jpg" },
+    { gender: "f", first: "Haleigh", last: "Broucher", photo: "assets/big-brother/seasons/bb20/haleigh-broucher.jpg" },
+    { gender: "m", first: "Scottie", last: "Salton", photo: "assets/big-brother/seasons/bb20/scottie-salton.jpg" },
+    { gender: "m", first: "Fessy", last: "Shafaat", photo: "assets/big-brother/seasons/bb20/fessy-shafaat.jpg" },
+    { gender: "f", first: "Rockstar", last: "Lantry", photo: "assets/big-brother/seasons/bb20/rockstar-lantry.jpg" },
+    { gender: "f", first: "Bayleigh", last: "Dayton", photo: "assets/big-brother/seasons/bb20/bayleigh-dayton.jpg" },
+    { gender: "f", first: "Rachel", last: "Swindler", photo: "assets/big-brother/seasons/bb20/rachel-swindler.jpg" },
+    { gender: "f", first: "Kaitlyn", last: "Herman", photo: "assets/big-brother/seasons/bb20/kaitlyn-herman.jpg" },
+    { gender: "m", first: "Winston", last: "Hines", photo: "assets/big-brother/seasons/bb20/winston-hines.jpg" },
+    { gender: "m", first: "Swaggy C", last: "Williams", photo: "assets/big-brother/seasons/bb20/swaggy-c-williams.jpg" },
+    { gender: "m", first: "Steve", last: "Arienta", photo: "assets/big-brother/seasons/bb20/steve-arienta.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
