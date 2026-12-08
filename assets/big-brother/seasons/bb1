@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150">
-<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f7fe8"/><stop offset="1" stop-color="#16328f"/></linearGradient></defs>
-<ellipse cx="150" cy="75" rx="144" ry="56" fill="url(#p)" stroke="#c9d8ff" stroke-width="3"/>
-<text x="128" y="92" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="bold" font-size="46" fill="#fff">Big Brother</text>
-<circle cx="262" cy="75" r="22" fill="#fff"/><text x="262" y="87" text-anchor="middle" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="34" fill="#16328f" font-weight="bold" textLength="16" lengthAdjust="spacingAndGlyphs">1</text></svg>
