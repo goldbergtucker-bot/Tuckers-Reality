@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36063345/README.md)
+[README.md](https://github.com/user-attachments/files/36064386/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -103,6 +103,18 @@ social: {
   profiles: { "Cody Calafiore": { physical: 9, mental: 7, endurance: 8, social: 7, strategy: 8, loyalty: 8 } }
 }
 ```
+
+## Season-specific structure (example: Big Brother 23)
+A season config can describe its real format without any changes to the engine:
+- `weeks`: the competitions for each week, as `{ name, type, desc }`. The description appears under the competition name. Use keys `"1"`, `"2"`, … and `"9de"` for a Double Eviction round. A Veto can list `punishments: ["thirdNominee", "bankrupt", "shutdown"]`.
+- `special.teams`: a team phase (captains, draft, HoH's team safe), e.g. `{ weeks: 4, count: 4, names: [...], captainsHoh: true }`. Adding `gender: "m"/"f"` to cast members keeps the draft balanced.
+- `special.doubleOrNothing`: `{ week: 1 }`.
+- `special.wildcard`: `{ weeks: [1,2,3,4], offers: { 1: "wheel", 2: "swap", 3: "chance", 4: "juryOrTeam" } }`.
+- `special.highRollers`: BB Bucks by popularity, with weekly games `vetoDerby`, `choppingBlock` and `coinOfDestiny`.
+- `special.haveNots`: `{ 1: "losingTeam", 9: "firstThreeOut" }`.
+- `prize`, `americasFavorite: { prize }`, `competitions.finalHoh` (three parts with descriptions), and `twists` (announcement pages).
+
+Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 
 ## How the simulator works
 - The engine simulates the whole season from a seed, and **Proceed.** reveals one event at a time.
