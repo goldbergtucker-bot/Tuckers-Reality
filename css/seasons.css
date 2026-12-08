@@ -1,0 +1,54 @@
+/* Homepage show grid and season-selection grids */
+
+.show-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 156px);
+  column-gap: 14px;
+  row-gap: 52px;
+  justify-content: center;
+  margin-top: 28px;
+}
+.show-grid.cols-2 { grid-template-columns: repeat(2, 156px); }
+.show-grid.cols-3 { grid-template-columns: repeat(3, 156px); }
+
+.show-tile { text-align: center; }
+.show-tile .logo {
+  width: 156px; height: 103px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 6px;
+}
+.show-tile .logo img { max-width: 100%; max-height: 100%; }
+.show-tile .label { display: block; font-size: 12.5px; }
+.show-tile .sub   { display: block; color: #fff; font-size: 12px; }
+.show-tile.inactive .label { color: #bdbdbd; }
+.show-tile.inactive .logo img { opacity: .55; }
+
+.season-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 156px);
+  column-gap: 15px;
+  row-gap: 30px;
+  justify-content: center;
+  margin-top: 26px;
+}
+.season-tile { text-align: center; }
+.season-tile .logo {
+  width: 156px; height: 86px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 4px;
+}
+.season-tile .logo img { max-width: 100%; max-height: 100%; }
+.season-tile .label { display: block; font-size: 12px; }
+.season-tile .sub   { display: block; font-size: 11.5px; color: #fff; }
+.season-tile.inactive .label { color: #bdbdbd; }
+.season-tile.inactive .logo img { opacity: .6; }
+
+@media (max-width: 1060px) {
+  .show-grid   { grid-template-columns: repeat(auto-fit, minmax(140px, 156px)); row-gap: 30px; }
+  .season-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 156px)); }
+  .show-grid.cols-2, .show-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(140px, 156px)); }
+}
+@media (max-width: 420px) {
+  .season-grid, .show-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
+  .season-tile .logo, .show-tile .logo { width: 100%; }
+}
