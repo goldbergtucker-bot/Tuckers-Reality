@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36064386/README.md)
+[README.md](https://github.com/user-attachments/files/36068151/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -109,6 +109,20 @@ A season config can describe its real format without any changes to the engine:
 - `weeks`: the competitions for each week, as `{ name, type, desc }`. The description appears under the competition name. Use keys `"1"`, `"2"`, … and `"9de"` for a Double Eviction round. A Veto can list `punishments: ["thirdNominee", "bankrupt", "shutdown"]`.
 - `special.teams`: a team phase (captains, draft, HoH's team safe), e.g. `{ weeks: 4, count: 4, names: [...], captainsHoh: true }`. Adding `gender: "m"/"f"` to cast members keeps the draft balanced.
 - `special.doubleOrNothing`: `{ week: 1 }`.
+
+### More twist options (used by Big Brother 2–12)
+- `format.veto: false` turns the Power of Veto off for the season; a week's `pov: false` skips it for that week. `format.vetoSelf: false` stops nominees from using the Veto on themselves, and a week's `pov: { golden: true }` allows it again.
+- Week keys can also be a stage: `"F4"` applies when four houseguests remain.
+- `special.returnTwist`: `{ week, method: "comp" | "america" | "houseVote", first: 4, exclude: [names] }` brings an evicted houseguest back.
+- `special.lateEntry`: `{ name, partner, week }` hides a houseguest until that week (Big Brother 5's twins). If the partner is evicted first, both leave.
+- `special.couples`: `{ weeks, pairs: [[a, b], ...], powerCouple: {...}, endRevote: true }` makes houseguests play in pairs (Big Brother 9).
+- `special.teams.fixed`: preset groups instead of a draft (Big Brother 11's cliques).
+- `special.coup`: `{ week, method: "america" | "puzzle", evictions, overthrow }` — the Coup d'État.
+- `special.americasPlayer`: `{ name }` — this houseguest votes the way America tells them to.
+- `special.saboteur`, `special.pandora` (by week or stage, with `kind: "diamondVeto"` for the Diamond Power of Veto).
+- `special.haveNots.weekly`: a weekly food competition whose losers become Have-Nots (or eat slop / PB&J).
+- `special.juryVoid: true`: each finalist voids one juror's vote (Big Brother 2).
+- `americasFavorite: { prize, title, jurorsOnly }` — e.g. America's Favorite Juror.
 - `special.wildcard`: `{ weeks: [1,2,3,4], offers: { 1: "wheel", 2: "swap", 3: "chance", 4: "juryOrTeam" } }`.
 - `special.highRollers`: BB Bucks by popularity, with weekly games `vetoDerby`, `choppingBlock` and `coinOfDestiny`.
 - `special.haveNots`: `{ 1: "losingTeam", 9: "firstThreeOut" }`.
