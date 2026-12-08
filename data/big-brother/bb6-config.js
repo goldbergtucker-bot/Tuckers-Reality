@@ -12,20 +12,20 @@ RealitySim.registerSeason("big-brother", "bb6", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb6/first-last.jpg" },
   cast: [
-    { first: "Maggie", last: "Ausburn", photo: "assets/big-brother/seasons/bb6/maggie-ausburn.jpg" },
-    { first: "Ivette", last: "Corredero", photo: "assets/big-brother/seasons/bb6/ivette-corredero.jpg" },
-    { first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb6/janelle-pierzina.jpg" },
-    { first: "April", last: "Lewis", photo: "assets/big-brother/seasons/bb6/april-lewis.jpg" },
-    { first: "Howie", last: "Gordon", photo: "assets/big-brother/seasons/bb6/howie-gordon.jpg" },
-    { first: "Beau", last: "Beasley", photo: "assets/big-brother/seasons/bb6/beau-beasley.jpg" },
-    { first: "James", last: "Rhine", photo: "assets/big-brother/seasons/bb6/james-rhine.jpg" },
-    { first: "Rachel", last: "Plencner", photo: "assets/big-brother/seasons/bb6/rachel-plencner.jpg" },
-    { first: "Jennifer", last: "Vasquez", photo: "assets/big-brother/seasons/bb6/jennifer-vasquez.jpg" },
-    { first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb6/kaysar-ridha.jpg" },
-    { first: "Sarah", last: "Hrejsa", photo: "assets/big-brother/seasons/bb6/sarah-hrejsa.jpg" },
-    { first: "Eric", last: "Littmann", photo: "assets/big-brother/seasons/bb6/eric-littmann.jpg" },
-    { first: "Michael", last: "Donnellan", photo: "assets/big-brother/seasons/bb6/michael-donnellan.jpg" },
-    { first: "Ashlea", last: "Evans", photo: "assets/big-brother/seasons/bb6/ashlea-evans.jpg" }
+    { gender: "f", first: "Maggie", last: "Ausburn", photo: "assets/big-brother/seasons/bb6/maggie-ausburn.jpg" },
+    { gender: "f", first: "Ivette", last: "Corredero", photo: "assets/big-brother/seasons/bb6/ivette-corredero.jpg" },
+    { gender: "f", first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb6/janelle-pierzina.jpg" },
+    { gender: "f", first: "April", last: "Lewis", photo: "assets/big-brother/seasons/bb6/april-lewis.jpg" },
+    { gender: "m", first: "Howie", last: "Gordon", photo: "assets/big-brother/seasons/bb6/howie-gordon.jpg" },
+    { gender: "m", first: "Beau", last: "Beasley", photo: "assets/big-brother/seasons/bb6/beau-beasley.jpg" },
+    { gender: "m", first: "James", last: "Rhine", photo: "assets/big-brother/seasons/bb6/james-rhine.jpg" },
+    { gender: "f", first: "Rachel", last: "Plencner", photo: "assets/big-brother/seasons/bb6/rachel-plencner.jpg" },
+    { gender: "f", first: "Jennifer", last: "Vasquez", photo: "assets/big-brother/seasons/bb6/jennifer-vasquez.jpg" },
+    { gender: "m", first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb6/kaysar-ridha.jpg" },
+    { gender: "f", first: "Sarah", last: "Hrejsa", photo: "assets/big-brother/seasons/bb6/sarah-hrejsa.jpg" },
+    { gender: "m", first: "Eric", last: "Littmann", photo: "assets/big-brother/seasons/bb6/eric-littmann.jpg" },
+    { gender: "m", first: "Michael", last: "Donnellan", photo: "assets/big-brother/seasons/bb6/michael-donnellan.jpg" },
+    { gender: "f", first: "Ashlea", last: "Evans", photo: "assets/big-brother/seasons/bb6/ashlea-evans.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
