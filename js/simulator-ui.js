@@ -249,7 +249,7 @@
   /* ---------------- main render ---------------- */
   function render() {
     var left = doc.getElementById('left-col'), main = doc.getElementById('main');
-    left.innerHTML = '<a class="panel logo-panel" href="show.html?show=' + encodeURIComponent(S.show.id) + '"><img src="' + esc(S.entry.logo) + '" alt="' + esc(S.entry.title) + '" data-fallback="' + esc(S.index.sidebarLogo || 'assets/logos/coming-soon.svg') + '"></a>' +
+    left.innerHTML = '<a class="panel logo-panel" href="show.html?show=' + encodeURIComponent(S.show.id) + '"><img src="' + esc(S.entry.logo) + '" alt="' + esc(S.entry.title) + '" data-fallback="' + esc(S.entry.logoFallback || S.index.sidebarLogo || 'assets/logos/coming-soon.svg') + '"></a>' +
       '<nav class="panel week-nav">' + weekNavHtml() + '</nav>';
 
     var heading = '', body = '';
