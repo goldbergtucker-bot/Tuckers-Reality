@@ -91,7 +91,12 @@
       c.lines.map(function (l) { return '<div class="line ' + (l.cls || '') + '">' + esc(l.t) + '</div>'; }).join('') +
       '</div>';
   }
-  function tieStr(r) { return r.tie ? (r.tally[0] + 1) + '-*' + r.tally.slice(1).join('-') : r.tally.join('-'); }
+  function tieStr(r) {
+    if (r.tallyLabel) return r.tallyLabel;
+    return r.tie ? (r.tally[0] + 1) + '-*' + r.tally.slice(1).join('-') : r.tally.join('-');
+  }
+  function outIn(r, h) { return r.evicted === h || (r.evictedAll || []).indexOf(h) >= 0; }
+  function evLabel(r, short) { return r.evictedLabel || (short ? shortName(r.evicted) : r.evicted.name); }
 
   function rowsHtml(cards) {
     var sizes = RS.rowSizes(cards.length, 6), i = 0, html = '<div class="hg-rows">';
@@ -128,20 +133,22 @@
       var out = false;
       rounds.forEach(function (r) {
         var cls = '', txt = '';
+        if ((r.returned || []).indexOf(h) >= 0) out = false;
         if (out) { cls = 'out'; }
-        else if (r.hoh === h) { cls = 'hoh'; txt = r.final3 ? esc(shortName(r.evicted)) : 'Head of Household'; }
+        else if (r.hoh === h || (r.hohs || []).indexOf(h) >= 0) { cls = 'hoh'; txt = r.final3 ? esc(shortName(r.evicted)) : (r.tallyLabel || 'Head of Household'); }
         else if (r.finalNoms.indexOf(h) >= 0) { cls = 'nom'; txt = 'Nominated'; }
+        else if (r.voteLabels && r.voteLabels[h.id]) txt = esc(r.voteLabels[h.id]);
         else if (r.votes[h.id]) txt = esc(shortName(r.votes[h.id]));
-        if (r.evicted === h) { out = true; cls = 'nom'; txt = 'Evicted'; }
+        if (outIn(r, h)) { out = true; cls = 'nom'; txt = 'Evicted'; }
         html += '<td class="' + cls + '">' + txt + '</td>';
       });
       var fin = h.placement <= 2 ? (h === R.winner ? 'Winner' : 'Runner Up') : (h.juror && h.juryVote ? esc(shortName(h.juryVote)) : '');
       html += '<td class="' + (h === R.winner ? 'win' : (!h.juror && h.placement > 2 ? 'out' : '')) + '">' + fin + '</td></tr>';
     });
     html += '<tr><td class="left">Evicted</td>' + rounds.map(function (r) {
-      return '<td>' + esc(shortName(r.evicted)) + '<br>' + tieStr(r) + '</td>';
+      return '<td>' + esc(evLabel(r, true)) + '<br>' + tieStr(r) + '</td>';
     }).join('') + '<td>' + esc(shortName(R.winner)) + '<br>' + (R.jurySize ? R.winner.stats.juryVotes + '-' + R.runnerUp.stats.juryVotes : '') + '</td></tr>';
-    return html + '</table></div><p class="event-text" style="font-weight:normal">* = tie broken by the Head of Household</p>';
+    return html + '</table></div><p class="event-text" style="font-weight:normal">* = tie broken by the Head of Household' + (rounds.some(function (r) { return r.coup; }) ? ' (or the Coup d\'État holder)' : '') + '</p>';
   }
   function tableWeekSummary() {
     var html = '<div class="sim-table-wrap"><table class="sim-table"><tr><th>Week</th><th>Head of Household</th><th>Nominations</th><th>Veto Winner</th><th>Veto Used On</th><th>Final Nominees</th><th>Evicted</th></tr>';
@@ -151,11 +158,11 @@
           '</td><td>' + esc(r.evicted.name) + ' (1-0)</td></tr>';
         return;
       }
-      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + esc(r.hoh.name) + (r.dethroned ? ' (dethroned ' + esc(r.dethroned.name) + ')' : '') + '</td><td>' +
-        esc(r.initialNoms.map(function (x) { return x.name; }).join(', ')) + '</td><td>' + esc(r.pov.name) + '</td><td>' +
+      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + esc(r.hohLabel || r.hoh.name) + (r.dethroned ? ' (dethroned ' + esc(r.dethroned.name) + ')' : '') + (r.coup ? ' (Coup d\'État: ' + esc(r.coup.name) + ')' : '') + '</td><td>' +
+        esc((r.initialNoms || []).map(function (x) { return x.name; }).join(', ') || '—') + '</td><td>' + esc(r.povLabel || (r.pov ? r.pov.name : 'No Veto')) + '</td><td>' +
         ((r.savedList || (r.saved ? [r.saved] : [])).length ? esc((r.savedList || [r.saved]).map(function (x) { return x.name; }).join(', ')) : 'Not used') +
         '</td><td>' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
-        '</td><td>' + esc(r.evicted.name) + ' (' + tieStr(r) + ')</td></tr>';
+        '</td><td>' + esc(evLabel(r, false)) + ' (' + tieStr(r) + ')</td></tr>';
     });
     return html + '</table></div>';
   }
