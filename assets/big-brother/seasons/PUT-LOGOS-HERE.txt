@@ -1,0 +1,9 @@
+Season logos: save each as bb1.png ... bb23.png in this folder.
+They replace the placeholder bbN.svg files automatically (the .svg files are kept as the fallback).
+
+/Users/scottgoldberg/Desktop/bb-logos-16-23/bb16.png
+/Users/scottgoldberg/Desktop/bb-logos-16-23/bb17.png
+/Users/scottgoldberg/Desktop/bb-logos-16-23/bb18.png
+/Users/scottgoldberg/Desktop/bb-logos-16-23/bb19.png
+/Users/scottgoldberg/Desktop/bb-logos-16-23/bb22.png
+/Users/scottgoldberg/Desktop/bb-logos-16-23/bb23.png
