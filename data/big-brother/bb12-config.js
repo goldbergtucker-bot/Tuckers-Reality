@@ -7,10 +7,24 @@ RealitySim.registerSeason("big-brother", "bb12", {
   castSize: 13,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb12/first-last.jpg" },
   cast: [
+    { first: "Hayden", last: "Moss", photo: "assets/big-brother/bb12/hayden-moss.jpg" },
+    { first: "Lane", last: "Elenburg", photo: "assets/big-brother/bb12/lane-elenburg.jpg" },
+    { first: "Enzo", last: "Palumbo", photo: "assets/big-brother/bb12/enzo-palumbo.jpg" },
+    { first: "Britney", last: "Haynes", photo: "assets/big-brother/bb12/britney-haynes.jpg" },
+    { first: "Ragan", last: "Fox", photo: "assets/big-brother/bb12/ragan-fox.jpg" },
+    { first: "Brendon", last: "Villegas", photo: "assets/big-brother/bb12/brendon-villegas.jpg" },
+    { first: "Matt", last: "Hoffman", photo: "assets/big-brother/bb12/matt-hoffman.jpg" },
+    { first: "Kathy", last: "Hillis", photo: "assets/big-brother/bb12/kathy-hillis.jpg" },
+    { first: "Rachel", last: "Reilly", photo: "assets/big-brother/bb12/rachel-reilly.jpg" },
+    { first: "Kristen", last: "Bitting", photo: "assets/big-brother/bb12/kristen-bitting.jpg" },
+    { first: "Andrew", last: "Gordon", photo: "assets/big-brother/bb12/andrew-gordon.jpg" },
+    { first: "Monet", last: "Stunson", photo: "assets/big-brother/bb12/monet-stunson.jpg" },
+    { first: "Annie", last: "Whittington", photo: "assets/big-brother/bb12/annie-whittington.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
