@@ -12,20 +12,20 @@ RealitySim.registerSeason("big-brother", "bb5", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb5/first-last.jpg" },
   cast: [
-    { first: "Drew", last: "Daniel", photo: "assets/big-brother/seasons/bb5/drew-daniel.jpg" },
-    { first: "Cowboy", last: "Ellis", photo: "assets/big-brother/seasons/bb5/cowboy-ellis.jpg" },
-    { first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb5/diane-henry.jpg" },
-    { first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb5/nakomis-dedmon.jpg" },
-    { first: "Karen", last: "Ganci", photo: "assets/big-brother/seasons/bb5/karen-ganci.jpg" },
-    { first: "Marvin", last: "Latimer", photo: "assets/big-brother/seasons/bb5/marvin-latimer.jpg" },
-    { first: "Adria", last: "Klein", photo: "assets/big-brother/seasons/bb5/adria-klein.jpg" },
-    { first: "Natalie", last: "Carroll", photo: "assets/big-brother/seasons/bb5/natalie-carroll.jpg" },
-    { first: "Will", last: "Wikle", photo: "assets/big-brother/seasons/bb5/will-wikle.jpg" },
-    { first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb5/jase-wirey.jpg" },
-    { first: "Scott", last: "Long", photo: "assets/big-brother/seasons/bb5/scott-long.jpg" },
-    { first: "Holly", last: "King", photo: "assets/big-brother/seasons/bb5/holly-king.jpg" },
-    { first: "Lori", last: "Valenti", photo: "assets/big-brother/seasons/bb5/lori-valenti.jpg" },
-    { first: "Mike", last: "Lubinski", photo: "assets/big-brother/seasons/bb5/mike-lubinski.jpg" }
+    { gender: "m", first: "Drew", last: "Daniel", photo: "assets/big-brother/seasons/bb5/drew-daniel.jpg" },
+    { gender: "m", first: "Cowboy", last: "Ellis", photo: "assets/big-brother/seasons/bb5/cowboy-ellis.jpg" },
+    { gender: "f", first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb5/diane-henry.jpg" },
+    { gender: "f", first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb5/nakomis-dedmon.jpg" },
+    { gender: "f", first: "Karen", last: "Ganci", photo: "assets/big-brother/seasons/bb5/karen-ganci.jpg" },
+    { gender: "m", first: "Marvin", last: "Latimer", photo: "assets/big-brother/seasons/bb5/marvin-latimer.jpg" },
+    { gender: "f", first: "Adria", last: "Klein", photo: "assets/big-brother/seasons/bb5/adria-klein.jpg" },
+    { gender: "f", first: "Natalie", last: "Carroll", photo: "assets/big-brother/seasons/bb5/natalie-carroll.jpg" },
+    { gender: "m", first: "Will", last: "Wikle", photo: "assets/big-brother/seasons/bb5/will-wikle.jpg" },
+    { gender: "m", first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb5/jase-wirey.jpg" },
+    { gender: "m", first: "Scott", last: "Long", photo: "assets/big-brother/seasons/bb5/scott-long.jpg" },
+    { gender: "f", first: "Holly", last: "King", photo: "assets/big-brother/seasons/bb5/holly-king.jpg" },
+    { gender: "f", first: "Lori", last: "Valenti", photo: "assets/big-brother/seasons/bb5/lori-valenti.jpg" },
+    { gender: "m", first: "Mike", last: "Lubinski", photo: "assets/big-brother/seasons/bb5/mike-lubinski.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
