@@ -35,12 +35,15 @@
           '<td><input class="name" type="text" data-f="first" value="' + esc(r.first) + '" placeholder="First" maxlength="30"></td>' +
           '<td><input class="name" type="text" data-f="last" value="' + esc(r.last) + '" placeholder="Last" maxlength="30"></td>' +
           '<td><input class="url" type="url" data-f="photo" value="' + esc(r.photo) + '" placeholder="Photo URL (optional)"></td>' +
+          '<td><select data-f="gender" title="Pronouns">' +
+          [['m', 'He'], ['f', 'She'], ['', 'They']].map(function (o) { return '<option value="' + o[0] + '"' + ((r.gender || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+          '</select></td>' +
           '<td>' + (rows.length > min ? '<a class="row-btn" data-remove="' + i + '" title="Remove">&times;</a>' : '') + '</td></tr>';
       }
 
       function draw(err) {
         el.innerHTML = '<div class="editor">' +
-          '<p class="help">Change names, paste a photo URL (or a path to an image in your site, e.g. <i>assets/big-brother/seasons/bb21/name.jpg</i>), and add or remove houseguests (' + min + '–' + max + '). ' +
+          '<p class="help">Change names, choose pronouns, paste a photo URL (or a path to an image in your site, e.g. <i>assets/big-brother/seasons/bb21/name.jpg</i>), and add or remove houseguests (' + min + '–' + max + '). ' +
           'Saving starts a new simulation with this cast. Your cast is stored in this browser only.</p>' +
           (err ? '<p class="error">' + esc(err) + '</p>' : '') +
           '<table>' + rows.map(rowHtml).join('') + '</table>' +
@@ -51,16 +54,20 @@
       }
 
       function readInputs() {
-        var inputs = el.querySelectorAll('input[data-f]');
+        var inputs = el.querySelectorAll('input[data-f],select[data-f]');
         for (var i = 0; i < inputs.length; i++) {
           var tr = inputs[i].closest('tr');
           rows[Number(tr.getAttribute('data-i'))][inputs[i].getAttribute('data-f')] = inputs[i].value;
         }
       }
 
+      el.onchange = function (e) {
+        var sel = e.target;
+        if (sel.tagName === 'SELECT' && sel.getAttribute('data-f')) rows[Number(sel.closest('tr').getAttribute('data-i'))].gender = sel.value;
+      };
       el.oninput = function (e) {
         var inp = e.target;
-        if (!inp.getAttribute || !inp.getAttribute('data-f')) return;
+        if (!inp.getAttribute || !inp.getAttribute('data-f') || inp.tagName === 'SELECT') return;
         var tr = inp.closest('tr'), i = Number(tr.getAttribute('data-i'));
         rows[i][inp.getAttribute('data-f')] = inp.value;
         var img = tr.querySelector('img.thumb'), fb = RS.placeholderPhoto(rows[i].first, rows[i].last);
