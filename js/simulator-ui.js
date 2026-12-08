@@ -60,9 +60,10 @@
       S.error = e.message;
     }
     if (S.result) {
+      // like BrantSteele, the whole season is simulated up front and every page can be opened
       var last = S.result.events.length - 1;
-      S.revealed = Math.max(0, Math.min(S.revealed || 0, last));
-      S.view = Math.max(0, Math.min(S.view || 0, S.revealed));
+      S.revealed = last;
+      S.view = Math.max(0, Math.min(S.view || 0, last));
     }
   }
   function restart(newSeed, msg) {
@@ -70,7 +71,7 @@
     loadSocial();
     S.options = Store().get(key('options'), {}) || {};
     S.seed = newSeed ? RS.newSeed() : S.seed;
-    S.revealed = 0; S.view = 0; S.mode = 'event';
+    S.view = 0; S.mode = 'event';
     simulate();
     saveProgress();
     S.flash = msg || '';
@@ -243,7 +244,7 @@
     var el = doc.getElementById('saved-flag');
     if (!el) return;
     var m = S.result && matchingSave();
-    var yes = !!(m && m.revealed === S.revealed);
+    var yes = !!(m && m.view === S.view);
     el.textContent = yes ? 'Yes' : 'No';
     el.className = yes ? 'saved-yes' : 'saved-no';
   }
@@ -268,7 +269,7 @@
     if (!saves.length) return '<p class="event-text" style="font-weight:normal">You haven\'t saved any seasons yet. Use <b>Save Season</b> to keep one.</p><div class="sim-links"><a data-sim-action="back">Back</a></div>';
     return '<div class="saves-list">' + saves.map(function (s) {
       var d = new Date(s.savedAt);
-      var where = s.revealed >= (s.totalEvents || 1) - 1 ? 'Finished' : 'In progress';
+      var where = s.view >= (s.totalEvents || 1) - 1 ? 'Finished' : 'In progress';
       return '<div class="save"><div><div>' + esc(s.title) + '</div><div class="meta">' + esc(d.toLocaleString()) + ' · ' + where + ' · ' + esc(s.cast.length) + ' houseguests</div></div>' +
         '<div><a data-load-save="' + esc(s.id) + '">Load</a> | <a data-delete-save="' + esc(s.id) + '" style="color:var(--danger)">Delete</a></div></div>';
     }).join('') + '</div><div class="sim-links"><a data-sim-action="back">Back</a></div>';
@@ -341,8 +342,7 @@
     if (!S.result) return;
     var last = S.result.events.length - 1;
     if (S.mode !== 'event') { S.mode = 'event'; render(); return; }
-    if (S.view < S.revealed) S.view++;
-    else if (S.revealed < last) { S.revealed++; S.view = S.revealed; }
+    if (S.view < last) S.view++;
     S.flash = '';
     saveProgress(); render();
     global.scrollTo(0, 0);
@@ -361,7 +361,7 @@
   function saveSeason() {
     var existing = matchingSave(), saves = Store().listSaves();
     if (existing) {
-      saves.forEach(function (s) { if (s.id === existing.id) { s.revealed = S.revealed; s.view = S.view; s.savedAt = new Date().toISOString(); } });
+      saves.forEach(function (s) { if (s.id === existing.id) { s.revealed = S.revealed; s.totalEvents = S.result.events.length; s.view = S.view; s.savedAt = new Date().toISOString(); } });
       Store().set('saves', saves);
     } else {
       Store().addSave({
