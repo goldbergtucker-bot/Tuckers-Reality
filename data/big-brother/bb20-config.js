@@ -7,10 +7,27 @@ RealitySim.registerSeason("big-brother", "bb20", {
   castSize: 16,
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb20/first-last.jpg" },
   cast: [
+    { first: "Kaycee", last: "Clark", photo: "assets/big-brother/bb20/kaycee-clark.jpg" },
+    { first: "Tyler", last: "Crispen", photo: "assets/big-brother/bb20/tyler-crispen.jpg" },
+    { first: "JC", last: "Mounduix", photo: "assets/big-brother/bb20/jc-mounduix.jpg" },
+    { first: "Angela", last: "Rummans", photo: "assets/big-brother/bb20/angela-rummans.jpg" },
+    { first: "Sam", last: "Bledsoe", photo: "assets/big-brother/bb20/sam-bledsoe.jpg" },
+    { first: "Brett", last: "Robinson", photo: "assets/big-brother/bb20/brett-robinson.jpg" },
+    { first: "Haleigh", last: "Broucher", photo: "assets/big-brother/bb20/haleigh-broucher.jpg" },
+    { first: "Scottie", last: "Salton", photo: "assets/big-brother/bb20/scottie-salton.jpg" },
+    { first: "Fessy", last: "Shafaat", photo: "assets/big-brother/bb20/fessy-shafaat.jpg" },
+    { first: "Rockstar", last: "Lantry", photo: "assets/big-brother/bb20/rockstar-lantry.jpg" },
+    { first: "Bayleigh", last: "Dayton", photo: "assets/big-brother/bb20/bayleigh-dayton.jpg" },
+    { first: "Rachel", last: "Swindler", photo: "assets/big-brother/bb20/rachel-swindler.jpg" },
+    { first: "Kaitlyn", last: "Herman", photo: "assets/big-brother/bb20/kaitlyn-herman.jpg" },
+    { first: "Winston", last: "Hines", photo: "assets/big-brother/bb20/winston-hines.jpg" },
+    { first: "Swaggy C", last: "Williams", photo: "assets/big-brother/bb20/swaggy-c-williams.jpg" },
+    { first: "Steve", last: "Arienta", photo: "assets/big-brother/bb20/steve-arienta.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
