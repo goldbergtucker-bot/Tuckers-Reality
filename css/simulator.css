@@ -147,7 +147,8 @@ table.sim-table td.win { background: #2a5a2a; }
 .se-pick img.thumb { width: 38px; height: 38px; opacity: .55; border: 2px solid transparent; }
 .se-pick:hover img.thumb { opacity: .9; }
 .se-pick.selected img.thumb { opacity: 1; border-color: var(--link); }
-select.rel-0 { color: #ff6b5a; } select.rel-1 { color: #ffae8a; } select.rel-3 { color: #9fe6a0; } select.rel-4 { color: #5fe36b; }
+select.rel-bad2 { color: #ff5a4a; } select.rel-bad { color: #ffae8a; } select.rel-good { color: #a8e8a8; }
+select.rel-good2 { color: #5fe36b; } select.rel-sm { color: #ff8fc8; } select.rel-fam { color: #f7d63e; }
 a.hg.se-toggle { display: block; color: inherit; cursor: pointer; }
 a.hg.se-toggle .photo { opacity: .6; }
 a.hg.se-toggle.selected .photo { opacity: 1; outline: 3px solid var(--link); }
