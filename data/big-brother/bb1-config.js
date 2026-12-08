@@ -9,10 +9,21 @@ RealitySim.registerSeason("big-brother", "bb1", {
   // rules are added, it runs on the standard HoH / Veto / house-vote format.
 
   // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Leave empty to use numbered placeholder houseguests.
+  // Photos: put each image at the path shown (square, about 160x160). Missing photos
+  // automatically show a generated portrait instead.
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/bb1/first-last.jpg" },
   cast: [
+    { first: "Eddie", last: "McGee", photo: "assets/big-brother/bb1/eddie-mcgee.jpg" },
+    { first: "Josh", last: "Souza", photo: "assets/big-brother/bb1/josh-souza.jpg" },
+    { first: "Curtis", last: "Kin", photo: "assets/big-brother/bb1/curtis-kin.jpg" },
+    { first: "Jamie", last: "Kern", photo: "assets/big-brother/bb1/jamie-kern.jpg" },
+    { first: "George", last: "Boswell", photo: "assets/big-brother/bb1/george-boswell.jpg" },
+    { first: "Cassandra", last: "Waldon", photo: "assets/big-brother/bb1/cassandra-waldon.jpg" },
+    { first: "Brittany", last: "Petros", photo: "assets/big-brother/bb1/brittany-petros.jpg" },
+    { first: "Karen", last: "Fowler", photo: "assets/big-brother/bb1/karen-fowler.jpg" },
+    { first: "Jean", last: "Jordan", photo: "assets/big-brother/bb1/jean-jordan.jpg" },
+    { first: "William", last: "Collins", photo: "assets/big-brother/bb1/william-collins.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
