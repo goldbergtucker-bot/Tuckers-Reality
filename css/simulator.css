@@ -1,0 +1,136 @@
+/* Simulator-specific styles */
+
+/* ---------------- left week sidebar ---------------- */
+.week-nav { padding: 3px 2px 9px; }
+.week-nav .wk-block { margin-top: 13px; }
+.week-nav .wk-block:first-child { margin-top: 2px; }
+.week-nav .wk {
+  display: block;
+  font-size: 13.5px;
+  color: #d0d0d0;
+  line-height: 1.15;
+}
+.week-nav a.wk:hover, .week-nav a.ev:hover { color: var(--link); }
+.week-nav .wk.current { color: var(--active); }
+.week-nav .wk.locked  { color: #7a7a7a; cursor: default; }
+.week-nav .events { margin-top: 1px; }
+.week-nav .ev {
+  display: block;
+  font-size: 12.5px;
+  color: #c2c2c2;
+  line-height: 1.16;
+}
+.week-nav .ev.current { color: var(--active); }
+.week-nav .ev.locked  { color: #747474; cursor: default; }
+
+/* ---------------- houseguest rows ---------------- */
+.hg-rows { margin: 0 auto; }
+.hg-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.hg {
+  width: 112px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.17;
+}
+.hg .photo {
+  width: 82px; height: 82px;
+  margin: 0 auto 3px;
+  border: 1px solid #1a1a1a;
+  background: #c9c9c9;
+  object-fit: cover;
+}
+.hg.gray .photo { filter: grayscale(1); }
+.hg .name { color: #fff; }
+.hg .line { color: #fff; }
+.hg .line.status-hoh  { color: var(--active); }
+.hg .line.status-nom  { color: #ff8a6b; }
+.hg .line.status-pov  { color: #8fe08f; }
+.hg .line.status-out  { color: #bdbdbd; }
+.hg .line.status-win  { color: var(--active); }
+
+.group-label { text-align: center; font-size: 13.5px; margin: 6px 0 10px; }
+
+.event-text {
+  text-align: center;
+  font-size: 13px;
+  margin: 2px auto 14px;
+  max-width: 600px;
+  line-height: 1.35;
+}
+.event-text p { margin: 0 0 6px; }
+.event-text .comp-name { color: var(--muted); }
+
+.proceed {
+  display: table;
+  margin: 8px auto 6px;
+  font-size: 14.5px;
+}
+.proceed.disabled { color: #9a9a9a; cursor: default; }
+
+.sim-links { text-align: center; margin: 4px 0 12px; font-size: 13.5px; line-height: 1.9; }
+.sim-links .sep { color: #fff; margin: 0 3px; }
+.sim-links .note { color: #fff; font-weight: normal; }
+
+/* bottom copy of the simulator nav */
+.bottom-nav { margin-top: 24px; border-top: 1px solid var(--panel-border); }
+
+/* ---------------- tables (stats / voting chart) ---------------- */
+.sim-table-wrap { overflow-x: auto; margin: 0 auto 16px; max-width: 100%; }
+table.sim-table {
+  border-collapse: collapse;
+  margin: 0 auto;
+  font-size: 11.5px;
+  background: rgba(30, 30, 30, .85);
+}
+table.sim-table th, table.sim-table td {
+  border: 1px solid #8a8a8a;
+  padding: 3px 5px;
+  text-align: center;
+  white-space: nowrap;
+}
+table.sim-table th { background: #222; color: var(--link); }
+table.sim-table td.left { text-align: left; }
+table.sim-table td.hoh { background: #6b5a10; }
+table.sim-table td.nom { background: #6b2a1f; }
+table.sim-table td.out { background: #3c3c3c; color: #999; }
+table.sim-table td.win { background: #2a5a2a; }
+
+/* ---------------- cast editor / forms ---------------- */
+.editor { font-weight: normal; font-size: 12.5px; }
+.editor table { margin: 0 auto; border-collapse: collapse; }
+.editor td { padding: 2px 3px; }
+.editor img.thumb { width: 34px; height: 34px; object-fit: cover; border: 1px solid #111; background: #ccc; }
+.editor input[type=text], .editor input[type=number], .editor input[type=url] {
+  background: #222; color: #fff; border: 1px solid #888; padding: 3px 4px; font: inherit; font-size: 12px;
+}
+.editor input.name { width: 92px; }
+.editor input.url  { width: 220px; }
+.editor .row-btn { color: var(--danger); font-weight: bold; }
+.editor .actions { text-align: center; margin: 12px 0; font-weight: bold; line-height: 1.9; }
+.editor .help { text-align: center; color: #e8e8e8; max-width: 560px; margin: 4px auto 10px; }
+.editor .error { color: #ff8a6b; text-align: center; font-weight: bold; }
+.form-grid { display: grid; grid-template-columns: auto auto; gap: 6px 10px; justify-content: center; align-items: center; margin: 10px 0; }
+.form-grid label { text-align: right; font-weight: bold; }
+
+.saves-list { margin: 0 auto; max-width: 560px; font-size: 12.5px; }
+.saves-list .save { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,.2); }
+.saves-list .save .meta { font-weight: normal; color: #ddd; }
+
+.flash { text-align: center; color: var(--active); margin: 6px 0; min-height: 0; }
+
+@media (max-width: 1060px) {
+  .left-col .logo-panel { display: none; }
+  .week-nav { columns: 2; column-gap: 6px; }
+  .week-nav .wk-block { break-inside: avoid; }
+}
+@media (max-width: 520px) {
+  .hg { width: 92px; font-size: 11px; }
+  .hg .photo { width: 72px; height: 72px; }
+  .editor input.url { width: 130px; }
+  .editor input.name { width: 70px; }
+}
