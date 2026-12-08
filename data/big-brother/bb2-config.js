@@ -12,18 +12,18 @@ RealitySim.registerSeason("big-brother", "bb2", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb2/first-last.jpg" },
   cast: [
-    { first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb2/will-kirby.jpg" },
-    { first: "Nicole", last: "Schaffrich", photo: "assets/big-brother/seasons/bb2/nicole-schaffrich.jpg" },
-    { first: "Monica", last: "Bailey", photo: "assets/big-brother/seasons/bb2/monica-bailey.jpg" },
-    { first: "Hardy", last: "Ames-Hill", photo: "assets/big-brother/seasons/bb2/hardy-ames-hill.jpg" },
-    { first: "Bunky", last: "Miller", photo: "assets/big-brother/seasons/bb2/bunky-miller.jpg" },
-    { first: "Krista", last: "Stegall", photo: "assets/big-brother/seasons/bb2/krista-stegall.jpg" },
-    { first: "Kent", last: "Blackwelder", photo: "assets/big-brother/seasons/bb2/kent-blackwelder.jpg" },
-    { first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb2/mike-malin.jpg" },
-    { first: "Shannon", last: "Dragoo", photo: "assets/big-brother/seasons/bb2/shannon-dragoo.jpg" },
-    { first: "Autumn", last: "Daly", photo: "assets/big-brother/seasons/bb2/autumn-daly.jpg" },
-    { first: "Sheryl", last: "Braxton", photo: "assets/big-brother/seasons/bb2/sheryl-braxton.jpg" },
-    { first: "Justin", last: "Sebik", photo: "assets/big-brother/seasons/bb2/justin-sebik.jpg" }
+    { gender: "m", first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb2/will-kirby.jpg" },
+    { gender: "f", first: "Nicole", last: "Schaffrich", photo: "assets/big-brother/seasons/bb2/nicole-schaffrich.jpg" },
+    { gender: "f", first: "Monica", last: "Bailey", photo: "assets/big-brother/seasons/bb2/monica-bailey.jpg" },
+    { gender: "m", first: "Hardy", last: "Ames-Hill", photo: "assets/big-brother/seasons/bb2/hardy-ames-hill.jpg" },
+    { gender: "m", first: "Bunky", last: "Miller", photo: "assets/big-brother/seasons/bb2/bunky-miller.jpg" },
+    { gender: "f", first: "Krista", last: "Stegall", photo: "assets/big-brother/seasons/bb2/krista-stegall.jpg" },
+    { gender: "m", first: "Kent", last: "Blackwelder", photo: "assets/big-brother/seasons/bb2/kent-blackwelder.jpg" },
+    { gender: "m", first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb2/mike-malin.jpg" },
+    { gender: "f", first: "Shannon", last: "Dragoo", photo: "assets/big-brother/seasons/bb2/shannon-dragoo.jpg" },
+    { gender: "f", first: "Autumn", last: "Daly", photo: "assets/big-brother/seasons/bb2/autumn-daly.jpg" },
+    { gender: "f", first: "Sheryl", last: "Braxton", photo: "assets/big-brother/seasons/bb2/sheryl-braxton.jpg" },
+    { gender: "m", first: "Justin", last: "Sebik", photo: "assets/big-brother/seasons/bb2/justin-sebik.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
