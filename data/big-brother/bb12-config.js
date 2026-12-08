@@ -12,19 +12,19 @@ RealitySim.registerSeason("big-brother", "bb12", {
   // Example entry:
   //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb12/first-last.jpg" },
   cast: [
-    { first: "Hayden", last: "Moss", photo: "assets/big-brother/seasons/bb12/hayden-moss.jpg" },
-    { first: "Lane", last: "Elenburg", photo: "assets/big-brother/seasons/bb12/lane-elenburg.jpg" },
-    { first: "Enzo", last: "Palumbo", photo: "assets/big-brother/seasons/bb12/enzo-palumbo.jpg" },
-    { first: "Britney", last: "Haynes", photo: "assets/big-brother/seasons/bb12/britney-haynes.jpg" },
-    { first: "Ragan", last: "Fox", photo: "assets/big-brother/seasons/bb12/ragan-fox.jpg" },
-    { first: "Brendon", last: "Villegas", photo: "assets/big-brother/seasons/bb12/brendon-villegas.jpg" },
-    { first: "Matt", last: "Hoffman", photo: "assets/big-brother/seasons/bb12/matt-hoffman.jpg" },
-    { first: "Kathy", last: "Hillis", photo: "assets/big-brother/seasons/bb12/kathy-hillis.jpg" },
-    { first: "Rachel", last: "Reilly", photo: "assets/big-brother/seasons/bb12/rachel-reilly.jpg" },
-    { first: "Kristen", last: "Bitting", photo: "assets/big-brother/seasons/bb12/kristen-bitting.jpg" },
-    { first: "Andrew", last: "Gordon", photo: "assets/big-brother/seasons/bb12/andrew-gordon.jpg" },
-    { first: "Monet", last: "Stunson", photo: "assets/big-brother/seasons/bb12/monet-stunson.jpg" },
-    { first: "Annie", last: "Whittington", photo: "assets/big-brother/seasons/bb12/annie-whittington.jpg" }
+    { gender: "m", first: "Hayden", last: "Moss", photo: "assets/big-brother/seasons/bb12/hayden-moss.jpg" },
+    { gender: "m", first: "Lane", last: "Elenburg", photo: "assets/big-brother/seasons/bb12/lane-elenburg.jpg" },
+    { gender: "m", first: "Enzo", last: "Palumbo", photo: "assets/big-brother/seasons/bb12/enzo-palumbo.jpg" },
+    { gender: "f", first: "Britney", last: "Haynes", photo: "assets/big-brother/seasons/bb12/britney-haynes.jpg" },
+    { gender: "m", first: "Ragan", last: "Fox", photo: "assets/big-brother/seasons/bb12/ragan-fox.jpg" },
+    { gender: "m", first: "Brendon", last: "Villegas", photo: "assets/big-brother/seasons/bb12/brendon-villegas.jpg" },
+    { gender: "m", first: "Matt", last: "Hoffman", photo: "assets/big-brother/seasons/bb12/matt-hoffman.jpg" },
+    { gender: "f", first: "Kathy", last: "Hillis", photo: "assets/big-brother/seasons/bb12/kathy-hillis.jpg" },
+    { gender: "f", first: "Rachel", last: "Reilly", photo: "assets/big-brother/seasons/bb12/rachel-reilly.jpg" },
+    { gender: "f", first: "Kristen", last: "Bitting", photo: "assets/big-brother/seasons/bb12/kristen-bitting.jpg" },
+    { gender: "m", first: "Andrew", last: "Gordon", photo: "assets/big-brother/seasons/bb12/andrew-gordon.jpg" },
+    { gender: "f", first: "Monet", last: "Stunson", photo: "assets/big-brother/seasons/bb12/monet-stunson.jpg" },
+    { gender: "f", first: "Annie", last: "Whittington", photo: "assets/big-brother/seasons/bb12/annie-whittington.jpg" }
   ],
 
   // Season rules. Remove the // in front of a line to override the default.
