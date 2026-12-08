@@ -126,7 +126,7 @@
         html += '<div class="season-grid">';
         idx.seasons.forEach(function (s) {
           var href = 'simulator.html?show=' + encodeURIComponent(show.id) + '&season=' + encodeURIComponent(s.id);
-          var img = '<img src="' + RS.esc(s.logo) + '" alt="' + RS.esc(s.title) + '" data-fallback="assets/logos/coming-soon.svg">';
+          var img = '<img src="' + RS.esc(s.logo) + '" alt="' + RS.esc(s.title) + '" data-fallback="' + RS.esc(s.logoFallback || 'assets/logos/coming-soon.svg') + '">';
           if (playable) {
             html += '<div class="season-tile"><a class="logo" href="' + href + '">' + img + '</a>' +
               '<a class="label" href="' + href + '">' + RS.esc(s.title) + '</a>' +
