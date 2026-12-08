@@ -15,6 +15,10 @@
   var RS = global.RealitySim = global.RealitySim || {};
   var esc = function (s) { return RS.esc(s); };
 
+  function relClass(v) {
+    v = Number(v) || 0;
+    return v === 5 ? 'rel-sm' : v === 6 ? 'rel-fam' : v <= -3 ? 'rel-bad2' : v < 0 ? 'rel-bad' : v >= 3 ? 'rel-good2' : v > 0 ? 'rel-good' : '';
+  }
   function clone(o) { return JSON.parse(JSON.stringify(o || {})); }
   function nameOf(c) { return (String(c.first || '').trim() + ' ' + String(c.last || '').trim()).trim(); }
   function photo(c, cls) {
@@ -52,7 +56,7 @@
   var HELP = {
     profiles: 'Each houseguest has six stats from 1 to 10. Physical, Mental and Endurance decide who wins those kinds of competitions. Social drives house events and jury appeal. Strategy makes a houseguest target bigger threats. Loyalty makes them stick to their alliances.',
     popularity: 'Popularity (1–10) is how well the audience and house see each houseguest. Unpopular houseguests are nominated more often and have a harder time with the jury. Popularity rises and falls with house events, and very unpopular houseguests trigger their own events.',
-    relationships: 'Click a houseguest to see their relationships. Relationships go both ways and set where the season starts. Close friends protect each other, while enemies target each other. House events change relationships as the season goes on.',
+    relationships: 'Click a houseguest to see their relationships. There are 9 levels from Enemies to Best Friends, plus Showmance and Family. Relationships go both ways and set where the season starts. Friends protect each other and enemies target each other. Showmances and family almost always stick together. House events change relationships as the season goes on.',
     alliances: 'Alliances protect their members in nominations, Veto decisions and votes. Loyalty (1–10) is how reliably members stick together. Nominating an ally lowers an alliance\'s loyalty, and it can fall apart. New alliances can also form during the season.'
   };
 
@@ -106,7 +110,7 @@
         var cards = cast.filter(function (c) { return nameOf(c) !== focus; }).map(function (c) {
           var n = nameOf(c), v = draft.relationships[RS.relKey(focus, n)] || 0;
           return '<div class="hg">' + photo(c) + '<div class="name">' + esc(n) + '</div>' +
-            '<select class="rel-' + (v + 2) + '" data-rel="' + esc(n) + '">' + options(RS.REL_LEVELS, v) + '</select></div>';
+            '<select class="' + relClass(v) + '" data-rel="' + esc(n) + '">' + options(RS.REL_LEVELS, v) + '</select></div>';
         });
         return '<div class="se-pickrow">' + pick + '</div>' +
           '<div class="group-label">' + esc(focus) + '\'s Relationships</div>' + rows(cards) +
@@ -162,7 +166,7 @@
         } else if (t.hasAttribute('data-rel')) {
           var k = RS.relKey(focus, t.getAttribute('data-rel')), v = Number(t.value);
           if (v) draft.relationships[k] = v; else delete draft.relationships[k];
-          t.className = 'rel-' + (v + 2);
+          t.className = relClass(v);
           var rc = el.querySelector('#se-rel-count'); if (rc) rc.textContent = relCountText();
         } else if (t.hasAttribute('data-al-loyalty')) {
           draft.alliances[Number(t.getAttribute('data-al-loyalty'))].loyalty = Number(t.value);
@@ -204,7 +208,8 @@
           if (mode === 'relationships') {
             draft.relationships = {};
             names.forEach(function (a, i) { names.slice(i + 1).forEach(function (b) {
-              var r = Math.random(), v = r < 0.06 ? -2 : r < 0.2 ? -1 : r < 0.75 ? 0 : r < 0.93 ? 1 : 2;
+              var r = Math.random();
+              var v = r < 0.03 ? -4 : r < 0.06 ? -3 : r < 0.11 ? -2 : r < 0.2 ? -1 : r < 0.62 ? 0 : r < 0.78 ? 1 : r < 0.9 ? 2 : r < 0.96 ? 3 : r < 0.985 ? 4 : 5;
               if (v) draft.relationships[RS.relKey(a, b)] = v;
             }); });
           }
