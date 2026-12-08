@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 206">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a0d02"/><stop offset=".5" stop-color="#a6370a"/><stop offset="1" stop-color="#2a0801"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffd2a6"/></linearGradient></defs>
+<rect width="312" height="206" fill="url(#bg)"/>
+<path d="M0 150 Q60 110 120 140 T240 120 T312 130 L312 206 L0 206Z" fill="#ff7a1a" opacity=".25"/>
+<path d="M0 60 Q80 90 160 55 T312 70 L312 0 L0 0Z" fill="#000" opacity=".25"/>
+<rect x="14" y="72" width="284" height="6" fill="#f2e6d8"/><rect x="14" y="128" width="284" height="6" fill="#f2e6d8"/>
+<text x="156" y="123" text-anchor="middle" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="46" fill="url(#t)" stroke="#2b0a00" stroke-width="1.5" font-weight="bold" textLength="275" lengthAdjust="spacingAndGlyphs">THE CHALLENGE</text>
+<path d="M150 160 l14 -12 l-4 10 l12 -2 l-16 16 l4 -10 z" fill="#ffd36b"/>
+</svg>
