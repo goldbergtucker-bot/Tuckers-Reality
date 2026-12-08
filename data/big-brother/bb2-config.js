@@ -1,16 +1,14 @@
 /* ==========================================================================
    Big Brother 2 — season configuration.
-   Only this file holds Big Brother 2 data; editing it cannot affect other seasons.
-   Anything left out falls back to data/big-brother/defaults.js.
+   Structure, competitions and twists follow the real season (sources: the
+   Big Brother Wiki and Wikipedia season pages). Descriptions are written
+   for this simulator. Only this file holds Big Brother 2 data.
    ========================================================================== */
 RealitySim.registerSeason("big-brother", "bb2", {
   castSize: 12,
 
-  // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Photos: put each image at the path shown (square, about 160x160). Missing photos
-  // automatically show a generated portrait instead.
-  // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb2/first-last.jpg" },
+  prize: "$500,000",
+
   cast: [
     { gender: "m", first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb2/will-kirby.jpg" },
     { gender: "f", first: "Nicole", last: "Schaffrich", photo: "assets/big-brother/seasons/bb2/nicole-schaffrich.jpg" },
@@ -26,27 +24,128 @@ RealitySim.registerSeason("big-brother", "bb2", {
     { gender: "m", first: "Justin", last: "Sebik", photo: "assets/big-brother/seasons/bb2/justin-sebik.jpg" }
   ],
 
-  // Season rules. Remove the // in front of a line to override the default.
   format: {
-    // jurySize: 7,
-    // vetoPlayers: 6,
-    // doubleEvictions: [],      // e.g. [7] = Double Eviction after Week 7
-    // luxuryCompWeeks: [],
-    // finalHohParts: 3,
-    // outgoingHohCanPlay: false
+    "jurySize": 10,
+    "finalHohParts": 3,
+    "veto": false
   },
 
-  // Competition names in the order they happened (optional).
-  // Strings or { name: "...", type: "physical|mental|endurance|luck" }.
+  /* ---------------- Season twists ---------------- */
+  special: {
+    "juryVoid": true,
+    "haveNots": {
+      "weekly": {
+        "compName": "Food Competition",
+        "label": "PB&J",
+        "punishment": "on peanut butter and jelly",
+        "sidebar": "Food Competition",
+        "title": "Food Competition",
+        "count": 3,
+        "untilFinal": 6,
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+      }
+    }
+  },
+
+  /* ---------------- Week-by-week competitions ----------------
+     Keys: "1", "2", ... for each week, "9de" for a Double Eviction round,
+     and "F4" (etc.) for the week when that many houseguests remain. */
+  weeks: {
+    "1": {
+      "hoh": {
+        "name": "Wheel of First Impressions",
+        "type": "luck",
+        "desc": "A spin of the wheel matches two houseguests to a description, and the rest of the house votes on which one fits it. Each round, the houseguest with the fewest votes is out, until the last one standing wins."
+      }
+    },
+    "2": {
+      "hoh": {
+        "name": "To the Mat",
+        "type": "mental",
+        "desc": "Blindfolded houseguests answer questions about their housemates by stepping off their mat. Wrong answers are eliminated."
+      }
+    },
+    "3": {
+      "hoh": {
+        "name": "By the Numbers",
+        "type": "mental",
+        "desc": "Houseguests answer questions with a number by raising paddles. The closest answers survive each round."
+      }
+    },
+    "4": {
+      "hoh": {
+        "name": "Higher or Lower",
+        "type": "mental",
+        "desc": "Houseguests stand on a staircase and step up or down to guess whether the answer to each question is higher or lower."
+      }
+    },
+    "5": {
+      "hoh": {
+        "name": "Face the Facts",
+        "type": "mental",
+        "desc": "Houseguests answer questions by turning a cube printed with their housemates' faces."
+      }
+    },
+    "6": {
+      "hoh": {
+        "name": "Pushing It to the Limit",
+        "type": "physical",
+        "desc": "Houseguests slide keys down a long board, trying to stop them on the markers for each room of the house."
+      }
+    },
+    "7": {
+      "hoh": {
+        "name": "Big Brother Road Trip",
+        "type": "mental",
+        "desc": "A quiz played with remote-control cars, followed by an obstacle course for the survivors."
+      }
+    },
+    "F4": {
+      "hoh": {
+        "name": "Strange Bedfellows",
+        "type": "endurance",
+        "desc": "The final four lie on a waterbed holding a key. The last houseguest still holding on becomes Head of Household."
+      }
+    }
+  },
+
   competitions: {
-    hoh: [],
-    pov: [],
-    luxury: []
+    "finalHoh": [
+      {
+        "name": "Final HoH Round 1",
+        "type": "mental",
+        "desc": "The final three hear an adjective and say which housemate it describes. Correct answers score points."
+      },
+      {
+        "name": "Final HoH Round 2",
+        "type": "physical",
+        "desc": "A timed obstacle course of household chores, scored on how many tasks each player finishes."
+      },
+      {
+        "name": "Final HoH Round 3",
+        "type": "mental",
+        "desc": "Questions about the experiences of the evicted houseguests. The winner becomes the Final Head of Household."
+      }
+    ]
   },
 
-  // Season-specific twists (optional). Each entry adds an event to the week:
-  //   { week: 1, after: "hoh", title: "The Twist", text: "Describe what happened." }
-  // `after` can be: start, hoh, noms, vetoSelect, pov, vetoCeremony, eviction.
-  // For twists that change the game, add `run: function (api) { ... }` — see README.md.
-  twists: []
+  /* Twist announcements shown in the weekly sidebar */
+  twists: [
+    {
+      "week": 1,
+      "after": "start",
+      "title": "A New Format",
+      "sidebar": "The Twist",
+      "text": "For the first time, the houseguests run the game. Each week a Head of Household nominates two houseguests, and the rest of the house votes one of them out. The outgoing HoH can't win the next HoH competition, and there is no Power of Veto this season."
+    },
+    {
+      "week": 1,
+      "after": "start",
+      "title": "The Jury",
+      "sidebar": "The Jury",
+      "text": "Every evicted houseguest comes back to vote for the winner. Before the jury votes, each finalist can void the vote of one juror."
+    }
+  ],
+
+  social: {}
 });
