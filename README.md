@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36051357/README.md)
+[README.md](https://github.com/user-attachments/files/36063113/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -85,6 +85,24 @@ A twist entry can include `run(api)`, which runs at that point of the week:
 } }
 ```
 `after` can be `start`, `hoh`, `noms`, `vetoSelect`, `pov`, `vetoCeremony` or `eviction`. If a twist needs a new rule that the engine doesn't support yet, add the rule to `simulator-engine.js` as a new `format` option. That keeps it opt-in, so existing seasons are unchanged.
+
+## Alliances, Relationships, Popularity and Profiles
+These are on each season's cast page (Week 1 → House Status):
+- **Profiles:** each houseguest has six stats, all 1–10. Physical, Mental and Endurance decide competitions; Social drives house events and jury appeal; Strategy makes them target threats; Loyalty makes them stick to alliances. The defaults come from each name, so they're the same every time.
+- **Popularity (1–10):** unpopular houseguests are nominated more and do worse with the jury. House events raise and lower it, and very low popularity triggers its own events.
+- **Relationships:** each pair can be Enemies, Dislike, Neutral, Like or Close Friends. Relationships drive nominations, Veto use, votes and jury votes, and they shift every week through house events.
+- **Alliances:** each has a name, members and a loyalty from 1–10. Members protect each other. Nominating an ally lowers loyalty, and an alliance can fall apart. New alliances form during the season.
+- **Logic: Included/Excluded:** when Excluded, all decisions are random. **House Events: Included/Excluded** turns the weekly events on or off.
+
+Player edits are saved per season in the browser. To give a season preset settings, like BrantSteele's presets, add `social` to its config:
+```js
+social: {
+  alliances: [{ name: "The Committee", members: ["Cody Calafiore", "Enzo Palumbo"], loyalty: 8 }],
+  relationships: { "Cody Calafiore|Enzo Palumbo": 2 },   // names in alphabetical order, joined by |
+  popularity: { "Janelle Pierzina": 9 },
+  profiles: { "Cody Calafiore": { physical: 9, mental: 7, endurance: 8, social: 7, strategy: 8, loyalty: 8 } }
+}
+```
 
 ## How the simulator works
 - The engine simulates the whole season from a seed, and **Proceed.** reveals one event at a time.
