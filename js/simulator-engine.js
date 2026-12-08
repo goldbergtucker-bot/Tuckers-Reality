@@ -46,9 +46,17 @@
     { key: 'strategy', label: 'Strategy' }, { key: 'loyalty', label: 'Loyalty' }
   ];
   RS.REL_LEVELS = [
-    { v: -2, label: 'Enemies' }, { v: -1, label: 'Dislike' }, { v: 0, label: 'Neutral' },
-    { v: 1, label: 'Like' }, { v: 2, label: 'Close Friends' }
+    { v: -4, label: 'Enemies', w: -0.75 }, { v: -3, label: 'Rivals', w: -0.55 },
+    { v: -2, label: 'Dislike', w: -0.38 }, { v: -1, label: 'Wary', w: -0.18 },
+    { v: 0, label: 'Neutral', w: 0 },
+    { v: 1, label: 'Friendly', w: 0.18 }, { v: 2, label: 'Friends', w: 0.38 },
+    { v: 3, label: 'Close Friends', w: 0.55 }, { v: 4, label: 'Best Friends', w: 0.7 },
+    { v: 5, label: 'Showmance', w: 0.75, bond: true }, { v: 6, label: 'Family', w: 0.8, bond: true }
   ];
+  RS.relLevel = function (v) {
+    v = Number(v) || 0;
+    return RS.REL_LEVELS.filter(function (l) { return l.v === v; })[0] || RS.REL_LEVELS[4];
+  };
   RS.POP_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   /* Default profile is derived from the name, so it is the same every time. */
   RS.bbProfile = function (name, override) {
@@ -132,7 +140,7 @@
 
     /* relationships: rel[a][b] = how much a likes b (-1..1).
        Set levels (-2 Enemies .. +2 Close Friends) give the starting point; the rest is noise. */
-    var rel = {};
+    var rel = {}, bonds = {};   // bonds: showmances and family pairs
     var relLevels = social.relationships || {};
     hgs.forEach(function (a) {
       rel[a.id] = {};
@@ -141,9 +149,10 @@
     hgs.forEach(function (a) { hgs.forEach(function (b) {
       if (a.id >= b.id) return;
       var m = (rel[a.id][b.id] + rel[b.id][a.id]) / 2;
-      var lvl = Number(relLevels[RS.relKey(a.name, b.name)] || 0);
-      rel[a.id][b.id] = rel[a.id][b.id] * 0.4 + m * 0.6 + lvl * 0.32;
-      rel[b.id][a.id] = rel[b.id][a.id] * 0.4 + m * 0.6 + lvl * 0.32;
+      var lvl = RS.relLevel(relLevels[RS.relKey(a.name, b.name)]);
+      rel[a.id][b.id] = rel[a.id][b.id] * 0.4 + m * 0.6 + lvl.w;
+      rel[b.id][a.id] = rel[b.id][a.id] * 0.4 + m * 0.6 + lvl.w;
+      if (lvl.bond) { bonds[a.id + '|' + b.id] = bonds[b.id + '|' + a.id] = lvl.label; }
     }); });
     function clamp(v) { return Math.max(-1, Math.min(1, v)); }
     function bump(a, b, d) { if (a && b && a !== b) rel[a.id][b.id] = clamp(rel[a.id][b.id] + d * (logic ? 1 : 0.5)); }
@@ -162,6 +171,7 @@
     /* is b someone a will protect this time? (shared alliance, loyalty roll) */
     function protects(a, b) {
       if (!logic) return false;
+      if (bonds[a.id + '|' + b.id] && rng() < 0.85) return true;   // showmance / family
       for (var i = 0; i < alliances.length; i++) {
         var al = alliances[i];
         if (al.broken || al.members.indexOf(a) < 0 || al.members.indexOf(b) < 0) continue;
@@ -171,6 +181,7 @@
       return false;
     }
     function allied(a, b) {
+      if (bonds[a.id + '|' + b.id]) return true;
       return alliances.some(function (al) { return !al.broken && al.members.indexOf(a) >= 0 && al.members.indexOf(b) >= 0; });
     }
 
