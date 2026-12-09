@@ -10,20 +10,20 @@ RealitySim.registerSeason("big-brother", "bb8", {
   prize: "$500,000",
 
   cast: [
-    { gender: "m", first: "Dick", last: "Donato", photo: "assets/big-brother/seasons/bb8/dick-donato.jpg" },
-    { gender: "f", first: "Daniele", last: "Donato", photo: "assets/big-brother/seasons/bb8/daniele-donato.jpg" },
+    { gender: "m", first: "Dick", last: "Donato", photo: "assets/big-brother/seasons/bb8/dick-donato.jpg", special: "Enemy Twist" },
+    { gender: "f", first: "Daniele", last: "Donato", photo: "assets/big-brother/seasons/bb8/daniele-donato.jpg", special: "Enemy Twist" },
+    { gender: "m", first: "Eric", last: "Stein", photo: "assets/big-brother/seasons/bb8/eric-stein.jpg", special: "America's Player" },
+    { gender: "f", first: "Jessica", last: "Hughbanks", photo: "assets/big-brother/seasons/bb8/jessica-hughbanks.jpg", special: "Enemy Twist" },
+    { gender: "m", first: "Dustin", last: "Erikstrup", photo: "assets/big-brother/seasons/bb8/dustin-erikstrup.jpg", special: "Enemy Twist" },
+    { gender: "m", first: "Joe", last: "Barber", photo: "assets/big-brother/seasons/bb8/joe-barber.jpg", special: "Enemy Twist" },
+    { gender: "f", first: "Carol", last: "Journey", photo: "assets/big-brother/seasons/bb8/carol-journey.jpg", special: "Enemy Twist" },
     { gender: "m", first: "Zach", last: "Swerdzewski", photo: "assets/big-brother/seasons/bb8/zach-swerdzewski.jpg" },
     { gender: "f", first: "Jameka", last: "Cameron", photo: "assets/big-brother/seasons/bb8/jameka-cameron.jpg" },
-    { gender: "m", first: "Eric", last: "Stein", photo: "assets/big-brother/seasons/bb8/eric-stein.jpg" },
-    { gender: "f", first: "Jessica", last: "Hughbanks", photo: "assets/big-brother/seasons/bb8/jessica-hughbanks.jpg" },
     { gender: "f", first: "Amber", last: "Siyavus", photo: "assets/big-brother/seasons/bb8/amber-siyavus.jpg" },
     { gender: "f", first: "Jen", last: "Johnson", photo: "assets/big-brother/seasons/bb8/jen-johnson.jpg" },
-    { gender: "m", first: "Dustin", last: "Erikstrup", photo: "assets/big-brother/seasons/bb8/dustin-erikstrup.jpg" },
     { gender: "f", first: "Kail", last: "Harbick", photo: "assets/big-brother/seasons/bb8/kail-harbick.jpg" },
     { gender: "m", first: "Nick", last: "Starcevic", photo: "assets/big-brother/seasons/bb8/nick-starcevic.jpg" },
-    { gender: "m", first: "Mike", last: "Dutz", photo: "assets/big-brother/seasons/bb8/mike-dutz.jpg" },
-    { gender: "m", first: "Joe", last: "Barber", photo: "assets/big-brother/seasons/bb8/joe-barber.jpg" },
-    { gender: "f", first: "Carol", last: "Journey", photo: "assets/big-brother/seasons/bb8/carol-journey.jpg" }
+    { gender: "m", first: "Mike", last: "Dutz", photo: "assets/big-brother/seasons/bb8/mike-dutz.jpg" }
   ],
 
   format: {
