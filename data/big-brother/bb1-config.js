@@ -1,18 +1,15 @@
 /* ==========================================================================
    Big Brother 1 — season configuration.
-   Only this file holds Big Brother 1 data; editing it cannot affect other seasons.
-   Anything left out falls back to data/big-brother/defaults.js.
+   Structure, competitions and twists follow the real season (sources: the
+   Big Brother Wiki and Wikipedia season pages). Descriptions are written
+   for this simulator. Only this file holds Big Brother 1 data.
    ========================================================================== */
 RealitySim.registerSeason("big-brother", "bb1", {
   castSize: 10,
-  // NOTE: Big Brother 1 used a different format from later seasons. Until its
-  // rules are added, it runs on the standard HoH / Veto / house-vote format.
 
-  // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Photos: put each image at the path shown (square, about 160x160). Missing photos
-  // automatically show a generated portrait instead.
-  // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb1/first-last.jpg" },
+  prize: "$500,000",
+  prizes: { second: "$100,000", third: "$50,000" },
+
   cast: [
     { gender: "m", first: "Eddie", last: "McGee", photo: "assets/big-brother/seasons/bb1/eddie-mcgee.jpg" },
     { gender: "m", first: "Josh", last: "Souza", photo: "assets/big-brother/seasons/bb1/josh-souza.jpg" },
@@ -26,27 +23,91 @@ RealitySim.registerSeason("big-brother", "bb1", {
     { gender: "m", first: "William", last: "Collins", photo: "assets/big-brother/seasons/bb1/william-collins.jpg" }
   ],
 
-  // Season rules. Remove the // in front of a line to override the default.
   format: {
-    // jurySize: 7,
-    // vetoPlayers: 6,
-    // doubleEvictions: [],      // e.g. [7] = Double Eviction after Week 7
-    // luxuryCompWeeks: [],
-    // finalHohParts: 3,
-    // outgoingHohCanPlay: false
+    "style": "bb1",
+    "jurySize": 0
   },
 
-  // Competition names in the order they happened (optional).
-  // Strings or { name: "...", type: "physical|mental|endurance|luck" }.
+  /* ---------------- Season twists ---------------- */
+  special: {},
+
+  /* ---------------- Week-by-week competitions ----------------
+     Keys: "1", "2", ... for each week, "9de" for a Double Eviction round,
+     and "F4" (etc.) for the week when that many houseguests remain. */
+  weeks: {
+    "1": {
+      "task": {
+        "name": "Word Puzzle",
+        "type": "mental",
+        "desc": "The house wagers part of its shopping budget on solving a word puzzle together."
+      }
+    },
+    "2": {
+      "task": {
+        "name": "Potato Clock",
+        "type": "mental",
+        "desc": "The house has to build a working clock powered by potatoes."
+      },
+      "luxury": {
+        "name": "Sumo Match",
+        "type": "physical",
+        "desc": "Houseguests suit up for a sumo match. The winner gets a massage."
+      }
+    },
+    "3": {
+      "task": {
+        "name": "1,000-Mile Bike Ride",
+        "type": "endurance",
+        "desc": "Taking turns, the houseguests have to ride 1,000 miles on a stationary bike."
+      }
+    },
+    "4": {
+      "task": {
+        "name": "Domino Setup",
+        "type": "mental",
+        "desc": "The house has to set up a long chain of dominoes that falls all the way to the end."
+      },
+      "luxury": {
+        "name": "Mr. and Miss Big Brother 2000",
+        "type": "luck",
+        "desc": "The houseguests crown a Mr. and Miss Big Brother 2000. The winners get a dinner."
+      }
+    },
+    "5": {
+      "task": {
+        "name": "Juggling",
+        "type": "physical",
+        "desc": "The houseguests have to learn to juggle well enough to pass the task."
+      }
+    },
+    "6": {
+      "task": {
+        "name": "Pie-Eating Challenge",
+        "type": "endurance",
+        "desc": "Teams race to eat eight pies. The first team to finish decides how the weekly allowance is spent."
+      },
+      "luxury": {
+        "name": "Trip to the Emmys",
+        "type": "luck",
+        "desc": "One houseguest wins a trip to the Emmys."
+      }
+    }
+  },
+
   competitions: {
-    hoh: [],
-    pov: [],
-    luxury: []
+    "finalHoh": []
   },
 
-  // Season-specific twists (optional). Each entry adds an event to the week:
-  //   { week: 1, after: "hoh", title: "The Twist", text: "Describe what happened." }
-  // `after` can be: start, hoh, noms, vetoSelect, pov, vetoCeremony, eviction.
-  // For twists that change the game, add `run: function (api) { ... }` — see README.md.
-  twists: []
+  /* Twist announcements shown in the weekly sidebar */
+  twists: [
+    {
+      "week": 1,
+      "after": "start",
+      "title": "The Rules",
+      "sidebar": "The Rules",
+      "text": "Welcome to the first season of Big Brother. There's no Head of Household and no Power of Veto. Each houseguest secretly nominates two others, and the houseguests with the most nominations are marked for banishment (all of them, if there's a tie). America then votes on who is banished. When three houseguests remain, America votes for the winner: $500,000 to the winner, $100,000 to the runner-up and $50,000 to third place."
+    }
+  ],
+
+  social: {}
 });
