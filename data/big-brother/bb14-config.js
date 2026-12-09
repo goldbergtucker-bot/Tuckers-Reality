@@ -103,6 +103,18 @@ RealitySim.registerSeason("big-brother", "bb14", {
         "text": "{hoh} opens Pandora's Box and gets video messages from home.",
         "houseCost": 0.02
       }
+    },
+    "haveNots": {
+      "weekly": {
+        "compName": "Have-Not Competition",
+        "label": "Have-Not",
+        "punishment": "Have-Nots, eating slop, taking cold showers and sleeping on uncomfortable beds,",
+        "sidebar": "Have-Nots",
+        "title": "Have-Nots",
+        "count": 3,
+        "untilFinal": 6,
+        "desc": "The houseguests compete for food. The losers become Have-Nots for the week."
+      }
     }
   },
 
