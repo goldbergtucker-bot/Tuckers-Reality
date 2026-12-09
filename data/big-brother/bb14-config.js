@@ -1,16 +1,17 @@
 /* ==========================================================================
    Big Brother 14 — season configuration.
-   Only this file holds Big Brother 14 data; editing it cannot affect other seasons.
-   Anything left out falls back to data/big-brother/defaults.js.
+   Structure, competitions and twists follow the real season (sources: the
+   Big Brother Wiki and Wikipedia season pages). Descriptions are written
+   for this simulator. Only this file holds Big Brother 14 data.
    ========================================================================== */
 RealitySim.registerSeason("big-brother", "bb14", {
   castSize: 16,
 
-  // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Photos: put each image at the path shown (square, about 160x160). Missing photos
-  // automatically show a generated portrait instead.
-  // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb14/first-last.jpg" },
+  prize: "$500,000",
+  americasFavorite: {
+    "prize": "$25,000"
+  },
+
   cast: [
     { gender: "m", first: "Ian", last: "Terry", photo: "assets/big-brother/seasons/bb14/ian-terry.jpg" },
     { gender: "m", first: "Dan", last: "Gheesling", photo: "assets/big-brother/seasons/bb14/dan-gheesling.jpg" },
@@ -30,27 +31,243 @@ RealitySim.registerSeason("big-brother", "bb14", {
     { gender: "f", first: "Jodi", last: "Rollins", photo: "assets/big-brother/seasons/bb14/jodi-rollins.jpg" }
   ],
 
-  // Season rules. Remove the // in front of a line to override the default.
   format: {
-    // jurySize: 7,
-    // vetoPlayers: 6,
-    // doubleEvictions: [],      // e.g. [7] = Double Eviction after Week 7
-    // luxuryCompWeeks: [],
-    // finalHohParts: 3,
-    // outgoingHohCanPlay: false
+    "jurySize": 7,
+    "finalHohParts": 3,
+    "doubleEvictions": [
+      6,
+      8
+    ]
   },
 
-  // Competition names in the order they happened (optional).
-  // Strings or { name: "...", type: "physical|mental|endurance|luck" }.
+  /* ---------------- Season twists ---------------- */
+  special: {
+    "coaches": {
+      "resetWeek": 4,
+      "title": "The Coaches",
+      "sidebar": "The Coaches",
+      "list": [
+        {
+          "coach": "Britney Haynes",
+          "players": [
+            "Shane Meaney",
+            "Willie Hantz",
+            "JoJo Spatafora"
+          ]
+        },
+        {
+          "coach": "Mike Malin",
+          "players": [
+            "Frank Eudy",
+            "Ian Terry",
+            "Jenn Arroyo"
+          ]
+        },
+        {
+          "coach": "Janelle Pierzina",
+          "players": [
+            "Wil Heuser",
+            "Ashley Iocco",
+            "Joe Arvin"
+          ]
+        },
+        {
+          "coach": "Dan Gheesling",
+          "players": [
+            "Kara Monaco",
+            "Danielle Murphree",
+            "Jodi Rollins"
+          ]
+        }
+      ],
+      "text": "Four former houseguests are back as coaches, each mentoring a team of three new players. Coaches can't win the game, but a coach whose player wins takes home $100,000. Each week the coaches compete, and the winner can give one of their players immunity.",
+      "comp": {
+        "name": "Coaches' Competition",
+        "type": "mental",
+        "desc": "The coaches compete each week. The winner can give immunity to one of their players."
+      },
+      "resetSidebar": "The Reset",
+      "resetTitle": "The Reset",
+      "resetText": "Game reset! America has voted to let the coaches play. The coaches join the game as regular houseguests, and the teams are no more."
+    },
+    "pandora": {
+      "F8": {
+        "text": "{hoh} opens Pandora's Box and releases a crane game hiding the Golden Ball of Veto.",
+        "houseCost": 0.03
+      },
+      "F7": {
+        "text": "{hoh} opens Pandora's Box and gets presents, a hammock and $1,000.",
+        "houseCost": 0.03
+      },
+      "F5": {
+        "text": "{hoh} opens Pandora's Box and gets video messages from home.",
+        "houseCost": 0.02
+      }
+    }
+  },
+
+  /* ---------------- Week-by-week competitions ----------------
+     Keys: "1", "2", ... for each week, "9de" for a Double Eviction round,
+     and "F4" (etc.) for the week when that many houseguests remain. */
+  weeks: {
+    "1": {
+      "hoh": {
+        "name": "First HoH",
+        "type": "physical",
+        "desc": "Houseguests jump across moving mattresses to grab life-sized teddy bears."
+      },
+      "pov": {
+        "name": "Loose Change",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "2": {
+      "hoh": {
+        "name": "Big Brother Break-In",
+        "type": "mental",
+        "desc": "A burglar-themed quiz. A wrong answer knocks you out."
+      },
+      "pov": {
+        "name": "Memory Chip",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "3": {
+      "hoh": {
+        "name": "On Thin Ice",
+        "type": "physical",
+        "desc": "Houseguests shoot balls into scoring slots on an ice rink."
+      },
+      "pov": {
+        "name": "The Juggler",
+        "type": "physical",
+        "desc": ""
+      }
+    },
+    "4": {
+      "hoh": {
+        "name": "Walk the Plank",
+        "type": "endurance",
+        "desc": "Houseguests hold on to a bar while standing on a plank. The last one holding on wins."
+      },
+      "pov": {
+        "name": "Field of Veto",
+        "type": "physical",
+        "desc": ""
+      }
+    },
+    "5": {
+      "hoh": {
+        "name": "Battle of the Bands",
+        "type": "mental",
+        "desc": ""
+      },
+      "pov": {
+        "name": "Birth of Zingbot",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "6": {
+      "hoh": {
+        "name": "Swamped",
+        "type": "physical",
+        "desc": "Houseguests race to fill a jug."
+      },
+      "pov": {
+        "name": "The Candy Counter",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "6de": {
+      "hoh": {
+        "name": "Before or After",
+        "type": "mental",
+        "desc": "Did one event happen before or after another?"
+      },
+      "pov": {
+        "name": "Somewhere Over the Veto",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "7": {
+      "pov": {
+        "name": "Draw Something",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "8": {
+      "hoh": {
+        "name": "Soak Up the Sun",
+        "type": "endurance",
+        "desc": "Houseguests hold on to a rope in an endurance challenge."
+      },
+      "pov": {
+        "name": "OTEV",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "8de": {
+      "hoh": {
+        "name": "Make Your Case",
+        "type": "mental",
+        "desc": ""
+      },
+      "pov": {
+        "name": "Swimming with Sharks",
+        "type": "physical",
+        "desc": ""
+      }
+    },
+    "9": {
+      "hoh": {
+        "name": "Memory Lane",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "F4": {
+      "hoh": {
+        "name": "Photographic Memory",
+        "type": "mental",
+        "desc": ""
+      },
+      "pov": {
+        "name": "Atomic Veto",
+        "type": "mental",
+        "desc": ""
+      }
+    }
+  },
+
   competitions: {
-    hoh: [],
-    pov: [],
-    luxury: []
+    "finalHoh": [
+      {
+        "name": "Hook, Line, and Sinker",
+        "type": "endurance",
+        "desc": ""
+      },
+      {
+        "name": "Climb Time",
+        "type": "physical",
+        "desc": ""
+      },
+      {
+        "name": "Jury Statements",
+        "type": "mental",
+        "desc": "The finalists guess how the jury members finished statements about them. The winner becomes the Final Head of Household."
+      }
+    ]
   },
 
-  // Season-specific twists (optional). Each entry adds an event to the week:
-  //   { week: 1, after: "hoh", title: "The Twist", text: "Describe what happened." }
-  // `after` can be: start, hoh, noms, vetoSelect, pov, vetoCeremony, eviction.
-  // For twists that change the game, add `run: function (api) { ... }` — see README.md.
-  twists: []
+  /* Twist announcements shown in the weekly sidebar */
+  twists: [],
+
+  social: {}
 });
