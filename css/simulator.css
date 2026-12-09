@@ -134,18 +134,6 @@ table.sim-table td.win { background: #2a5a2a; }
 
 .flash { text-align: center; color: var(--active); margin: 6px 0; min-height: 0; }
 
-@media (max-width: 1060px) {
-  .left-col .logo-panel { display: none; }
-  .week-nav { columns: 2; column-gap: 6px; }
-  .week-nav .wk-block { break-inside: avoid; }
-}
-@media (max-width: 520px) {
-  .hg { width: 92px; font-size: 11px; }
-  .hg .photo { width: 72px; height: 72px; }
-  .editor input.url { width: 130px; }
-  .editor input.name { width: 70px; }
-}
-
 /* ---------------- Alliances / Relationships / Popularity / Profiles ---------------- */
 
 .se-tabs .se-current { color: var(--active); }
