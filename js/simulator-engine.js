@@ -1859,7 +1859,7 @@
           return;
         }
         running[t.id]++;
-        voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + (bsVote ? ' votes for ' + RS.esc(dn(t)) + ' to face the backstage.' : ' votes to evict ' + RS.esc(dn(t)) + '.') + (v === apHg && apVoted === t ? ' America told ' + pr(v, 1) + ' to.' : ''), tallyLine()] });
+        voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.' + (v === apHg && apVoted === t ? ' America told ' + pr(v, 1) + ' to.' : ''), tallyLine()] });
       });
       if (!voters.length) voteGroups.push({ hgs: [card(tieBreaker, [], { bare: true }), card(evicted, [], { bare: true })], note: 'With no one else left to vote, ' + RS.esc(dn(tieBreaker)) + ' votes to evict ' + RS.esc(dn(evicted)) + '.' });
       else if (tie) voteGroups.push({ hgs: [card(tieBreaker, [], { bare: true }), card(evicted, [], { bare: true })],
@@ -1875,11 +1875,12 @@
           var hc2 = compFrom(spec.headToHead || sp.backstage.comp, 'hoh');
           var duel = compete([evicted, bsOpp], hc2);
           var dLoser = duel[1], dWinner = duel[0];
-          h2h = { facing: evicted, opp: bsOpp, winner: dWinner, loser: dLoser };
-          compEvent({ type: 'headToHead', sidebar: 'Head-to-Head', title: 'Head-to-Head', comp: hc2,
-            groups: [{ hgs: [card(bsImm, [{ t: 'Immune', cls: 'status-pov' }])], note: 'America has voted to give ' + RS.esc(dn(bsImm)) + ' immunity.' },
-              { hgs: [card(evicted, []), card(bsOpp, [])], note: RS.esc(dn(evicted)) + ' faces ' + RS.esc(dn(bsOpp)) + ' head-to-head. The loser will be evicted.' },
-              { hgs: [card(dWinner, [], { bare: true })], note: RS.esc(dn(dWinner)) + ' wins and is safe.' }], text: [] });
+          h2h = { facing: evicted, opp: bsOpp, winner: dWinner, loser: dLoser, name: hc2.name || 'the head-to-head' };
+          compEvent({ type: 'headToHead', sidebar: hc2.name || 'Head-to-Head', title: hc2.name || 'Head-to-Head', comp: hc2,
+            groups: [{ hgs: [card(evicted, [], { bare: true, gray: true })], note: 'By a vote of ' + counts.join(' to ') + (tie ? ', with the Head of Household breaking the tie' : '') + ', the house has voted to evict ' + RS.esc(dn(evicted)) + '. But ' + RS.esc(dn(evicted)) + ' isn\'t gone yet.' },
+              { hgs: [card(bsImm, [{ t: 'Immune', cls: 'status-pov' }])], note: 'America has voted to give ' + RS.esc(dn(bsImm)) + ' immunity, so ' + RS.esc(dn(bsImm)) + ' is safe from the backstage.' },
+              { hgs: [card(evicted, []), card(bsOpp, [])], note: RS.esc(dn(evicted)) + ' faces ' + RS.esc(dn(bsOpp)) + ' in ' + RS.esc(hc2.name || 'a head-to-head') + '. The loser is tonight\'s evictee.' },
+              { hgs: [card(dWinner, [], { bare: true })], note: RS.esc(dn(dWinner)) + ' wins and stays in the game.' }], text: [] });
           evicted = dLoser;
         }
       }
@@ -1895,8 +1896,8 @@
       evicted.juror = isJuror;
       var juryNo = isJuror ? (jurySize + 2 - place + 1) : 0;
       var en = RS.esc(dn(evicted));
-      if (h2h) { evicted.voteRecord = h2h.loser === h2h.facing ? evicted.voteRecord : 'Head-to-Head'; if (h2h.loser !== h2h.facing) evicted.placeNote = 'Lost Head-to-Head'; }
-      var verdict = h2h ? en + ', you have lost the head-to-head and have been evicted.' : !voters.length ? en + ', you have been evicted.' :
+      if (h2h) { evicted.voteRecord = h2h.loser === h2h.facing ? evicted.voteRecord : 'Head-to-Head'; if (h2h.loser !== h2h.facing) evicted.placeNote = 'Lost ' + h2h.name; }
+      var verdict = h2h ? en + ', you have lost ' + RS.esc(h2h.name) + ' and have been evicted.' : !voters.length ? en + ', you have been evicted.' :
         tie ? 'With the vote tied ' + countWords + ', the Head of Household breaks the tie. ' + en + ', you have been evicted.' :
           'By a vote of ' + countWords + ', ' + en + ', you have been evicted.';
       if (!isDE && bestiePhase()) verdict += regroupBesties(evicted);
