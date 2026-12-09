@@ -2084,11 +2084,118 @@
       runTwists('eviction');
     }
 
+    /* ---------------- Big Brother 1 format: houseguests nominate, America banishes ---------------- */
+    function pctSplit(list, weightFn) {
+      var w = list.map(function (h) { return Math.max(0.02, weightFn(h)); });
+      var tot = w.reduce(function (a, b) { return a + b; }, 0);
+      var pct = w.map(function (x) { return Math.floor(x / tot * 100); });
+      var left = 100 - pct.reduce(function (a, b) { return a + b; }, 0);
+      var order = w.map(function (x, i) { return i; }).sort(function (a, b) { return (w[b] / tot * 100 - pct[b]) - (w[a] / tot * 100 - pct[a]); });
+      for (var k = 0; k < left; k++) pct[order[k % order.length]]++;
+      var res = {}; list.forEach(function (h, i) { res[h.id] = pct[i]; });
+      return res;
+    }
+    function bb1Round() {
+      var spec = specFor(false);
+      var round = { label: 'Wk ' + weekNo, week: weekNo, de: false, votes: {}, voteLabels: {}, returned: [], bb1: true,
+        hoh: null, hohLabel: '—', pov: null, povLabel: '—' };
+      houseStatus('House Status');
+      if (eventsOn) houseEvents();
+      runTwists('start');
+      var act = active();
+      /* Weekly task: the house wagers part of its shopping budget */
+      if (spec.task) {
+        var task = compFrom(spec.task, 'hoh');
+        var teamwork = act.reduce(function (t, h) { return t + h.social + (h.skill.physical + h.skill.mental) / 2; }, 0) / act.length;
+        var pass = rng() < 0.25 + teamwork * 0.5;
+        act.forEach(function (a) { act.forEach(function (b) { if (a !== b) bump(a, b, pass ? 0.03 : -0.02); }); });
+        compEvent({ type: 'task', sidebar: 'Weekly Task', title: 'Weekly Task', comp: task, groups: [],
+          text: [pass ? 'The houseguests pass the task and win the part of their shopping budget they wagered.' : 'The houseguests fail the task and lose the part of their shopping budget they wagered.'] });
+      }
+      if (spec.luxury) {
+        var lux = compFrom(spec.luxury, 'luxury');
+        var lw = compete(act, lux)[0]; lw.stats.luxury++;
+        compEvent({ type: 'luxury', sidebar: 'Luxury Competition', title: 'Luxury Competition', comp: lux,
+          groups: [{ hgs: [card(lw, [], { bare: true })] }], text: [RS.esc(dn(lw)) + ' wins the luxury competition!'] });
+      }
+      /* Nominations: every houseguest nominates two others in secret */
+      var count = {}, picks = {};
+      act.forEach(function (h) { count[h.id] = 0; });
+      act.forEach(function (v) {
+        var two = act.filter(function (h) { return h !== v; }).sort(function (a, b) {
+          return (!logic ? rng() - 0.5 : (like(v, a) + (protects(v, a) ? 1 : 0) - threat(a) * 0.2 + (rng() - 0.5) * 0.35) - (like(v, b) + (protects(v, b) ? 1 : 0) - threat(b) * 0.2 + (rng() - 0.5) * 0.35));
+        }).slice(0, 2);
+        picks[v.id] = two;
+        two.forEach(function (t) { count[t.id]++; });
+        round.votes[v.id] = two[0];
+        round.voteLabels[v.id] = two.map(function (t) { return dn(t); }).join(', ');
+      });
+      var sorted = act.slice().sort(function (a, b) { return count[b.id] - count[a.id]; });
+      var cut = count[sorted[Math.min(1, sorted.length - 1)].id];
+      var marked = sorted.filter(function (h) { return count[h.id] >= cut && count[h.id] > 0; });
+      marked.forEach(function (h) { h.stats.noms++; });
+      round.initialNoms = marked.slice(); round.finalNoms = marked.slice();
+      var ng = act.map(function (v) {
+        return { hgs: [card(v, [], { bare: true })].concat(picks[v.id].map(function (t) { return card(t, [], { bare: true }); })),
+          note: RS.esc(dn(v)) + ' nominates ' + RS.esc(list(picks[v.id])) + '.' };
+      });
+      ng.push({ hgs: marked.map(function (h) { return card(h, [{ t: count[h.id] + (count[h.id] === 1 ? ' Nomination' : ' Nominations'), cls: 'status-nom' }]); }),
+        note: RS.esc(list(marked)) + (marked.length > 2 ? ' are tied for the most nominations and are all marked for banishment.' : ' have the most nominations and are marked for banishment.') });
+      push({ type: 'noms', sidebar: 'Nominations', title: 'Nominations', groups: ng, text: [] });
+      var sm = {}; marked.forEach(function (h) { sm[h.id] = { t: 'Marked for Banishment', cls: 'status-nom' }; });
+      houseStatus('House Status', sm);
+      /* America votes to banish one of the marked houseguests */
+      var pct = pctSplit(marked, function (h) { return Math.pow(1.05 - h.pop, 2) + rng() * 0.35; });
+      var order = marked.slice().sort(function (a, b) { return pct[b.id] - pct[a.id]; });
+      var out = order[0];
+      var tieTop = order.length > 1 && pct[order[1].id] === pct[out.id];
+      if (tieTop) { pct[out.id]++; pct[order[order.length - 1].id]--; }
+      out.active = false;
+      out.placement = remaining() + 1;
+      out.evictedIn = round.label;
+      out.voteRecord = pct[out.id] + '%';
+      out.placeNote = pct[out.id] + '% to Banish';
+      marked.forEach(function (h) { h.stats.votesAgainst += pct[h.id]; });
+      round.evicted = out; round.tally = []; round.tallyLabel = pct[out.id] + '%';
+      push({ type: 'eviction', sidebar: 'Banishment', title: 'Banishment',
+        groups: [{ hgs: marked.map(function (h) { return card(h, []); }), note: 'America has voted on which marked houseguest will be banished.' },
+          { hgs: [], note: order.map(function (h) { return RS.esc(dn(h)) + ': <span class="tally-num">' + pct[h.id] + '%</span>'; }).join(' | ') },
+          { hgs: [card(out, [], { bare: true, gray: true })], note: 'With ' + pct[out.id] + '% of America\'s votes, ' + RS.esc(dn(out)) + ', you have been banished from the Big Brother house.' }],
+        text: [] });
+      rounds.push(round);
+      runTwists('eviction');
+    }
+    function bb1Finale() {
+      newGroup('The Finale', 'finale');
+      var f3 = active();
+      var pct = pctSplit(f3, function (h) { return Math.pow(h.pop + 0.05, 2) + h.social * 0.15 + rng() * 0.3; });
+      var order = f3.slice().sort(function (a, b) { return pct[b.id] - pct[a.id]; });
+      // no ties at the finale: move single points down the order until first > second > third (total stays 100)
+      for (var guardF = 0; guardF < 20; guardF++) {
+        var fi = -1;
+        for (var q = 0; q < order.length - 1; q++) if (pct[order[q].id] <= pct[order[q + 1].id]) { fi = q; break; }
+        if (fi < 0) break;
+        var giver = order[order.length - 1] !== order[fi] && pct[order[order.length - 1].id] > 1 ? order[order.length - 1] : order[fi + 1];
+        if (giver === order[fi]) break;
+        pct[order[fi].id]++; pct[giver.id]--;
+      }
+      var prizes = config.prizes || {};
+      var title = RS.esc(season.title || 'Big Brother');
+      order.forEach(function (h, i) { h.active = false; h.placement = i + 1; h.placeNote = pct[h.id] + '% of the Vote'; h.stats.juryVotes = 0; });
+      var g = [{ hgs: f3.map(function (h) { return card(h, []); }), note: 'The final three wait to hear who America has chosen to win.' }];
+      if (order[2]) g.push({ hgs: [card(order[2], [], { bare: true, gray: true })], note: 'With ' + pct[order[2].id] + '% of the vote, ' + RS.esc(dn(order[2])) + ' finishes in third place' + (prizes.third ? ' and wins ' + RS.esc(prizes.third) : '') + '.' });
+      g.push({ hgs: [card(order[1], [], { bare: true, gray: true })], note: 'With ' + pct[order[1].id] + '% of the vote, ' + RS.esc(dn(order[1])) + ' is the runner-up' + (prizes.second ? ' and wins ' + RS.esc(prizes.second) : '') + '.' });
+      g.push({ hgs: [card(order[0], [], { bare: true })], note: ['Congratulations, ' + RS.esc(dn(order[0])) + '!', 'With ' + pct[order[0].id] + '% of America\'s votes, you are the winner of ' + title + (config.prize ? ' and ' + RS.esc(config.prize) : '') + '!'] });
+      push({ type: 'winner', sidebar: 'The Winner', title: 'The Winner', groups: g, text: [] });
+      return { winner: order[0], runnerUp: order[1] };
+    }
+
     /* ---------------- main loop ---------------- */
     var guard = 0;
     while (active().length > 3 && guard++ < 60) {
       weekNo++;
       newGroup('Week ' + weekNo, 'week');
+      if (fmt.style === 'bb1') { bb1Round(); continue; }
       if (sp.couples && weekNo === 1 && active().length % 2 === 0 && active().length >= 8) { couples = []; coupleRound(); continue; }
       if (couplePhase() && couples.filter(cAlive).length >= 4) { coupleRound(); continue; }
       evictionRound(false);
@@ -2105,6 +2212,10 @@
       }
     }
 
+    var jury = [], winner, runnerUp;
+    if (fmt.style === 'bb1') {
+      var fin = bb1Finale(); winner = fin.winner; runnerUp = fin.runnerUp;
+    } else {
     /* ---------------- Final HoH ---------------- */
     newGroup('Final HoH', 'finalHoh');
     var f3 = active();
@@ -2152,7 +2263,7 @@
     /* ---------------- Finale ---------------- */
     newGroup('The Finale', 'finale');
     var finalists = [finalHoh, kept];
-    var jury = hgs.filter(function (h) { return h.juror; }).sort(function (a, b) { return b.placement - a.placement; });
+    jury = hgs.filter(function (h) { return h.juror; }).sort(function (a, b) { return b.placement - a.placement; });
     var jv = {}; finalists.forEach(function (f) { jv[f.id] = []; });
     var winner, runnerUp;
     if (jury.length) {
@@ -2224,6 +2335,7 @@
           return { hgs: [card(j, [], { bare: true }), card(j.juryVote, [], { bare: true })], note: RS.esc(dn(j)) + ' voted for ' + RS.esc(dn(j.juryVote)) + ' to win.' };
         })), text: [] });
     }
+    }
     if (config.americasFavorite) {
       var afPool = config.americasFavorite.jurorsOnly ? hgs.filter(function (h) { return h.juror; }) : hgs.slice();
       if (afPool.length < 2) afPool = hgs.slice();
@@ -2240,7 +2352,7 @@
     push({ type: 'placements', sidebar: 'Placements', subtitle: 'Placements', ordered: true,
       groups: [{ hgs: placed.map(function (h) {
         var l1 = h.placement === 1 ? 'Winner' : h.placement === 2 ? 'Runner Up' : RS.ordinal(h.placement) + ' Place';
-        var l2 = h.placement <= 2 ? (jury.length ? h.stats.juryVotes + (h.stats.juryVotes === 1 ? ' Vote' : ' Votes') : '') : (h.placeNote || h.voteRecord + ' Vote');
+        var l2 = h.placement <= 2 ? (jury.length ? h.stats.juryVotes + (h.stats.juryVotes === 1 ? ' Vote' : ' Votes') : (h.placeNote || '')) : (h.placeNote || h.voteRecord + ' Vote');
         return card(h, [{ t: l1, cls: h.placement === 1 ? 'status-win' : '' }].concat(l2 ? [{ t: l2 }] : []));
       }) }], text: [] });
     push({ type: 'otherStats', sidebar: 'Other Statistics', subtitle: 'Other Statistics', groups: [], text: [] });
