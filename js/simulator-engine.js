@@ -1180,6 +1180,74 @@
       return ' With ' + pr(evicted, 2) + ' Bestie gone, ' + RS.esc(dn(lone)) + ' joins ' + RS.esc(list(liveSet(join).filter(function (h) { return h !== lone; }))) + '.';
     }
 
+    /* ---------------- BB19 Night 1: bracelets, Hit The Road, poisonous apples, a Night 1 eviction ---------------- */
+    var goldenApple = null;
+    function night1() {
+      var n1 = sp.night1;
+      if (!n1 || weekNo !== 1) return false;
+      var act = active();
+      var giver = who(n1.giver);
+      if (!giver || !giver.active) giver = null;
+      // Friendship bracelets
+      var others = act.filter(function (h) { return h !== giver; });
+      var braced = giver ? others.slice().sort(function (x, y) { return (!logic ? rng() - 0.5 : like(giver, y) - like(giver, x) + (rng() - 0.5) * 0.3); }).slice(0, n1.bracelets || 8) : [];
+      braced.forEach(function (h) { bump(h, giver, 0.25); });
+      if (giver) push({ type: 'twist', sidebar: 'Friendship Bracelets', title: 'Friendship Bracelets',
+        groups: [{ hgs: [card(giver, [], { bare: true })], note: RS.esc(dn(giver)) + ' is the 17th houseguest, and ' + pr(giver, 0) + '\'s taking someone\'s spot tonight. ' + RS.esc(dn(giver)) + ' offers friendship bracelets, and anyone who accepts one is safe tonight.' },
+          { hgs: braced.map(function (h) { return card(h, [{ t: 'Bracelet', cls: 'status-pov' }]); }), note: RS.esc(list(braced)) + ' accept the bracelets and are safe.' }], text: [] });
+      // Hit The Road: everyone without a bracelet competes; the winner is safe and three pick poisonous apples
+      var players = others.filter(function (h) { return braced.indexOf(h) < 0; });
+      if (players.length < 4) return false;
+      var comp = compFrom(n1.comp, 'hoh');
+      var order = compete(players, comp), safeOne = order[0];
+      var rest = rng.shuffle(players.filter(function (h) { return h !== safeOne; }));
+      var noms = rest.slice(0, 3);
+      noms.forEach(function (h) { h.stats.noms++; });
+      compEvent({ type: 'hitTheRoad', sidebar: 'Hit The Road', title: 'Hit The Road', comp: comp,
+        groups: [{ label: 'Players', hgs: players.map(function (h) { return card(h, []); }) },
+          { hgs: [card(safeOne, [], { bare: true })], note: RS.esc(dn(safeOne)) + ' wins safety.' },
+          { hgs: noms.map(function (h) { return card(h, [], { bare: true }); }), note: RS.esc(list(noms)) + ' pick poisonous apples and are nominated.' }], text: [] });
+      // The nominees choose how the elimination is decided
+      var pick = {}, wantComp = 0;
+      noms.forEach(function (h) {
+        var popular = act.filter(function (x) { return noms.indexOf(x) < 0; }).reduce(function (t, x) { return t + like(x, h); }, 0);
+        var c2 = !logic ? rng() < 0.5 : (h.skill.physical + h.skill.mental) / 2 + (rng() - 0.5) * 0.4 > 0.55 + popular * 0.02;
+        pick[h.id] = c2; if (c2) wantComp++;
+      });
+      var useComp = wantComp >= 2;
+      var groups = [{ hgs: noms.map(function (h) { return card(h, [{ t: pick[h.id] ? 'Wants: Competition' : 'Wants: House Vote', cls: 'status-team' }]); }),
+        note: 'The nominees choose how tonight\'s elimination is decided. By a vote of ' + (useComp ? wantComp + '-' + (3 - wantComp) : (3 - wantComp) + '-' + wantComp) + ', they vote ' + (useComp ? 'for a competition.' : 'against a competition, so the house will vote.') }];
+      var out, rec, round = { label: 'Night 1', week: 1, de: false, votes: {}, returned: [], hoh: null, hohLabel: '— (Night 1)', initialNoms: noms.slice(), finalNoms: noms.slice(), pov: null, povLabel: '—' };
+      if (useComp) {
+        var ec = compFrom(n1.elimComp, 'hoh');
+        var eo = compete(noms, ec); out = eo[eo.length - 1]; rec = 'Comp';
+        compEvent({ type: 'night1Elim', sidebar: 'Night 1 Elimination', title: 'Night 1 Elimination', comp: ec, groups: groups.concat([{ hgs: [card(out, [], { bare: true, gray: true })], note: RS.esc(dn(out)) + ' finishes last.' }]), text: [] });
+        round.tally = []; round.tallyLabel = 'Competition';
+      } else {
+        var voters = act.filter(function (h) { return noms.indexOf(h) < 0 && h !== giver; });
+        var tl = {}; noms.forEach(function (h) { tl[h.id] = 0; });
+        voters.forEach(function (v) {
+          var t = !logic ? rng.pick(noms) : noms.slice().sort(function (a, b) { return (like(v, a) + (rng() - 0.5) * 0.3) - (like(v, b) + (rng() - 0.5) * 0.3); })[0];
+          tl[t.id]++; round.votes[v.id] = t;
+          groups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.', noms.map(function (n) { return RS.esc(dn(n)) + ': <span class="tally-num">' + tl[n.id] + '</span>'; }).join(' | ')] });
+        });
+        var srt = noms.slice().sort(function (a, b) { return tl[b.id] - tl[a.id] || (like(giver || voters[0], a) - like(giver || voters[0], b)); });
+        out = srt[0];
+        var cnt = [tl[out.id]].concat(noms.filter(function (n) { return n !== out; }).map(function (n) { return tl[n.id]; }).sort(function (a, b) { return b - a; }));
+        rec = cnt.join('-'); round.tally = cnt;
+        push({ type: 'voting', sidebar: 'Night 1 Vote', title: 'Night 1 Eviction Vote', groups: groups, text: [] });
+      }
+      out.active = false; out.placement = remaining() + 1; out.evictedIn = 'Night 1'; out.voteRecord = rec;
+      if (useComp) out.placeNote = 'Night 1 Elimination';
+      out.juror = jurySize > 0 && out.placement <= jurySize + 2;
+      round.evicted = out;
+      push({ type: 'eviction', sidebar: 'Night 1 Eviction', title: 'Night 1 Eviction',
+        groups: [{ hgs: [card(out, [], { bare: true, gray: true })], note: RS.esc(dn(out)) + ', you have been evicted from the Big Brother house.' + (giver ? ' ' + RS.esc(dn(giver)) + ' takes ' + pr(out, 2) + ' place, bringing the house back to ' + active().length + '.' : '') }], text: [] });
+      rounds.push(round);
+      goldenApple = n1.goldenApple ? true : null;
+      return true;
+    }
+
     /* ---------------- one eviction round ---------------- */
     var lastHoh = null, lastHoh2 = null, pendingReturned = [];
     function evictionRound(isDE) {
@@ -1218,6 +1286,7 @@
         roundTripWeek(act);
         pendantWeek(act);
         gardenOfTemptation(act);
+        if (night1()) act = active();
         denOfTemptation(act);
         backstageWeek(act);
         if (bestiePhase() || (sp.besties && weekNo === sp.besties.weeks[0])) setupBesties(act);
@@ -1229,6 +1298,12 @@
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
+      var appleHolder = null;
+      if (goldenApple && !isDE && weekNo === 1) {
+        appleHolder = rng.pick(eligible.filter(function (h) { return noWinHoh.indexOf(h) < 0; }));
+        if (appleHolder) noWinHoh.push(appleHolder);
+        goldenApple = null;
+      }
       if (noWinHoh.length && !isDE) {
         hohRank = hohRank.filter(function (h) { return noWinHoh.indexOf(h) < 0; }).concat(hohRank.filter(function (h) { return noWinHoh.indexOf(h) >= 0; }));
         noWinHoh = [];
@@ -1277,7 +1352,12 @@
       if (weekNo === 1 && !isDE) premiereSafe.forEach(function (h) { if (h.active && h !== hoh) makeSafe(h, 'Premiere Immunity'); });
       if (!isDE && backstageOn()) { makeSafe(bs.boss, 'Backstage Boss'); bs.backstage.forEach(function (h) { makeSafe(h, 'Backstage'); }); }
       if (!isDE && bestiePhase() && setOf(hoh)) liveSet(setOf(hoh)).forEach(function (h) { if (h !== hoh) makeSafe(h, 'Festie Bestie'); });
-      if (!isDE) bracelets(act, makeSafe);
+      if (!isDE && !sp.night1) bracelets(act, makeSafe);
+      if (appleHolder && appleHolder.active && appleHolder !== hoh) {
+        makeSafe(appleHolder, 'Golden Apple');
+        push({ type: 'twist', sidebar: 'Golden Apple', title: 'Golden Apple', groups: [{ hgs: [card(appleHolder, [{ t: 'Safe', cls: 'status-pov' }])],
+          note: 'During the Head of Household competition, ' + RS.esc(dn(appleHolder)) + ' picked up the Golden Apple and is safe for the week, but it knocked ' + pr(appleHolder, 1) + ' out of the competition.' }], text: [] });
+      }
       if (pendant && pendant.h.active && weekNo <= pendant.until && pendant.h !== hoh) makeSafe(pendant.h, 'Pendant of Protection');
       var pend = power('pendant');
       if (pend && pend.h !== hoh) makeSafe(pend.h, 'Pendant of Protection');
@@ -1471,7 +1551,7 @@
         }
       }
       // The cursed houseguest self-nominates at one of the ceremonies up to the deadline week, never after it
-      if (!isDE && cursedThird && cursedThird.h.active && !cursedThird.done && weekNo <= cursedThird.until && cursedThird.h !== hoh && noms.indexOf(cursedThird.h) < 0 && !third &&
+      if (!isDE && cursedThird && cursedThird.h.active && !cursedThird.done && weekNo <= cursedThird.until && cursedThird.h !== hoh && noms.indexOf(cursedThird.h) < 0 && !third && (!safe[cursedThird.h.id] || weekNo >= cursedThird.until) &&
           (weekNo >= cursedThird.until - 1 || rng() < 0.5)) {
         cursedThird.done = true; third = cursedThird.h; noms.push(third); third.stats.noms++; round.initialNoms = noms.slice();
         push({ type: 'twist', sidebar: 'The Curse', title: 'The Curse', groups: [{ hgs: [card(third, [], { bare: true })], note: 'Because of the curse, ' + RS.esc(dn(third)) + ' nominates ' + pr(third, 3) + ' as the third nominee.' }], text: [] });
