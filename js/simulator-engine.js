@@ -395,6 +395,7 @@
     }
     if (sp.coaches) sp.coaches.list.forEach(function (t) { var ch = who(t.coach); if (ch) { ch.hidden = true; ch.active = false; ch.isCoach = true; } });
     var teams = [];                  // { name, captain, members[] }
+    var wildcardPlayed = {};         // houseguests who have already played a Wildcard Competition
     var teamWeeks = sp.teams ? (sp.teams.weeks || 4) : 0;
     function teamPhase() { return teams.length && weekNo <= teamWeeks; }
     function teamOf(h) { return teams.filter(function (t) { return t.members.indexOf(h) >= 0; })[0] || null; }
@@ -1745,14 +1746,19 @@
       var open = teams.filter(function (t) { return t !== hohTeam && !(donSafeTeam === t && donSafeWeek === weekNo); });
       if (!open.length) return;
       var comp = compFrom(spec.wildcard, 'hoh');
+      // Each houseguest can only play in one Wildcard Competition all season, win or lose
       var reps = open.map(function (t) {
-        var c = t.members.filter(function (m) { return m.active; });
+        var c = t.members.filter(function (m) { return m.active && !wildcardPlayed[m.id]; });
+        if (!c.length) return null;
         var ty = comp.type in { physical: 1, mental: 1, endurance: 1 } ? comp.type : 'mental';
         return logic ? c.slice().sort(function (a, b) { return b.skill[ty] - a.skill[ty]; })[0] : rng.pick(c);
-      });
+      }).filter(Boolean);
+      if (!reps.length) return;
+      reps.forEach(function (r) { wildcardPlayed[r.id] = true; });
       var w = compete(reps, comp)[0], wt = teamOf(w);
       var offer = (sp.wildcard.offers || {})[weekNo] || 'self';
-      var text = [RS.esc(dn(w)) + ' wins the Wildcard Competition for the ' + RS.esc(wt.name) + '!'], extra = [];
+      var text = [reps.length === 1 ? 'Every other teammate has already played a Wildcard Competition, so ' + RS.esc(dn(w)) + ' is the only eligible player and wins by default for the ' + RS.esc(wt.name) + '.'
+        : RS.esc(dn(w)) + ' wins the Wildcard Competition for the ' + RS.esc(wt.name) + '!'], extra = [];
       var mates = wt.members.filter(function (m) { return m !== w && m.active; });
       if (offer === 'wheel') {
         var spin = rng.int(4), chosen = mates.slice().sort(function (a, b) { return like(w, b) - like(w, a); }).slice(0, spin);
