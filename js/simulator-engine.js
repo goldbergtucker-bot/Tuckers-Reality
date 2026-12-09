@@ -477,13 +477,49 @@
 
     /* ---------------- extra season twists ---------------- */
     // Weekly food competition: the losers are Have-Nots for the week (slop / PB&J)
-    function weeklyHaveNots(act, hohRank) {
+    var lastHaveNots = [];
+    // The Head of Household always keeps food privileges, so HoHs are never Have-Nots
+    function weeklyHaveNots(act, hohRank, hohs) {
       var w = sp.haveNots && sp.haveNots.weekly;
       if (!w || act.length <= (w.untilFinal || 5)) return;
       if (w.weeks && w.weeks.indexOf(weekNo) < 0) return;
-      var count = Math.min(w.count || 3, act.length - 3);
+      hohs = (hohs || []).filter(Boolean);
+      var pool = act.filter(function (h) { return hohs.indexOf(h) < 0; });
+      var count = Math.min(w.count || 3, pool.length - 2);
+      if (count < 1) return;
+      // Team seasons: the last team in the HoH competition are the Have-Nots
+      if (w.teamLast && typeof teamPhase === 'function' && teamPhase() && hohRank && hohRank.length) {
+        var lastTeam = teamOf(hohRank[hohRank.length - 1]);
+        var tl = lastTeam ? lastTeam.members.filter(function (m) { return m.active && hohs.indexOf(m) < 0; }) : [];
+        if (tl.length) {
+          lastHaveNots = tl;
+          push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots',
+            groups: [{ hgs: tl.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
+            text: ['The ' + RS.esc(lastTeam.name) + ' finished last in the Head of Household competition, so ' + RS.esc(list(tl)) + (tl.length === 1 ? ' is' : ' are') + ' the Have-Nots this week.'] });
+          return;
+        }
+      }
+      if (w.method === 'hohPicks') {
+        var picker = hohs[0];
+        var cand = pool.filter(function (h) { return !(w.noRepeat && lastHaveNots.indexOf(h) >= 0); });
+        if (cand.length < count) cand = pool.slice();
+        var vols = cand.filter(function (h) { return rng() < 0.12; }).slice(0, count);
+        var rest = cand.filter(function (h) { return vols.indexOf(h) < 0; })
+          .sort(function (a, b) { return (!logic || !picker ? rng() - 0.5 : like(picker, a) - like(picker, b) + (rng() - 0.5) * 0.3); });
+        var picked = vols.concat(rest.slice(0, count - vols.length));
+        picked.forEach(function (h) { if (picker && vols.indexOf(h) < 0) bump(h, picker, -0.08); });
+        lastHaveNots = picked;
+        var txt = [];
+        if (vols.length) txt.push(RS.esc(list(vols)) + (vols.length === 1 ? ' volunteers' : ' volunteer') + ' to be a Have-Not.');
+        txt.push((picker ? 'As Head of Household, ' + RS.esc(dn(picker)) + ' names ' : 'The Have-Nots this week are ') + RS.esc(list(picked)) + (picker ? ' as this week\'s Have-Nots.' : '.'));
+        push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots',
+          groups: [{ hgs: picked.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
+          text: txt.concat(w.punishmentText ? [w.punishmentText] : []) });
+        return;
+      }
       var comp = { name: w.compName || 'Food Competition', type: 'luck', desc: w.desc || '' };
-      var losers = compete(act, comp).slice(-count);
+      var losers = compete(pool, comp).slice(-count);
+      lastHaveNots = losers;
       push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots', desc: w.desc || '',
         groups: [{ hgs: losers.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
         text: [RS.esc(list(losers)) + (losers.length === 1 ? ' loses' : ' lose') + ' the food competition' + (w.punishment ? ' and ' + (losers.length === 1 ? 'is ' : 'are ') + w.punishment : '') + ' this week.'] });
@@ -1195,12 +1231,14 @@
         var haveNots = [];
         if (hn === 'losingTeam' && teamPhase()) haveNots = teamOf(hohRank[hohRank.length - 1]).members.slice();
         else if (hn === 'firstThreeOut') haveNots = hohRank.slice(-3);
+        haveNots = haveNots.filter(function (h) { return h !== hoh && h !== hoh2 && h.active; });
+        lastHaveNots = haveNots;
         if (haveNots.length) push({ type: 'haveNots', sidebar: 'Have-Nots', subtitle: 'Have-Nots',
           groups: [{ hgs: haveNots.map(function (h) { return card(h, [{ t: 'Have-Not' }]); }) }],
           text: [RS.esc(list(haveNots)) + (haveNots.length === 1 ? ' is' : ' are') + ' the Have-Nots this week.'] });
       }
 
-      if (!isDE && !hn) weeklyHaveNots(act, hohRank);
+      if (!isDE && !hn) weeklyHaveNots(act, hohRank, [hoh, hoh2]);
 
       /* Luxury competition */
       if (!isDE && luxWeeks.indexOf(weekNo) >= 0) {
@@ -1941,7 +1979,7 @@
       round.hoh = hc.a; round.hohs = [hc.a, hc.b]; round.hohLabel = cName(hc);
       compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
         groups: [{ hgs: cCards([hc], { bare: true }) }], text: [cName(hc) + ' win the Head of Household competition!'] });
-      if (sp.haveNots && sp.haveNots.weekly) weeklyHaveNots(active(), null);
+      if (sp.haveNots && sp.haveNots.weekly) weeklyHaveNots(active(), null, [hc.a, hc.b]);
       /* Nominations */
       var cand = live.filter(function (c) { return c !== hc; });
       var nsc = {};
