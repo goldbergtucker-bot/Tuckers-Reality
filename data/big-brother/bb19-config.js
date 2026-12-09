@@ -81,24 +81,60 @@ RealitySim.registerSeason("big-brother", "bb19", {
     },
     "mvp": {
       "weeks": {
-        "4": "temptation",
         "5": "temptation",
-        "6": "temptation"
+        "6": "temptation",
+        "7": "temptation"
       }
     },
     "returnTwist": {
-      "week": 5,
-      "method": "comp",
+      "week": 4,
+      "method": "showdown",
       "first": 4,
       "title": "Battle Back",
-      "compSidebar": "Battle Back",
       "sidebar": "Battle Back",
-      "comp": {
-        "name": "Battle Back",
-        "type": "physical",
-        "desc": "The first four evicted houseguests face off in playoff-style duels. The winner re-enters the house."
-      },
+      "pageTitle": "Battle Back Result",
+      "rounds": [
+        {
+          "name": "Maze Race",
+          "type": "physical",
+          "desc": "The first four evictees race to steer a ball through a maze with a rope-and-pulley rig. The top two advance, and the bottom two are out of the game for good.",
+          "advance": 2
+        },
+        {
+          "name": "Billboard Bashers",
+          "type": "physical",
+          "desc": "The two remaining evictees use slingshots to knock down the paddles on a billboard. The winner advances to the final round and the loser is out for good.",
+          "advance": 1
+        }
+      ],
+      "finalChoices": [
+        {
+          "name": "Maze Race (New Maze)",
+          "type": "physical",
+          "desc": "The final round on a different maze. If the evictee wins, they re-enter the house; if the houseguest challenger wins, nobody returns."
+        },
+        {
+          "name": "Billboard Bashers (Spinning Billboards)",
+          "type": "physical",
+          "desc": "The final round with the billboards spinning. If the evictee wins, they re-enter the house; if the houseguest challenger wins, nobody returns."
+        }
+      ],
       "text": "The first four evicted houseguests battle for one spot back in the house."
+    },
+    "tree": {
+      "weeks": [
+        8,
+        9,
+        10
+      ],
+      "apples": [
+        "saveFriend",
+        "elimVotes",
+        "secondVeto",
+        "bounty",
+        "noHoh"
+      ],
+      "bounty": "$5,000"
     },
     "haveNots": {
       "weekly": {
@@ -163,11 +199,6 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "name": "BB Juicy Blast",
         "type": "mental",
         "desc": "A sequence-memory challenge."
-      },
-      "temptation": {
-        "name": "Bowlerina",
-        "type": "physical",
-        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
     },
     "5": {
@@ -182,7 +213,7 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "desc": "Read a teleprompter through a storm."
       },
       "temptation": {
-        "name": "Strangest Things",
+        "name": "Bowlerina",
         "type": "physical",
         "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
@@ -199,7 +230,7 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "desc": ""
       },
       "temptation": {
-        "name": "Where Were You?",
+        "name": "Strangest Things",
         "type": "physical",
         "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
@@ -214,6 +245,11 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "name": "BB Adventure Tour",
         "type": "physical",
         "desc": "An arrow game."
+      },
+      "temptation": {
+        "name": "Where Were You?",
+        "type": "physical",
+        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
     },
     "7de": {
