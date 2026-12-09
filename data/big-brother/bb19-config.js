@@ -47,9 +47,20 @@ RealitySim.registerSeason("big-brother", "bb19", {
       "prize": "$25,000",
       "text": "In the Garden of Temptation, {name} is the first to press the button and takes {prize}. The catch: {name} has to throw the first Head of Household competition."
     },
-    "bracelets": {
-      "name": "Paul Abrahamian",
-      "count": 8
+    "night1": {
+      "giver": "Paul Abrahamian",
+      "bracelets": 8,
+      "goldenApple": true,
+      "comp": {
+        "name": "Tempted by the Fruit",
+        "type": "luck",
+        "desc": "A Hit The Road competition for the houseguests without a friendship bracelet. The winner is safe, everyone else picks an apple, and three of the apples are poisonous: whoever picks one is nominated."
+      },
+      "elimComp": {
+        "name": "Night 1 Elimination",
+        "type": "physical",
+        "desc": "The three nominees face off. The loser is evicted."
+      }
     },
     "den": {
       "1": {
@@ -318,7 +329,7 @@ RealitySim.registerSeason("big-brother", "bb19", {
       "after": "start",
       "title": "Summer of Temptation",
       "sidebar": "The Twist",
-      "text": "This summer is all about temptation. Every offer comes with a reward and a price. Paul from Big Brother 18 is back in the game, and for the first three weeks, America sends one houseguest at a time into the Den of Temptation."
+      "text": "This summer is all about temptation. Every offer comes with a reward and a price. When one houseguest takes the money, Paul from Big Brother 18 comes back as a 17th houseguest and takes someone's spot on Night 1. For the first three weeks, America sends one houseguest at a time into the Den of Temptation."
     }
   ],
 
