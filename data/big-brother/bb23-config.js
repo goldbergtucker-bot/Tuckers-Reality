@@ -101,7 +101,7 @@ RealitySim.registerSeason("big-brother", "bb23", {
     "7": {
       hoh: { name: "Dash to Dinner", type: "physical", desc: "Players race through a balance-beam maze to the dinner table. The fastest time wins." },
       pov: { name: "Domino Effect", type: "physical", punishments: ["thirdNominee", "bankrupt", "shutdown"],
-        desc: "Players build a chain of dominoes and knock it down, and the chain must pass through three punishment dominoes. Players can opt out to take a prize instead, but then they can't win the Veto. The punishments: Third Nominee (automatically nominated next week), BB Bankrupt (lose all BB Bucks) and Strategy Shutdown (24 hours in solitary)." }
+        desc: "Players build a chain of dominoes and knock it down. Three punishment dominoes are on the course, and each one a player triggers hands that player a punishment, with no more than one per player. Players can opt out to take a prize instead, but then they can't win the Veto. The punishments: Third Nominee (automatically nominated next week unless they win HoH), BB Bankrupt (lose all BB Bucks) and Strategy Shutdown (24 hours in solitary)." }
     },
     "8": {
       hoh: { name: "BB NFTs", type: "mental", desc: "A true-or-false memory quiz about a gallery of digital artwork. The last houseguest standing wins." },
