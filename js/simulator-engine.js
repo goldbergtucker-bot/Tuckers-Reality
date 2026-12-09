@@ -1005,7 +1005,8 @@
       if (d.kind === 'pendant') {
         powers.push({ kind: 'pendant', name: 'Pendant of Protection', h: h, left: d.evictions || 3 });
         var cursed = rng.pick(others);
-        if (cursed) { cursedThird = { h: cursed, until: weekNo + 2 }; groups.push({ hgs: [card(cursed, [{ t: 'Cursed', cls: 'status-nom' }])], note: 'The curse: ' + RS.esc(dn(cursed)) + ' must nominate ' + pr(cursed, 3) + ' as a third nominee at one of the next three nomination ceremonies.' }); }
+        var by = d.curseBy || weekNo + 2;
+        if (cursed) { cursedThird = { h: cursed, from: weekNo, until: by }; groups.push({ hgs: [card(cursed, [{ t: 'Cursed', cls: 'status-nom' }])], note: 'The curse: ' + RS.esc(dn(cursed)) + ' must nominate ' + pr(cursed, 3) + ' as a third nominee by Week ' + by + '.' }); }
       } else if (d.kind === 'ring') {
         powers.push({ kind: 'ring', name: 'Ring of Replacement', h: h });
         var toads = rng.shuffle(others).slice(0, 3);
@@ -1317,8 +1318,9 @@
             { hgs: newNm.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(dn(hoh)) + ' nominates ' + RS.esc(list(newNm)) + '.' }], text: [] });
         }
       }
-      if (!isDE && cursedThird && cursedThird.h.active && !cursedThird.done && cursedThird.h !== hoh && noms.indexOf(cursedThird.h) < 0 && !third &&
-          (weekNo >= cursedThird.until || rng() < 0.45)) {
+      // The cursed houseguest self-nominates at one of the ceremonies up to the deadline week, never after it
+      if (!isDE && cursedThird && cursedThird.h.active && !cursedThird.done && weekNo <= cursedThird.until && cursedThird.h !== hoh && noms.indexOf(cursedThird.h) < 0 && !third &&
+          (weekNo >= cursedThird.until - 1 || rng() < 0.5)) {
         cursedThird.done = true; third = cursedThird.h; noms.push(third); third.stats.noms++; round.initialNoms = noms.slice();
         push({ type: 'twist', sidebar: 'The Curse', title: 'The Curse', groups: [{ hgs: [card(third, [], { bare: true })], note: 'Because of the curse, ' + RS.esc(dn(third)) + ' nominates ' + pr(third, 3) + ' as the third nominee.' }], text: [] });
       }
