@@ -36,6 +36,18 @@ RealitySim.registerSeason("big-brother", "bb5", {
 
   /* ---------------- Season twists ---------------- */
   special: {
+    "haveNots": {
+      "weekly": {
+        "compName": "Food Competition",
+        "label": "PB&J",
+        "punishment": "on peanut butter and jelly",
+        "sidebar": "Food Competition",
+        "title": "Food Competition",
+        "count": 3,
+        "untilFinal": 6,
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+      }
+    },
     "lateEntry": {
       "name": "Natalie Carroll",
       "partner": "Adria Klein",
