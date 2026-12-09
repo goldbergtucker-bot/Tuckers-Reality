@@ -31,7 +31,20 @@ RealitySim.registerSeason("big-brother", "bb4", {
   },
 
   /* ---------------- Season twists ---------------- */
-  special: {},
+  special: {
+    "haveNots": {
+      "weekly": {
+        "compName": "Food Competition",
+        "label": "PB&J",
+        "punishment": "on peanut butter and jelly",
+        "sidebar": "Food Competition",
+        "title": "Food Competition",
+        "count": 3,
+        "untilFinal": 6,
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+      }
+    }
+  },
 
   /* ---------------- Week-by-week competitions ----------------
      Keys: "1", "2", ... for each week, "9de" for a Double Eviction round,
