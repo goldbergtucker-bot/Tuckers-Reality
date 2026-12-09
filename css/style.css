@@ -29,8 +29,10 @@ body.dark-mode { --bg-image: none; --bg-color: #121212; --panel: #1c1c1c; --pane
 
 html { background: var(--bg-color); }
 
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
   margin: 0;
+  min-width: 1040px;
   min-height: 100vh;
   background-color: var(--bg-color);
   background-image: var(--bg-image);
@@ -216,25 +218,3 @@ body.news-hidden .news-panel { display: none; }
   color: #f2f2f2;
 }
 
-/* ---------------- responsive ---------------- */
-
-@media (max-width: 1060px) {
-  :root { --col-center: 100%; }
-  .page, .page.sim-page,
-  body.sides-swapped .page, body.sides-swapped .page.sim-page {
-    width: 100%;
-    max-width: 720px;
-    padding: 0 6px 30px;
-    grid-template-columns: 1fr;
-    grid-template-areas: "nav" "main" "left" "right";
-  }
-  .page > .right-col, .page.sim-page > .right-col,
-  body.sides-swapped .page > .right-col,
-  body.sides-swapped .page.sim-page > .right-col,
-  body.sides-swapped .page.sim-page > .left-col { grid-column: 1; grid-row: auto; }
-  .page > .left-col  { grid-area: left; }
-  .page > .right-col { grid-area: right; }
-  .right-col, .left-col, .page:not(.sim-page) > .right-col { margin-top: 18px; }
-  .topnav { flex-wrap: wrap; border-top: 1px solid var(--panel-border); }
-  .topnav .brand { flex: 1 1 100%; border-right: 0; border-bottom: 1px solid var(--panel-border); padding: 4px; }
-}
