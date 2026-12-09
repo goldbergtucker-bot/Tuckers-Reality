@@ -331,6 +331,7 @@
     if (S.result && S.mode === 'editCast') {
       RS.CastEditor.render(doc.getElementById('view'), {
         cast: S.cast, min: 4, max: 24,
+        specials: ((S.config && S.config.cast) || []).map(function (c) { return c.special || ''; }),
         onSave: function (cast) { Store().set(key('cast'), cast); restart(true, 'New cast saved. The season has been re-simulated.'); },
         onCancel: function () { S.mode = 'event'; S.flash = ''; render(); },
         onDefault: function () { Store().remove(key('cast')); restart(true, 'Default cast restored.'); }
