@@ -45,9 +45,9 @@ RealitySim.registerSeason("big-brother", "bb24", {
       "week": 1,
       "count": 3,
       "comp": {
-        "name": "Head-to-Head",
+        "name": "Hit The Road",
         "type": "physical",
-        "desc": "The nominee chosen by the house faces a backstage houseguest. The loser is evicted."
+        "desc": "The houseguest evicted by the house vote faces one of the two backstage houseguests who weren't given immunity. The loser is that night's evictee."
       }
     },
     "besties": {
@@ -120,12 +120,12 @@ RealitySim.registerSeason("big-brother", "bb24", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Puzzle Challenge",
+        "name": "Drumming for Power",
         "type": "mental",
         "desc": "A multi-part challenge that ends with a puzzle. The Backstage Boss and the backstage houseguests sit out."
       },
       "pov": {
-        "name": "Ring Collection",
+        "name": "Ren Fest",
         "type": "physical",
         "desc": "Houseguests collect rings from artificial horses."
       }
@@ -144,14 +144,14 @@ RealitySim.registerSeason("big-brother", "bb24", {
     },
     "3": {
       "hoh": {
-        "name": "Musical Chairs",
+        "name": "Get Lit",
         "type": "physical",
         "desc": "A musical-chairs contest: be the first to press a lit button."
       },
       "pov": {
-        "name": "Pole Puzzle",
+        "name": "Woodstack",
         "type": "mental",
-        "desc": "Sets of Festie Besties build a puzzle on a pole."
+        "desc": "A Co-Power of Veto: sets of Festie Besties build a puzzle on a pole, and the winning set shares the Veto."
       }
     },
     "4": {
@@ -185,16 +185,16 @@ RealitySim.registerSeason("big-brother", "bb24", {
         "desc": "Houseguests hold on to a wall. The last one hanging on wins."
       },
       "pov": {
-        "name": "Ball Scoring",
+        "name": "Punkaroo",
         "type": "physical",
         "desc": "An elimination challenge where houseguests score balls."
       }
     },
     "7": {
       "hoh": {
-        "name": "Split House HoH",
+        "name": "Do You See The VIP?",
         "type": "physical",
-        "desc": "The winner becomes Head of Household of one house, and the runner-up becomes Head of Household of the other."
+        "desc": "First place becomes Head of Household of Big BroChella, inside the house. Second place becomes Head of Household of Dyre Fest, outside the house."
       },
       "pov": [
         {
@@ -203,7 +203,7 @@ RealitySim.registerSeason("big-brother", "bb24", {
           "desc": "Big BroChella's Power of Veto competition."
         },
         {
-          "name": "Lunch is Served",
+          "name": "Lunch Is Served",
           "type": "physical",
           "desc": "Dyre Fest's Power of Veto competition: move 50 styrofoam containers."
         }
@@ -274,17 +274,17 @@ RealitySim.registerSeason("big-brother", "bb24", {
   competitions: {
     "finalHoh": [
       {
-        "name": "Final HoH Part 1",
+        "name": "Wiener-Palooza",
         "type": "endurance",
         "desc": "An endurance competition. The last houseguest standing wins Part 1."
       },
       {
-        "name": "Final HoH Part 2",
-        "type": "physical",
+        "name": "Festival Lineup",
+        "type": "mental",
         "desc": "The two players who lost Part 1 face off."
       },
       {
-        "name": "Final HoH Part 3",
+        "name": "Jury Fest",
         "type": "mental",
         "desc": "A live question round about the jurors. The winner becomes the Final Head of Household."
       }
