@@ -13,20 +13,20 @@ RealitySim.registerSeason("big-brother", "bb13", {
   },
 
   cast: [
-    { gender: "f", first: "Rachel", last: "Reilly", photo: "assets/big-brother/seasons/bb13/rachel-reilly.jpg" },
+    { gender: "f", first: "Rachel", last: "Reilly", photo: "assets/big-brother/seasons/bb13/rachel-reilly.jpg", special: "Returning Duo (Big Brother 12)" },
+    { gender: "f", first: "Jordan", last: "Lloyd", photo: "assets/big-brother/seasons/bb13/jordan-lloyd.jpg", special: "Returning Duo (Big Brother 11)" },
+    { gender: "m", first: "Jeff", last: "Schroeder", photo: "assets/big-brother/seasons/bb13/jeff-schroeder.jpg", special: "Returning Duo (Big Brother 11)" },
+    { gender: "f", first: "Daniele", last: "Donato", photo: "assets/big-brother/seasons/bb13/daniele-donato.jpg", special: "Returning Duo (Big Brother 8)" },
+    { gender: "m", first: "Brendon", last: "Villegas", photo: "assets/big-brother/seasons/bb13/brendon-villegas.jpg", special: "Returning Duo (Big Brother 12)" },
+    { gender: "m", first: "Dick", last: "Donato", photo: "assets/big-brother/seasons/bb13/dick-donato.jpg", special: "Returning Duo (Big Brother 8)" },
     { gender: "f", first: "Porsche", last: "Briggs", photo: "assets/big-brother/seasons/bb13/porsche-briggs.jpg" },
     { gender: "m", first: "Adam", last: "Poch", photo: "assets/big-brother/seasons/bb13/adam-poch.jpg" },
-    { gender: "f", first: "Jordan", last: "Lloyd", photo: "assets/big-brother/seasons/bb13/jordan-lloyd.jpg" },
     { gender: "f", first: "Kalia", last: "Booker", photo: "assets/big-brother/seasons/bb13/kalia-booker.jpg" },
     { gender: "f", first: "Shelly", last: "Moore", photo: "assets/big-brother/seasons/bb13/shelly-moore.jpg" },
-    { gender: "m", first: "Jeff", last: "Schroeder", photo: "assets/big-brother/seasons/bb13/jeff-schroeder.jpg" },
-    { gender: "f", first: "Daniele", last: "Donato", photo: "assets/big-brother/seasons/bb13/daniele-donato.jpg" },
-    { gender: "m", first: "Brendon", last: "Villegas", photo: "assets/big-brother/seasons/bb13/brendon-villegas.jpg" },
     { gender: "m", first: "Lawon", last: "Exum", photo: "assets/big-brother/seasons/bb13/lawon-exum.jpg" },
     { gender: "m", first: "Dominic", last: "Briones", photo: "assets/big-brother/seasons/bb13/dominic-briones.jpg" },
     { gender: "f", first: "Cassi", last: "Colvin", photo: "assets/big-brother/seasons/bb13/cassi-colvin.jpg" },
-    { gender: "m", first: "Keith", last: "Henderson", photo: "assets/big-brother/seasons/bb13/keith-henderson.jpg" },
-    { gender: "m", first: "Dick", last: "Donato", photo: "assets/big-brother/seasons/bb13/dick-donato.jpg" }
+    { gender: "m", first: "Keith", last: "Henderson", photo: "assets/big-brother/seasons/bb13/keith-henderson.jpg" }
   ],
 
   format: {
