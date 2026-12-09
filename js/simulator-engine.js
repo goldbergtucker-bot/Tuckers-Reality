@@ -1036,6 +1036,52 @@
       return ok;
     }
 
+    /* ---------------- Premiere night (BB20): two safety competitions, a final, and immunity for two move-in groups ---------------- */
+    var premiereSafe = [];
+    function premiereNight(act) {
+      var pm = sp.premiere;
+      if (!pm || weekNo !== 1) return;
+      // move-in groups (follow the slot if the cast was edited); anyone left over joins the smallest group
+      var groups = (pm.groups || []).map(function (g) { return { name: g.name, members: (g.members || []).map(who).filter(function (h) { return h && act.indexOf(h) >= 0; }) }; });
+      act.forEach(function (h) {
+        if (groups.some(function (g) { return g.members.indexOf(h) >= 0; })) return;
+        groups.slice().sort(function (a, b) { return a.members.length - b.members.length; })[0].members.push(h);
+      });
+      // two competitions, each with half the house
+      var shuffled = rng.shuffle(act.slice()), half = Math.ceil(shuffled.length / 2);
+      var sideA = shuffled.slice(0, half), sideB = shuffled.slice(half);
+      var c1 = compFrom(pm.comps[0], 'hoh'), c2 = compFrom(pm.comps[1], 'hoh'), c3 = compFrom(pm.comps[2], 'hoh');
+      var r1 = compete(sideA, c1), r2 = compete(sideB, c2);
+      var w1 = r1[0], l1 = r1[r1.length - 1], w2 = r2[0], l2 = r2[r2.length - 1];
+      var pun = pm.punishments || [];
+      compEvent({ type: 'premiere', sidebar: 'Premiere: Part 1', title: 'Premiere Competition: Part 1', comp: c1,
+        groups: [{ label: 'Players', hgs: sideA.map(function (h) { return card(h, []); }) },
+          { hgs: [card(w1, [], { bare: true })], note: RS.esc(dn(w1)) + ' wins and advances to the final Immunity Competition.' },
+          { hgs: [card(l1, [], { bare: true, gray: true })], note: RS.esc(dn(l1)) + ' comes in last. ' + (pun[0] || '').replace(/\{name\}/g, RS.esc(dn(l1))) }], text: [] });
+      compEvent({ type: 'premiere', sidebar: 'Premiere: Part 2', title: 'Premiere Competition: Part 2', comp: c2,
+        groups: [{ label: 'Players', hgs: sideB.map(function (h) { return card(h, []); }) },
+          { hgs: [card(w2, [], { bare: true })], note: RS.esc(dn(w2)) + ' wins and advances to the final Immunity Competition.' },
+          { hgs: [card(l2, [], { bare: true, gray: true })], note: RS.esc(dn(l2)) + ' comes in last. ' + (pun[1] || '').replace(/\{name\}/g, RS.esc(dn(l2))) }], text: [] });
+      var champ = compete([w1, w2], c3)[0];
+      var own = groups.filter(function (g) { return g.members.indexOf(champ) >= 0; })[0];
+      var others = groups.filter(function (g) { return g !== own; });
+      function gLike(g) { return g.members.reduce(function (t, m) { return t + (!logic ? rng() : like(champ, m)); }, 0) / Math.max(1, g.members.length); }
+      others.sort(function (a, b) { return gLike(b) - gLike(a); });
+      var keep = [own].concat(others.slice(0, Math.max(0, (pm.safeGroups || 2) - 1)));
+      premiereSafe = [].concat.apply([], keep.map(function (g) { return g.members; }));
+      premiereSafe.forEach(function (h) { if (h !== champ) bump(h, champ, 0.2); });
+      others.slice((pm.safeGroups || 2) - 1).forEach(function (g) { g.members.forEach(function (h) { bump(h, champ, -0.1); }); });
+      compEvent({ type: 'premiere', sidebar: 'Immunity Competition', title: 'Immunity Competition', comp: c3,
+        groups: [{ hgs: [card(w1, []), card(w2, [])], note: RS.esc(dn(w1)) + ' and ' + RS.esc(dn(w2)) + ' face off for the power.' },
+          { hgs: [card(champ, [], { bare: true })], note: RS.esc(dn(champ)) + ' wins and must give immunity to two of the four move-in groups.' }], text: [] });
+      push({ type: 'twist', sidebar: 'House Division', title: 'House Division',
+        groups: groups.map(function (g) {
+          var safeG = keep.indexOf(g) >= 0;
+          return { label: g.name + (safeG ? ' (Immune)' : ''), hgs: g.members.map(function (h) { return card(h, [safeG ? { t: 'Immune', cls: 'status-pov' } : { t: 'Not Immune', cls: 'status-nom' }]); }) };
+        }),
+        text: [RS.esc(dn(champ)) + ' keeps ' + RS.esc(keep.map(function (g) { return g.name; }).join(' and ')) + ' safe. Only the other ' + (act.length - premiereSafe.length) + ' houseguests play in the first Head of Household competition, and only they can be nominated this week.'] });
+    }
+
     /* ---------------- one eviction round ---------------- */
     var lastHoh = null, lastHoh2 = null, pendingReturned = [];
     function evictionRound(isDE) {
@@ -1061,6 +1107,7 @@
           push({ type: 'twist', sidebar: sp.teams.endSidebar || 'Teams Disbanded', subtitle: sp.teams.endTitle || 'The Teams Are Over', groups: [],
             text: [sp.teams.endText || 'The team phase has ended. From now on it is every houseguest for themselves.'] });
         }
+        premiereNight(act);
         campSafe = campDirector();
         if (campSafe) act = active();
         setupDuos();
@@ -1078,7 +1125,7 @@
 
       /* HoH */
       var hohComp = compFrom(spec.hoh, 'hoh');
-      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh); });
+      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0); });
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
@@ -1127,6 +1174,7 @@
       act.forEach(function (h) { if (keyActive(h)) makeSafe(h, 'Golden Key'); });
       if (!isDE) coachesComp(hoh, makeSafe, act);
       if (campSafe && campSafe.active) makeSafe(campSafe, 'Camp Director');
+      if (weekNo === 1 && !isDE) premiereSafe.forEach(function (h) { if (h.active && h !== hoh) makeSafe(h, 'Premiere Immunity'); });
       if (!isDE) bracelets(act, makeSafe);
       if (pendant && pendant.h.active && weekNo <= pendant.until && pendant.h !== hoh) makeSafe(pendant.h, 'Pendant of Protection');
       var pend = power('pendant');
