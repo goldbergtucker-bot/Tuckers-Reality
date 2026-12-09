@@ -52,16 +52,17 @@ RealitySim.registerSeason("big-brother", "bb19", {
       "count": 8
     },
     "den": {
-      "2": {
+      "1": {
         "kind": "pendant",
         "evictions": 3,
+        "curseBy": 3,
         "text": "America sends {name} into the Den of Temptation. {name} accepts the Pendant of Protection and is safe from the next three evictions."
       },
-      "3": {
+      "2": {
         "kind": "ring",
         "text": "America sends {name} into the Den of Temptation. {name} accepts the Ring of Replacement: once this season, {name} can take a randomly drawn player's spot in a Veto competition."
       },
-      "4": {
+      "3": {
         "kind": "hex",
         "evictions": 4,
         "text": "America sends {name} into the Den of Temptation. {name} accepts the Halting Hex and can cancel any one of the next four evictions."
@@ -69,9 +70,9 @@ RealitySim.registerSeason("big-brother", "bb19", {
     },
     "mvp": {
       "weeks": {
+        "4": "temptation",
         "5": "temptation",
-        "6": "temptation",
-        "7": "temptation"
+        "6": "temptation"
       }
     },
     "returnTwist": {
@@ -152,6 +153,11 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "name": "BB Juicy Blast",
         "type": "mental",
         "desc": "A sequence-memory challenge."
+      },
+      "temptation": {
+        "name": "Bowlerina",
+        "type": "physical",
+        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
     },
     "5": {
@@ -166,7 +172,7 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "desc": "Read a teleprompter through a storm."
       },
       "temptation": {
-        "name": "Bowlerina",
+        "name": "Strangest Things",
         "type": "physical",
         "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
@@ -183,7 +189,7 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "desc": ""
       },
       "temptation": {
-        "name": "Strangest Things",
+        "name": "Where Were You?",
         "type": "physical",
         "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
@@ -198,11 +204,6 @@ RealitySim.registerSeason("big-brother", "bb19", {
         "name": "BB Adventure Tour",
         "type": "physical",
         "desc": "An arrow game."
-      },
-      "temptation": {
-        "name": "Where Were You?",
-        "type": "physical",
-        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
       }
     },
     "7de": {
@@ -318,7 +319,7 @@ RealitySim.registerSeason("big-brother", "bb19", {
       "after": "start",
       "title": "Summer of Temptation",
       "sidebar": "The Twist",
-      "text": "This summer is all about temptation. Every offer comes with a reward and a price. Paul from Big Brother 18 is back in the game, and for the first weeks, America sends one houseguest at a time into the Den of Temptation."
+      "text": "This summer is all about temptation. Every offer comes with a reward and a price. Paul from Big Brother 18 is back in the game, and for the first three weeks, America sends one houseguest at a time into the Den of Temptation."
     }
   ],
 
