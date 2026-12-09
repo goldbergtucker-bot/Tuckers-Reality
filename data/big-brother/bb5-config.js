@@ -10,14 +10,14 @@ RealitySim.registerSeason("big-brother", "bb5", {
   prize: "$500,000",
 
   cast: [
+    { gender: "m", first: "Cowboy", last: "Ellis", photo: "assets/big-brother/seasons/bb5/cowboy-ellis.jpg", special: "Half-Sibling (Project DNA)" },
+    { gender: "f", first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb5/nakomis-dedmon.jpg", special: "Half-Sibling (Project DNA)" },
+    { gender: "f", first: "Adria", last: "Klein", photo: "assets/big-brother/seasons/bb5/adria-klein.jpg", special: "Twin Twist (Project DNA)" },
+    { gender: "f", first: "Natalie", last: "Carroll", photo: "assets/big-brother/seasons/bb5/natalie-carroll.jpg", special: "Twin Twist (Project DNA)" },
     { gender: "m", first: "Drew", last: "Daniel", photo: "assets/big-brother/seasons/bb5/drew-daniel.jpg" },
-    { gender: "m", first: "Cowboy", last: "Ellis", photo: "assets/big-brother/seasons/bb5/cowboy-ellis.jpg" },
     { gender: "f", first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb5/diane-henry.jpg" },
-    { gender: "f", first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb5/nakomis-dedmon.jpg" },
     { gender: "f", first: "Karen", last: "Ganci", photo: "assets/big-brother/seasons/bb5/karen-ganci.jpg" },
     { gender: "m", first: "Marvin", last: "Latimer", photo: "assets/big-brother/seasons/bb5/marvin-latimer.jpg" },
-    { gender: "f", first: "Adria", last: "Klein", photo: "assets/big-brother/seasons/bb5/adria-klein.jpg" },
-    { gender: "f", first: "Natalie", last: "Carroll", photo: "assets/big-brother/seasons/bb5/natalie-carroll.jpg" },
     { gender: "m", first: "Will", last: "Wikle", photo: "assets/big-brother/seasons/bb5/will-wikle.jpg" },
     { gender: "m", first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb5/jase-wirey.jpg" },
     { gender: "m", first: "Scott", last: "Long", photo: "assets/big-brother/seasons/bb5/scott-long.jpg" },
