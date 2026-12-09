@@ -562,6 +562,53 @@
           groups: [{ hgs: [card(amPick, []), card(latest, [])], note: 'America voted for ' + RS.esc(dn(amPick)) + ' to battle ' + RS.esc(dn(latest)) + ' for a spot back in the house.' },
             { hgs: [card(back, [], { bare: true })] }],
           text: [RS.esc(dn(back)) + ' wins the competition!'] });
+      } else if (rt.method === 'showdown' && out.length > 1) {
+        // BB19 Battle Back: playoff rounds among the evictees, then a duel with a houseguest the house votes in
+        var rds = rt.rounds || [], alive = out.slice(), ri;
+        for (ri = 0; ri < rds.length && alive.length > 1; ri++) {
+          var rc = compFrom(rds[ri], 'hoh'), adv = rds[ri].advance || 1;
+          var order = compete(alive, rc), ahead = order.slice(0, adv), gone = order.slice(adv);
+          compEvent({ type: 'returnComp', sidebar: 'Battle Back Round ' + (ri + 1), title: (rt.title || 'Battle Back') + ' - Round ' + (ri + 1), comp: rc,
+            groups: [{ label: 'Competitors', hgs: alive.map(function (h) { return card(h, []); }) },
+              { hgs: ahead.map(function (h) { return card(h, [{ t: 'Advances', cls: 'status-pov' }]); }).concat(gone.map(function (h) { return card(h, [{ t: 'Eliminated', cls: 'status-out' }], { gray: true }); })) }],
+            text: [RS.esc(list(ahead)) + (ahead.length === 1 ? ' advances.' : ' advance.') + ' ' + RS.esc(list(gone)) + (gone.length === 1 ? ' is' : ' are') + ' out of the game for good.'] });
+          alive = ahead;
+        }
+        var champ = alive[0], hv = active(), cv = {}, vt = [];
+        hv.forEach(function (v) {
+          var opts = hv.filter(function (x) { return x !== v; });
+          var pickC = !logic ? rng.pick(opts) : opts.slice().sort(function (a, b) {
+            var sa = (a.skill.physical + a.skill.mental + a.skill.endurance) / 3 + like(v, a) * 0.25 + rng() * 0.35;
+            var sb = (b.skill.physical + b.skill.mental + b.skill.endurance) / 3 + like(v, b) * 0.25 + rng() * 0.35;
+            return sb - sa; })[0];
+          cv[pickC.id] = (cv[pickC.id] || 0) + 1; vt.push(RS.esc(dn(v)) + ' votes for ' + RS.esc(dn(pickC)) + '.');
+        });
+        var top = Math.max.apply(null, hv.map(function (h) { return cv[h.id] || 0; }));
+        var challenger = rng.pick(hv.filter(function (h) { return (cv[h.id] || 0) === top; }));
+        push({ type: 'twist', sidebar: 'Houseguest Challenger', title: 'Houseguest Challenger',
+          groups: [{ hgs: [], note: 'The houseguests don\'t know which evictee is waiting for them. Each one votes for a houseguest, other than themselves, to face the evictee in the final round.' },
+            { hgs: [], note: vt },
+            { hgs: hv.map(function (h) { return card(h, [{ t: 'Votes: ' + (cv[h.id] || 0) }], { gray: h !== challenger }); }) },
+            { hgs: [card(challenger, [], { bare: true })], note: 'With ' + top + (top === 1 ? ' vote' : ' votes') + ', ' + RS.esc(dn(challenger)) + ' is the houseguest challenger.' }],
+          text: [] });
+        var ch = rt.finalChoices || [], fc;
+        if (ch.length) {
+          fc = ch.slice().sort(function (a, b) { var t1 = a.type in champ.skill ? champ.skill[a.type] : 0.5, t2 = b.type in champ.skill ? champ.skill[b.type] : 0.5; return (t2 + rng() * 0.3) - (t1 + rng() * 0.3); })[0];
+        }
+        var fcomp = compFrom(fc || rt.comp, 'hoh');
+        var fin = compete([champ, challenger], fcomp)[0];
+        compEvent({ type: 'returnComp', sidebar: 'Battle Back Final', title: (rt.title || 'Battle Back') + ' - Final Round', comp: fcomp,
+          groups: [{ hgs: [card(champ, [{ t: 'Evictee' }]), card(challenger, [{ t: 'Houseguest Challenger' }])],
+            note: RS.esc(dn(champ)) + ' gets to choose the final competition and picks ' + RS.esc(fcomp.name) + '.' },
+            { hgs: [card(fin, [], { bare: true })] }],
+          text: [RS.esc(dn(fin)) + ' wins the final round!'] });
+        if (fin === challenger) {
+          push({ type: 'twist', sidebar: rt.sidebar || 'Returning Houseguest', title: rt.pageTitle || 'Battle Back Result',
+            groups: [{ hgs: [card(champ, [], { gray: true })], note: RS.esc(dn(challenger)) + ' blocks the Battle Back. ' + RS.esc(dn(champ)) + ' stays evicted, and nobody returns to the house.' }],
+            text: rt.text ? [rt.text] : [] });
+          return null;
+        }
+        back = champ;
       } else {
         var comp = compFrom(rt.comp, 'hoh');
         back = compete(out, comp)[0];
@@ -1182,6 +1229,40 @@
 
     /* ---------------- BB19 Night 1: bracelets, Hit The Road, poisonous apples, a Night 1 eviction ---------------- */
     var goldenApple = null;
+    /* BB19 Tree of Temptation: once a week before nominations, a houseguest may pick a mystery apple */
+    var tree = sp.tree ? { apples: (sp.tree.apples || []).slice(), noHoh: null, second: null, elim: null, bounty: null } : null;
+    var treeText = {
+      saveFriend: function (h, f) { return RS.esc(dn(h)) + '\'s apple is Save a Friend. ' + RS.esc(dn(h)) + ' gives ' + RS.esc(dn(f)) + ' safety from this week\'s nominations.'; },
+      elimVotes: function (h) { return RS.esc(dn(h)) + '\'s apple is Eliminate Two Eviction Votes. If ' + RS.esc(dn(h)) + ' is on the block at this week\'s eviction, two votes against ' + pr(h, 1) + ' won\'t count.'; },
+      secondVeto: function (h) { return RS.esc(dn(h)) + '\'s apple is the Second Veto. ' + RS.esc(dn(h)) + ' can save a nominee after this week\'s Veto ceremony.'; },
+      bounty: function (h) { return RS.esc(dn(h)) + '\'s apple is Bounty on Your Head. Whoever is Head of Household when ' + RS.esc(dn(h)) + ' is evicted collects ' + RS.esc((sp.tree && sp.tree.bounty) || '$5,000') + '.'; },
+      noHoh: function (h) { return RS.esc(dn(h)) + '\'s apple is Can\'t Play in Next HoH. ' + RS.esc(dn(h)) + ' sits out the next Head of Household competition.'; }
+    };
+    function treeWeek(act, hoh, hoh2, makeSafe) {
+      if (!tree || (sp.tree.weeks || []).indexOf(weekNo) < 0 || !tree.apples.length) return;
+      var pool = act.filter(function (h) { return h !== hoh && h !== hoh2; });
+      var first = weekNo === sp.tree.weeks[0];
+      var takes = pool.length && rng() < (logic ? (first ? 0.55 : 0.3) : 0.45);
+      var intro = { hgs: [], note: 'The Tree of Temptation lights up. The first houseguest to reach the Diary Room can pick an apple, without knowing whether it holds a power or a punishment.' }, tx = [];
+      if (!takes) {
+        push({ type: 'twist', sidebar: 'Tree of Temptation', title: 'Tree of Temptation', groups: [intro, { hgs: [], note: 'Nobody wants to risk it, and no apple is picked this week.' }], text: [] });
+        return;
+      }
+      var h = rng.pick(pool), apple = rng.pick(tree.apples), groups = [intro, { hgs: [card(h, [], { bare: true })], note: RS.esc(dn(h)) + ' runs to the Diary Room and picks an apple.' }];
+      tree.apples.splice(tree.apples.indexOf(apple), 1);
+      if (apple === 'saveFriend') {
+        var f = act.filter(function (x) { return x !== h && x !== hoh && x !== hoh2; }).sort(function (a, b) { return (like(h, b) + rng() * 0.1) - (like(h, a) + rng() * 0.1); })[0];
+        if (f) { makeSafe(f, 'Save a Friend'); groups.push({ hgs: [card(f, [{ t: 'Safe', cls: 'status-pov' }])], note: treeText.saveFriend(h, f) }); }
+      } else {
+        if (apple === 'elimVotes') tree.elim = { h: h, week: weekNo };
+        if (apple === 'secondVeto') tree.second = { h: h, week: weekNo };
+        if (apple === 'bounty') { tree.bounty = h; act.forEach(function (x) { if (x !== h) bump(x, h, -0.05); }); }
+        if (apple === 'noHoh') tree.noHoh = h;
+        groups.push({ hgs: [], note: treeText[apple](h) });
+      }
+      tx.push(tree.apples.length + (tree.apples.length === 1 ? ' apple is' : ' apples are') + ' left on the tree.');
+      push({ type: 'twist', sidebar: 'Tree of Temptation', title: 'Tree of Temptation', groups: groups, text: tx });
+    }
     function night1() {
       var n1 = sp.night1;
       if (!n1 || weekNo !== 1) return false;
@@ -1294,7 +1375,9 @@
 
       /* HoH */
       var hohComp = compFrom(spec.hoh, 'hoh');
-      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)); });
+      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)) && !(tree && tree.noHoh === h); });
+      if (tree && tree.noHoh && eligible.indexOf(tree.noHoh) < 0 && tree.noHoh.active) push({ type: 'twist', sidebar: 'Tree of Temptation', title: 'Tree of Temptation', groups: [{ hgs: [card(tree.noHoh, [], { bare: true })], note: 'Because of the Tree of Temptation, ' + RS.esc(dn(tree.noHoh)) + ' can\'t play in this Head of Household competition.' }], text: [] });
+      if (tree) tree.noHoh = null;
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
@@ -1361,6 +1444,7 @@
       if (pendant && pendant.h.active && weekNo <= pendant.until && pendant.h !== hoh) makeSafe(pendant.h, 'Pendant of Protection');
       var pend = power('pendant');
       if (pend && pend.h !== hoh) makeSafe(pend.h, 'Pendant of Protection');
+      if (!isDE) treeWeek(act, hoh, hoh2, makeSafe);
       var cloud = !isDE && power('cloud');
       if (cloud && cloud.h !== hoh && !safe[cloud.h.id] && rng() < (logic ? (like(hoh, cloud.h) < 0.2 ? 0.35 : 0.02) : 0.15)) {
         cloud.used = true; makeSafe(cloud.h, 'The Cloud');
@@ -1857,6 +1941,25 @@
             { hgs: finalNoms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(dn(cp.holder)) + ' nominates ' + RS.esc(list(finalNoms)) + '.' }],
           text: [] });
       }
+      var sv = !isDE && tree && tree.second && tree.second.week === weekNo && tree.second.h.active && act.length > 4 ? tree.second.h : null;
+      if (sv) {
+        tree.second = null;
+        var svT = finalNoms.indexOf(sv) >= 0 ? sv : null;
+        if (!svT) { var svF = finalNoms.slice().sort(function (a, b) { return like(sv, b) - like(sv, a); })[0]; if (svF && rng() < (logic ? (allied(sv, svF) ? 0.6 : like(sv, svF) > 0.3 ? 0.3 : 0.05) : 0.4)) svT = svF; }
+        var vetoHgs = (typeof holders !== 'undefined' ? holders : []).map(function (x) { return x.hg; });
+        var svPool = svT ? act.filter(function (x) { return x !== hoh && x !== sv && finalNoms.indexOf(x) < 0 && !safe[x.id] && vetoHgs.indexOf(x) < 0; }) : [];
+        if (svT && svPool.length) {
+          svPool.sort(function (a, b) { return !logic ? rng() - 0.5 : like(hoh, a) - like(hoh, b); });
+          var svR = svPool[0];
+          finalNoms.splice(finalNoms.indexOf(svT), 1, svR);
+          svT.stats.saved++; svR.stats.noms++; bump(svR, sv, -0.3); bump(svR, hoh, -0.3);
+          round.finalNoms = finalNoms.slice(); round.savedList = (round.savedList || []).concat([svT]); round.replList = (round.replList || []).concat([svR]);
+          push({ type: 'twist', sidebar: 'Second Veto', title: 'Second Veto',
+            groups: [{ hgs: [card(sv, [], { bare: true })], note: RS.esc(dn(sv)) + ' uses the Second Veto on ' + (svT === sv ? pr(sv, 3) : RS.esc(dn(svT))) + '.' },
+              { hgs: [card(svR, [], { bare: true })], note: RS.esc(dn(hoh)) + ' names ' + RS.esc(dn(svR)) + ' as the replacement nominee.' },
+              { hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' }], text: [] });
+        } else push({ type: 'twist', sidebar: 'Second Veto', title: 'Second Veto', groups: [{ hgs: [card(sv, [], { bare: true })], note: RS.esc(dn(sv)) + ' decides not to use the Second Veto.' }], text: [] });
+      }
       var dia = !isDE ? maybeDiamond(act, hoh, finalNoms, safe) : null;
       if (dia) {
         finalNoms.splice(finalNoms.indexOf(dia.target), 1, dia.repl);
@@ -1879,7 +1982,8 @@
 
       /* Halting Hex: cancel this week's eviction */
       var hx = power('hex');
-      if (hx && finalNoms.length >= 2 && rng() < (finalNoms.indexOf(hx.h) >= 0 ? 0.85 : friendOn(hx.h, finalNoms) ? 0.3 : 0.02)) {
+      var hexWait = [].concat(sp.returnTwist || []).some(function (x) { return x.first && weekNo < x.week; });  // the first evictees must be out before a Battle Back
+      if (hx && !hexWait && finalNoms.length >= 2 && rng() < (finalNoms.indexOf(hx.h) >= 0 ? 0.85 : friendOn(hx.h, finalNoms) ? 0.3 : 0.02)) {
         hx.used = true;
         tick('pendant');
         push({ type: 'hex', sidebar: 'Halting Hex', title: 'Halting Hex',
@@ -1916,6 +2020,14 @@
         nullified = against.length ? rng.pick(against) : rng.pick(voters.filter(function (v) { return v !== hack.h; }));
         if (nullified) { var nt = round.votes[nullified.id]; tally[nt.id].splice(tally[nt.id].indexOf(nullified), 1); round.nullified = nullified; }
       }
+      var treeVoid = [];
+      if (!isDE && tree && tree.elim && tree.elim.week === weekNo) {
+        var el = tree.elim.h; tree.elim = null;
+        if (finalNoms.indexOf(el) >= 0) {
+          treeVoid = tally[el.id].filter(function (v) { return v !== nullified; }).slice(0, 2);
+          treeVoid.forEach(function (v) { tally[el.id].splice(tally[el.id].indexOf(v), 1); });
+        }
+      }
       var maxVotes = Math.max.apply(null, finalNoms.map(function (n) { return tally[n.id].length; }));
       var top = finalNoms.filter(function (n) { return tally[n.id].length === maxVotes; });
       var evicted, tie = top.length > 1 && voters.length > 0;
@@ -1938,6 +2050,10 @@
           voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true, gray: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + ', but the H@cker has nullified this vote.', tallyLine()] });
           return;
         }
+        if (treeVoid.indexOf(v) >= 0) {
+          voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true, gray: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + ', but the Tree of Temptation eliminates this vote.', tallyLine()] });
+          return;
+        }
         running[t.id]++;
         voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.' + (v === apHg && apVoted === t ? ' America told ' + pr(v, 1) + ' to.' : ''), tallyLine()] });
       });
@@ -1945,6 +2061,10 @@
       else if (tie) voteGroups.push({ hgs: [card(tieBreaker, [], { bare: true }), card(evicted, [], { bare: true })],
         note: 'The vote is tied. ' + (tieBreaker === hoh ? 'As Head of Household, ' : 'Holding the Coup d\'État, ') + RS.esc(dn(tieBreaker)) + ' breaks the tie and votes to evict ' + RS.esc(dn(evicted)) + '.' });
       push({ type: 'voting', sidebar: 'Eviction Voting', title: 'Eviction Voting', groups: voteGroups, text: [] });
+      if (tree && tree.bounty && tree.bounty === evicted && !bsVote) {
+        tree.bounty = null;
+        push({ type: 'twist', sidebar: 'Bounty Collected', title: 'Bounty Collected', groups: [{ hgs: [card(hoh, [], { bare: true })], note: RS.esc(dn(evicted)) + ' had a bounty on ' + pr(evicted, 2) + ' head. ' + RS.esc(dn(hoh)) + ' collects ' + RS.esc((sp.tree && sp.tree.bounty) || '$5,000') + '.' }], text: [] });
+      }
 
       /* Backstage Boss: the voted nominee faces a backstage houseguest head-to-head; the loser is evicted */
       var h2h = null;
