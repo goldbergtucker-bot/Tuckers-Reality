@@ -136,6 +136,7 @@
         if ((r.returned || []).indexOf(h) >= 0) out = false;
         if (out) { cls = 'out'; }
         else if (r.hoh === h || (r.hohs || []).indexOf(h) >= 0) { cls = 'hoh'; txt = r.final3 ? esc(shortName(r.evicted)) : (r.tallyLabel || 'Head of Household'); }
+        else if (r.bb1 && r.voteLabels && r.voteLabels[h.id]) { txt = esc(r.voteLabels[h.id]); if (r.finalNoms.indexOf(h) >= 0) cls = 'nom'; }
         else if (r.finalNoms.indexOf(h) >= 0) { cls = 'nom'; txt = 'Nominated'; }
         else if (r.voteLabels && r.voteLabels[h.id]) txt = esc(r.voteLabels[h.id]);
         else if (r.votes[h.id]) txt = esc(shortName(r.votes[h.id]));
@@ -148,6 +149,7 @@
     html += '<tr><td class="left">Evicted</td>' + rounds.map(function (r) {
       return '<td>' + esc(evLabel(r, true)) + '<br>' + tieStr(r) + '</td>';
     }).join('') + '<td>' + esc(shortName(R.winner)) + '<br>' + (R.jurySize ? R.winner.stats.juryVotes + '-' + R.runnerUp.stats.juryVotes : '') + '</td></tr>';
+    if (rounds.some(function (r) { return r.bb1; })) return html + '</table></div><p class="event-text" style="font-weight:normal">Each cell shows the two houseguests nominated. Red cells were marked for banishment; the bottom row shows America\'s vote to banish.</p>';
     return html + '</table></div><p class="event-text" style="font-weight:normal">* = tie broken by the Head of Household' + (rounds.some(function (r) { return r.coup; }) ? ' (or the Coup d\'État holder)' : '') + '</p>';
   }
   function tableWeekSummary() {
