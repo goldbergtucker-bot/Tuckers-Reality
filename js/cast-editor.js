@@ -25,15 +25,16 @@
      */
     render: function (el, opts) {
       var rows = opts.cast.map(function (c) { return { first: c.first, last: c.last, photo: c.photo || '', gender: c.gender || '' }; });
-      var min = opts.min || 4, max = opts.max || 24;
+      var min = opts.min || 4, max = opts.max || 24, specials = opts.specials || [];
 
       function rowHtml(r, i) {
         var fb = RS.placeholderPhoto(r.first, r.last);
         return '<tr data-i="' + i + '">' +
-          '<td>' + (i + 1) + '.</td>' +
+          '<td class="slot-no"' + (specials[i] ? ' title="' + esc(specials[i]) + '"' : '') + '>' + (i + 1) + (specials[i] ? '*' : '') + '</td>' +
           '<td><img class="thumb" src="' + esc(cleanPhoto(r.photo) || fb) + '" data-fallback="' + esc(fb) + '" alt=""></td>' +
           '<td><input class="name" type="text" data-f="first" value="' + esc(r.first) + '" placeholder="First" maxlength="30"></td>' +
-          '<td><input class="name" type="text" data-f="last" value="' + esc(r.last) + '" placeholder="Last" maxlength="30"></td>' +
+          '<td><input class="name" type="text" data-f="last" value="' + esc(r.last) + '" placeholder="Last" maxlength="30">' +
+          (specials[i] ? '<div class="slot-special">' + esc(specials[i]) + '</div>' : '') + '</td>' +
           '<td><input class="url" type="url" data-f="photo" value="' + esc(r.photo) + '" placeholder="Photo URL (optional)"></td>' +
           '<td><select data-f="gender" title="Pronouns">' +
           [['m', 'He'], ['f', 'She'], ['', 'They']].map(function (o) { return '<option value="' + o[0] + '"' + ((r.gender || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
@@ -47,6 +48,7 @@
           'Saving starts a new simulation with this cast. Your cast is stored in this browser only.</p>' +
           (err ? '<p class="error">' + esc(err) + '</p>' : '') +
           '<table>' + rows.map(rowHtml).join('') + '</table>' +
+          (specials.some(Boolean) ? '<p class="help">* Special houseguest (returning player or twist). The twist stays with that slot even if you change the name.</p>' : '') +
           '<div class="actions">' +
           (rows.length < max ? '<a data-act="add">Add Houseguest</a> | ' : '') +
           '<a data-act="save">Save Cast &amp; Re-Simulate</a><br>' +
