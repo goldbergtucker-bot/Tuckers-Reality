@@ -13,6 +13,7 @@ RealitySim.registerSeason("big-brother", "bb11", {
   },
 
   cast: [
+    { gender: "m", first: "Jessie", last: "Godderz", photo: "assets/big-brother/seasons/bb11/jessie-godderz.jpg", special: "Returning Houseguest (Big Brother 10)" },
     { gender: "f", first: "Jordan", last: "Lloyd", photo: "assets/big-brother/seasons/bb11/jordan-lloyd.jpg" },
     { gender: "f", first: "Natalie", last: "Martinez", photo: "assets/big-brother/seasons/bb11/natalie-martinez.jpg" },
     { gender: "m", first: "Kevin", last: "Campbell", photo: "assets/big-brother/seasons/bb11/kevin-campbell.jpg" },
@@ -21,7 +22,6 @@ RealitySim.registerSeason("big-brother", "bb11", {
     { gender: "m", first: "Russell", last: "Kairouz", photo: "assets/big-brother/seasons/bb11/russell-kairouz.jpg" },
     { gender: "f", first: "Lydia", last: "Tavera", photo: "assets/big-brother/seasons/bb11/lydia-tavera.jpg" },
     { gender: "f", first: "Chima", last: "Simone", photo: "assets/big-brother/seasons/bb11/chima-simone.jpg" },
-    { gender: "m", first: "Jessie", last: "Godderz", photo: "assets/big-brother/seasons/bb11/jessie-godderz.jpg" },
     { gender: "m", first: "Ronnie", last: "Talbott", photo: "assets/big-brother/seasons/bb11/ronnie-talbott.jpg" },
     { gender: "m", first: "Casey", last: "Turner", photo: "assets/big-brother/seasons/bb11/casey-turner.jpg" },
     { gender: "f", first: "Laura", last: "Crosby", photo: "assets/big-brother/seasons/bb11/laura-crosby.jpg" },
