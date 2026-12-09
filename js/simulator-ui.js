@@ -31,7 +31,7 @@
   }
   function defaultCast() {
     var c = (S.config.cast || []).filter(function (x) { return x && x.first; });
-    if (c.length >= 4) return c.map(function (x) { return { first: x.first, last: x.last || '', photo: x.photo || '', gender: x.gender || '' }; });
+    if (c.length >= 4) return c.map(function (x) { var o = { first: x.first, last: x.last || '', photo: x.photo || '', gender: x.gender || '' }; if (x.nick) o.nick = x.nick; return o; });
     return placeholderCast(Number(S.config.castSize) || 16);
   }
   function currentCast() {
@@ -120,6 +120,7 @@
   }
   // first names in the chart, unless two houseguests share one
   function shortName(h) {
+    if (h.nick) return h.nick;
     var dup = S.result.houseguests.filter(function (x) { return x.first === h.first; }).length > 1;
     return dup ? h.name : h.first;
   }
