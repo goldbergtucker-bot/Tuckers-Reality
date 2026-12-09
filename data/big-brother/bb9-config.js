@@ -40,6 +40,18 @@ RealitySim.registerSeason("big-brother", "bb9", {
 
   /* ---------------- Season twists ---------------- */
   special: {
+    "haveNots": {
+      "weekly": {
+        "compName": "Food Competition",
+        "label": "Slop",
+        "punishment": "on slop",
+        "sidebar": "Food Competition",
+        "title": "Food Competition",
+        "count": 3,
+        "untilFinal": 6,
+        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week."
+      }
+    },
     "couples": {
       "weeks": 3,
       "endRevote": true,
