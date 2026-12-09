@@ -72,14 +72,13 @@ RealitySim.registerSeason("big-brother", "bb17", {
     },
     "haveNots": {
       "weekly": {
-        "compName": "Have-Not Competition",
+        "method": "hohPicks",
+        "count": 4,
         "label": "Have-Not",
-        "punishment": "Have-Nots, eating slop, taking cold showers and sleeping on uncomfortable beds,",
         "sidebar": "Have-Nots",
         "title": "Have-Nots",
-        "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests compete for food. The losers become Have-Nots for the week."
+        "punishmentText": "The Have-Nots eat slop, take cold showers and sleep in the Have-Not room for the week."
       }
     }
   },
