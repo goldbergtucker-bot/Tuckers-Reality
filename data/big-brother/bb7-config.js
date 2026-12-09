@@ -15,20 +15,20 @@ RealitySim.registerSeason("big-brother", "bb7", {
   },
 
   cast: [
-    { gender: "m", first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb7/mike-malin.jpg" },
-    { gender: "f", first: "Erika", last: "Landin", photo: "assets/big-brother/seasons/bb7/erika-landin.jpg" },
-    { gender: "f", first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb7/janelle-pierzina.jpg" },
-    { gender: "m", first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb7/will-kirby.jpg" },
-    { gender: "m", first: "George", last: "Boswell", photo: "assets/big-brother/seasons/bb7/george-boswell.jpg" },
-    { gender: "f", first: "Danielle", last: "Reyes", photo: "assets/big-brother/seasons/bb7/danielle-reyes.jpg" },
-    { gender: "m", first: "James", last: "Rhine", photo: "assets/big-brother/seasons/bb7/james-rhine.jpg" },
-    { gender: "m", first: "Howie", last: "Gordon", photo: "assets/big-brother/seasons/bb7/howie-gordon.jpg" },
-    { gender: "m", first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/seasons/bb7/marcellas-reynolds.jpg" },
-    { gender: "m", first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb7/kaysar-ridha.jpg" },
-    { gender: "f", first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb7/diane-henry.jpg" },
-    { gender: "m", first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb7/jase-wirey.jpg" },
-    { gender: "f", first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb7/nakomis-dedmon.jpg" },
-    { gender: "f", first: "Alison", last: "Irwin", photo: "assets/big-brother/seasons/bb7/alison-irwin.jpg" }
+    { gender: "m", first: "Mike", last: "Malin", photo: "assets/big-brother/seasons/bb7/mike-malin.jpg", special: "All-Star (Big Brother 2)" },
+    { gender: "f", first: "Erika", last: "Landin", photo: "assets/big-brother/seasons/bb7/erika-landin.jpg", special: "All-Star (Big Brother 4)" },
+    { gender: "f", first: "Janelle", last: "Pierzina", photo: "assets/big-brother/seasons/bb7/janelle-pierzina.jpg", special: "All-Star (Big Brother 6)" },
+    { gender: "m", first: "Will", last: "Kirby", photo: "assets/big-brother/seasons/bb7/will-kirby.jpg", special: "All-Star (Big Brother 2)" },
+    { gender: "m", first: "George", last: "Boswell", photo: "assets/big-brother/seasons/bb7/george-boswell.jpg", special: "All-Star (Big Brother 3)" },
+    { gender: "f", first: "Danielle", last: "Reyes", photo: "assets/big-brother/seasons/bb7/danielle-reyes.jpg", special: "All-Star (Big Brother 3)" },
+    { gender: "m", first: "James", last: "Rhine", photo: "assets/big-brother/seasons/bb7/james-rhine.jpg", special: "All-Star (Big Brother 6)" },
+    { gender: "m", first: "Howie", last: "Gordon", photo: "assets/big-brother/seasons/bb7/howie-gordon.jpg", special: "All-Star (Big Brother 6)" },
+    { gender: "m", first: "Marcellas", last: "Reynolds", photo: "assets/big-brother/seasons/bb7/marcellas-reynolds.jpg", special: "All-Star (Big Brother 3)" },
+    { gender: "m", first: "Kaysar", last: "Ridha", photo: "assets/big-brother/seasons/bb7/kaysar-ridha.jpg", special: "All-Star (Big Brother 6)" },
+    { gender: "f", first: "Diane", last: "Henry", photo: "assets/big-brother/seasons/bb7/diane-henry.jpg", special: "All-Star (Big Brother 5)" },
+    { gender: "m", first: "Jase", last: "Wirey", photo: "assets/big-brother/seasons/bb7/jase-wirey.jpg", special: "All-Star (Big Brother 5)" },
+    { gender: "f", first: "Nakomis", last: "Dedmon", photo: "assets/big-brother/seasons/bb7/nakomis-dedmon.jpg", special: "All-Star (Big Brother 5)" },
+    { gender: "f", first: "Alison", last: "Irwin", photo: "assets/big-brother/seasons/bb7/alison-irwin.jpg", special: "All-Star (Big Brother 4)" }
   ],
 
   format: {
