@@ -124,7 +124,7 @@
       var p = RS.bbProfile(name, profiles[name]);
       function sk(v) { return Math.max(0, Math.min(1, (v - 1) / 9 * 0.85 + rng() * 0.15)); }
       return {
-        id: 'hg' + i, first: first, last: last, name: name, gender: c.gender || '', slot: i,
+        id: 'hg' + i, first: first, last: last, name: name, gender: c.gender || '', slot: i, nick: String(c.nick || '').trim(),
         special: ((config.cast || [])[i] || {}).special || '',
         photo: c.photo || '',
         profile: p,
@@ -149,7 +149,7 @@
       return i == null ? null : hgs.filter(function (h) { return h.slot === i; })[0] || null;
     }
     /* Display name used in story text: first name, plus last initial when two houseguests share it */
-    function dn(h) { return firstCount[h.first] > 1 && h.last ? h.first + ' ' + h.last.charAt(0) + '.' : h.first; }
+    function dn(h) { return h.nick ? h.nick : firstCount[h.first] > 1 && h.last ? h.first + ' ' + h.last.charAt(0) + '.' : h.first; }
     hgs.forEach(function (h) { h.display = dn(h); });
     /* pronouns from the cast's gender: m = he, f = she, anything else = they */
     var PRON = { m: ['he', 'him', 'his', 'himself'], f: ['she', 'her', 'her', 'herself'], x: ['they', 'them', 'their', 'themselves'] };
@@ -1118,6 +1118,68 @@
         text: [RS.esc(dn(champ)) + ' keeps ' + RS.esc(keep.map(function (g) { return g.name; }).join(' and ')) + ' safe. Only the other ' + (act.length - premiereSafe.length) + ' houseguests play in the first Head of Household competition, and only they can be nominated this week.'] });
     }
 
+    /* ---------------- BB24: Backstage Boss ---------------- */
+    var bs = null;   // { boss, backstage[], week }
+    function backstageWeek(act) {
+      var b = sp.backstage;
+      if (!b || bs || weekNo !== (b.week || 1)) return;
+      var boss = rng.pick(act);
+      var pool = act.filter(function (h) { return h !== boss; }).sort(function (x, y) { return (!logic ? rng() - 0.5 : like(boss, x) - like(boss, y) + (rng() - 0.5) * 0.3); });
+      bs = { boss: boss, backstage: pool.slice(0, b.count || 3), week: weekNo };
+      bs.backstage.forEach(function (h) { bump(h, boss, -0.25); });
+      push({ type: 'twist', sidebar: 'Backstage Boss', title: 'Backstage Boss',
+        groups: [{ hgs: [card(boss, [{ t: 'Backstage Boss', cls: 'status-hoh' }])], note: RS.esc(dn(boss)) + ' draws the golden ticket and becomes the Backstage Boss: immune this week, but unable to compete or vote.' },
+          { hgs: bs.backstage.map(function (h) { return card(h, [{ t: 'Backstage', cls: 'status-nom' }]); }), note: RS.esc(dn(boss)) + ' sends ' + RS.esc(list(bs.backstage)) + ' backstage. They can\'t be nominated, compete or vote, but one of them could still be evicted.' }], text: [] });
+    }
+    function backstageOn() { return bs && weekNo === bs.week; }
+    function benched(h) { return backstageOn() && (h === bs.boss || bs.backstage.indexOf(h) >= 0); }
+
+    /* ---------------- BB24: Festie Besties (sets of 2-3 that are nominated and saved together) ---------------- */
+    var bestieSets = null;   // arrays of houseguests
+    function bestiePhase() { return !!bestieSets && sp.besties && (sp.besties.weeks || []).indexOf(weekNo) >= 0; }
+    function setOf(h) { return bestieSets ? bestieSets.filter(function (st) { return st.indexOf(h) >= 0; })[0] || null : null; }
+    function liveSet(st) { return st.filter(function (h) { return h.active; }); }
+    function setupBesties(act) {
+      var b = sp.besties;
+      if (!b || bestieSets || weekNo !== b.weeks[0]) return;
+      var used = {}; bestieSets = [];
+      (b.pairs || []).forEach(function (pp) {
+        var a = who(pp[0]), c2 = who(pp[1]);
+        if (a && c2 && a.active && c2.active && !used[a.id] && !used[c2.id]) { bestieSets.push([a, c2]); used[a.id] = used[c2.id] = 1; }
+      });
+      var rest = rng.shuffle(act.filter(function (h) { return !used[h.id]; }));
+      while (rest.length >= 2) bestieSets.push([rest.shift(), rest.shift()]);
+      if (rest.length) bestieSets[bestieSets.length - 1].push(rest.shift());
+      bestieSets.forEach(function (st) { st.forEach(function (x) { st.forEach(function (y) { if (x !== y) bump(x, y, 0.25); }); }); });
+      push({ type: 'twist', sidebar: b.sidebar || 'Festie Besties', title: b.title || 'Festie Besties', text: b.text ? [b.text] : [],
+        groups: bestieSets.map(function (st) { return { label: st.map(dn).join(' & '), hgs: st.map(function (h) { return card(h, []); }) }; }) });
+    }
+    function pickSetNoms(hoh, safe) {
+      var opts = bestieSets.map(liveSet).filter(function (st) { return st.length && st.indexOf(hoh) < 0 && !st.some(function (h) { return safe[h.id]; }); });
+      if (!opts.length) return null;
+      function sc(st) { return !logic ? rng() : st.reduce(function (t, h) { return t + like(hoh, h) - threat(h) * 0.2; }, 0) / st.length + (rng() - 0.5) * 0.25; }
+      opts.forEach(function (st) { st._s = sc(st); });
+      opts.sort(function (a, b) { return a._s - b._s; });
+      return opts[0].slice();
+    }
+    // after an eviction, a lone Bestie joins the set they like most
+    function regroupBesties(evicted) {
+      var st = setOf(evicted);
+      if (!st) return '';
+      var left = liveSet(st);
+      if (left.length !== 1) return '';
+      var lone = left[0];
+      var others = bestieSets.filter(function (x) { return x !== st && liveSet(x).length; });
+      if (!others.length) return '';
+      others.sort(function (a, b) {
+        return liveSet(b).reduce(function (t, h) { return t + like(lone, h); }, 0) / liveSet(b).length - liveSet(a).reduce(function (t, h) { return t + like(lone, h); }, 0) / liveSet(a).length;
+      });
+      var join = others[0];
+      bestieSets.splice(bestieSets.indexOf(st), 1);
+      join.push(lone);
+      return ' With ' + pr(evicted, 2) + ' Bestie gone, ' + RS.esc(dn(lone)) + ' joins ' + RS.esc(list(liveSet(join).filter(function (h) { return h !== lone; }))) + '.';
+    }
+
     /* ---------------- one eviction round ---------------- */
     var lastHoh = null, lastHoh2 = null, pendingReturned = [];
     function evictionRound(isDE) {
@@ -1157,11 +1219,13 @@
         pendantWeek(act);
         gardenOfTemptation(act);
         denOfTemptation(act);
+        backstageWeek(act);
+        if (bestiePhase() || (sp.besties && weekNo === sp.besties.weeks[0])) setupBesties(act);
       }
 
       /* HoH */
       var hohComp = compFrom(spec.hoh, 'hoh');
-      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0); });
+      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)); });
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
@@ -1211,6 +1275,8 @@
       if (!isDE) coachesComp(hoh, makeSafe, act);
       if (campSafe && campSafe.active) makeSafe(campSafe, 'Camp Director');
       if (weekNo === 1 && !isDE) premiereSafe.forEach(function (h) { if (h.active && h !== hoh) makeSafe(h, 'Premiere Immunity'); });
+      if (!isDE && backstageOn()) { makeSafe(bs.boss, 'Backstage Boss'); bs.backstage.forEach(function (h) { makeSafe(h, 'Backstage'); }); }
+      if (!isDE && bestiePhase() && setOf(hoh)) liveSet(setOf(hoh)).forEach(function (h) { if (h !== hoh) makeSafe(h, 'Festie Bestie'); });
       if (!isDE) bracelets(act, makeSafe);
       if (pendant && pendant.h.active && weekNo <= pendant.until && pendant.h !== hoh) makeSafe(pendant.h, 'Pendant of Protection');
       var pend = power('pendant');
@@ -1307,7 +1373,7 @@
         noms = losePair.slice();
         round.initialNoms = n1.concat(n2);
       } else {
-      noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || pickNoms(hoh, 2, third ? [third] : []);
+      noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || pickNoms(hoh, 2, third ? [third] : []);
       if (apOn() && hoh === apHg) {
         var apPool = act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third; });
         apNom = apPool.length ? leastPopular(apPool) : null;
@@ -1316,7 +1382,7 @@
       if (third) noms.push(third);
       noms.forEach(function (n) { n.stats.noms++; if (n !== third) bump(n, hoh, -0.35); });
       round.initialNoms = noms.slice();
-      var duoNomNote = duoPhase() && noms.length === 2 && duoPartner(noms[0]) === noms[1];
+      var duoNomNote = (duoPhase() && noms.length === 2 && duoPartner(noms[0]) === noms[1]) || (!isDE && bestiePhase() && setOf(noms[0]) && noms.every(function (n) { return setOf(n) === setOf(noms[0]); }));
       round.thirdNominee = third;
       var betrayal = [];
       noms.forEach(function (n) {
@@ -1333,7 +1399,7 @@
         type: 'noms', sidebar: 'Nomination Ceremony', title: 'Nomination Ceremony',
         groups: [{ hgs: [card(hoh, [], { bare: true })], note: RS.esc(dn(hoh)) + ' begins the nomination ceremony.' },
           { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }),
-            note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated' + (duoNomNote ? ' as a duo.' : '.') +
+            note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated' + (duoNomNote ? (bestiePhase() ? ' as a set of Festie Besties.' : ' as a duo.') : '.') +
               (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee.' : '') +
               (apNom ? ' America chose ' + RS.esc(dn(apNom)) + ' as one of the nominees.' : '') +
               betrayal.map(function (b) { return ' ' + RS.esc(b); }).join('') }]
@@ -1494,10 +1560,20 @@
       if (act.length <= vetoPlayers + (third || mvpNom ? 1 : 0)) {
         players = act.slice();
       } else {
-        var rest = rng.shuffle(act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h); }));
+        var rest = rng.shuffle(act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h) && !(!isDE && benched(h)); }));
         while (players.length < vetoPlayers + (third || mvpNom ? 1 : 0) && rest.length) { var p = rest.shift(); drawn[p.id] = true; players.push(p); }
       }
       var selNotes = [];
+      // Festie Besties: the HoH's set, the nominated set and one randomly drawn set play for the Veto
+      if (!isDE && bestiePhase() && setOf(hoh)) {
+        var nomSet = setOf(noms[0]);
+        var drawPool = bestieSets.map(liveSet).filter(function (st) { return st.length && st !== liveSet(setOf(hoh)) && st.indexOf(hoh) < 0 && !st.some(function (h) { return noms.indexOf(h) >= 0; }); });
+        var extraSet = drawPool.length ? rng.pick(drawPool) : [];
+        players = liveSet(setOf(hoh)).concat(noms.filter(function (n) { return players.indexOf(n) < 0 || true; })).concat(extraSet);
+        players = players.filter(function (h, i) { return players.indexOf(h) === i; });
+        drawn = {}; extraSet.forEach(function (h) { drawn[h.id] = true; });
+        selNotes.push('Three sets of Festie Besties play: ' + RS.esc(list(liveSet(setOf(hoh)))) + ' (the HoH\'s set), ' + RS.esc(list(noms)) + ' (the nominees)' + (extraSet.length ? ' and ' + RS.esc(list(extraSet)) + ' (drawn at random).' : '.'));
+      }
       if (!isDE && players.length < act.length) {
         var drawnList = function () { return players.filter(function (pl) { return drawn[pl.id]; }); };
         var outside = function () { return act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h); }); };
@@ -1625,10 +1701,13 @@
         curNoms.splice(curNoms.indexOf(target), 1); savedList.push(target); target.stats.saved++;
         if (target !== holder) bump(target, holder, 0.4);
         // Dynamic Duos: saving one half of a nominated duo saves both
-        var alsoSaved = duoPhase() && duoPartner(target) && curNoms.indexOf(duoPartner(target)) >= 0 ? duoPartner(target) : null;
-        if (alsoSaved) { curNoms.splice(curNoms.indexOf(alsoSaved), 1); savedList.push(alsoSaved); alsoSaved.stats.saved++; }
+        var alsoSavedList = [];
+        if (duoPhase() && duoPartner(target) && curNoms.indexOf(duoPartner(target)) >= 0) alsoSavedList = [duoPartner(target)];
+        if (!isDE && bestiePhase() && setOf(target)) alsoSavedList = curNoms.filter(function (n) { return setOf(n) === setOf(target); });
+        alsoSavedList.forEach(function (x) { curNoms.splice(curNoms.indexOf(x), 1); savedList.push(x); x.stats.saved++; });
+        var alsoSaved = alsoSavedList[0] || null;
         var useNote = RS.esc(dn(holder)) + (target === holder ? ' uses the ' + vetoName + ' on ' + pr(holder, 3) : ' uses the ' + vetoName + ' on ' + RS.esc(dn(target))) +
-          (alsoSaved ? (target === holder ? ' and ' + pr(holder, 2) + ' partner ' : ' and ') + RS.esc(dn(alsoSaved)) : '') + '.';
+          (alsoSavedList.length ? (target === holder && alsoSavedList.length === 1 && duoPhase() ? ' and ' + pr(holder, 2) + ' partner ' : ' and ') + RS.esc(list(alsoSavedList)) : '') + '.';
         if (noRepl) { cerGroups.push({ hgs: [card(holder, [], { bare: true })], note: useNote + ' Because ' + RS.esc(dn(target)) + ' was the Third Nominee, no replacement is named.' }); return; }
         cerGroups.push({ hgs: [card(holder, [], { bare: true })], note: useNote });
         // Panic: turns this Veto into a Diamond Veto, so the Veto holder names the replacement
@@ -1648,14 +1727,26 @@
         }
         var repl = replPool[0];
         curNoms.push(repl); replList.push(repl); repl.stats.noms++; bump(repl, hoh, -0.4);
-        var repl2 = null;
-        if (alsoSaved) {
+        var replExtra = [];
+        if (alsoSaved && duoPhase()) {
           var rp = duoPartner(repl);
-          repl2 = rp && replPool.indexOf(rp) >= 0 ? rp : replPool.filter(function (h) { return h !== repl; })[0] || null;
-          if (repl2) { curNoms.push(repl2); replList.push(repl2); repl2.stats.noms++; bump(repl2, hoh, -0.4); }
+          var r2 = rp && replPool.indexOf(rp) >= 0 ? rp : replPool.filter(function (h) { return h !== repl; })[0] || null;
+          if (r2) replExtra = [r2];
         }
-        cerGroups.push({ hgs: [repl].concat(repl2 ? [repl2] : []).map(function (x) { return card(x, [], { bare: true }); }),
-          note: RS.esc(dn(namer)) + ' names ' + RS.esc(list([repl].concat(repl2 ? [repl2] : []))) + (repl2 ? ' as the replacement nominees.' : ' as the replacement nominee.') });
+        if (!isDE && bestiePhase() && alsoSavedList.length) {
+          // the HoH names a whole replacement set
+          var setOpts = bestieSets.map(liveSet).filter(function (st) { return st.length && st.every(function (h) { return replPool.indexOf(h) >= 0; }); });
+          if (setOpts.length) {
+            setOpts.sort(function (a, b) { return a.reduce(function (t, h) { return t + rsc[h.id]; }, 0) / a.length - b.reduce(function (t, h) { return t + rsc[h.id]; }, 0) / b.length; });
+            curNoms.splice(curNoms.indexOf(repl), 1); replList.splice(replList.indexOf(repl), 1); repl.stats.noms--;
+            repl = setOpts[0][0]; curNoms.push(repl); replList.push(repl); repl.stats.noms++;
+            replExtra = setOpts[0].slice(1);
+          }
+        }
+        replExtra.forEach(function (x) { curNoms.push(x); replList.push(x); x.stats.noms++; bump(x, hoh, -0.4); });
+        var replAll = [repl].concat(replExtra);
+        cerGroups.push({ hgs: replAll.map(function (x) { return card(x, [], { bare: true }); }),
+          note: RS.esc(dn(namer)) + ' names ' + RS.esc(list(replAll)) + (replAll.length > 1 ? ' as the replacement nominees.' : ' as the replacement nominee.') });
       });
       finalNoms = curNoms;
       cerGroups.push({ hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' });
@@ -1722,7 +1813,8 @@
       tick('pendant');
 
       /* Eviction voting (two or more nominees) */
-      var voters = act.filter(function (h) { return nonVoters.indexOf(h) < 0 && finalNoms.indexOf(h) < 0; });
+      var voters = act.filter(function (h) { return nonVoters.indexOf(h) < 0 && finalNoms.indexOf(h) < 0 && !(!isDE && benched(h)); });
+      var bsVote = !isDE && backstageOn() && finalNoms.length >= 2;
       var apVoted = null;
       var tally = {}; finalNoms.forEach(function (n) { tally[n.id] = []; });
       voters.forEach(function (v) {
@@ -1767,12 +1859,30 @@
           return;
         }
         running[t.id]++;
-        voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.' + (v === apHg && apVoted === t ? ' America told ' + pr(v, 1) + ' to.' : ''), tallyLine()] });
+        voteGroups.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + (bsVote ? ' votes for ' + RS.esc(dn(t)) + ' to face the backstage.' : ' votes to evict ' + RS.esc(dn(t)) + '.') + (v === apHg && apVoted === t ? ' America told ' + pr(v, 1) + ' to.' : ''), tallyLine()] });
       });
       if (!voters.length) voteGroups.push({ hgs: [card(tieBreaker, [], { bare: true }), card(evicted, [], { bare: true })], note: 'With no one else left to vote, ' + RS.esc(dn(tieBreaker)) + ' votes to evict ' + RS.esc(dn(evicted)) + '.' });
       else if (tie) voteGroups.push({ hgs: [card(tieBreaker, [], { bare: true }), card(evicted, [], { bare: true })],
         note: 'The vote is tied. ' + (tieBreaker === hoh ? 'As Head of Household, ' : 'Holding the Coup d\'État, ') + RS.esc(dn(tieBreaker)) + ' breaks the tie and votes to evict ' + RS.esc(dn(evicted)) + '.' });
       push({ type: 'voting', sidebar: 'Eviction Voting', title: 'Eviction Voting', groups: voteGroups, text: [] });
+
+      /* Backstage Boss: the voted nominee faces a backstage houseguest head-to-head; the loser is evicted */
+      var h2h = null;
+      if (bsVote) {
+        var bsImm = bs.backstage.filter(function (h) { return h.active; }).sort(function (a, b) { return (b.pop + rng() * 0.15) - (a.pop + rng() * 0.15); })[0];
+        var bsOpp = rng.pick(bs.backstage.filter(function (h) { return h.active && h !== bsImm; }));
+        if (bsOpp) {
+          var hc2 = compFrom(spec.headToHead || sp.backstage.comp, 'hoh');
+          var duel = compete([evicted, bsOpp], hc2);
+          var dLoser = duel[1], dWinner = duel[0];
+          h2h = { facing: evicted, opp: bsOpp, winner: dWinner, loser: dLoser };
+          compEvent({ type: 'headToHead', sidebar: 'Head-to-Head', title: 'Head-to-Head', comp: hc2,
+            groups: [{ hgs: [card(bsImm, [{ t: 'Immune', cls: 'status-pov' }])], note: 'America has voted to give ' + RS.esc(dn(bsImm)) + ' immunity.' },
+              { hgs: [card(evicted, []), card(bsOpp, [])], note: RS.esc(dn(evicted)) + ' faces ' + RS.esc(dn(bsOpp)) + ' head-to-head. The loser will be evicted.' },
+              { hgs: [card(dWinner, [], { bare: true })], note: RS.esc(dn(dWinner)) + ' wins and is safe.' }], text: [] });
+          evicted = dLoser;
+        }
+      }
 
       /* Eviction */
       evicted.active = false;
@@ -1785,9 +1895,11 @@
       evicted.juror = isJuror;
       var juryNo = isJuror ? (jurySize + 2 - place + 1) : 0;
       var en = RS.esc(dn(evicted));
-      var verdict = !voters.length ? en + ', you have been evicted.' :
+      if (h2h) { evicted.voteRecord = h2h.loser === h2h.facing ? evicted.voteRecord : 'Head-to-Head'; if (h2h.loser !== h2h.facing) evicted.placeNote = 'Lost Head-to-Head'; }
+      var verdict = h2h ? en + ', you have lost the head-to-head and have been evicted.' : !voters.length ? en + ', you have been evicted.' :
         tie ? 'With the vote tied ' + countWords + ', the Head of Household breaks the tie. ' + en + ', you have been evicted.' :
           'By a vote of ' + countWords + ', ' + en + ', you have been evicted.';
+      if (!isDE && bestiePhase()) verdict += regroupBesties(evicted);
       var rtBack = roundTripValid() && rtt.h === evicted;
       if (isJuror && !rtBack) verdict += ' ' + en + ' becomes the ' + RS.ordinal(juryNo) + ' member of the jury.';
       if (rtBack) {
@@ -2190,12 +2302,104 @@
       return { winner: order[0], runnerUp: order[1] };
     }
 
+    /* ---------------- BB24: Split House (two houses, two of everything, two evictions) ---------------- */
+    function splitHouseRound() {
+      var shc = sp.splitHouse, spec = specFor(false);
+      houseStatus('House Status');
+      if (eventsOn) houseEvents();
+      runTwists('start');
+      var act = active();
+      var hohComp = compFrom(spec.hoh, 'hoh');
+      var elig = act.filter(function (h) { return h !== lastHoh && h !== lastHoh2; });
+      if (elig.length < 2) elig = act.slice();
+      var hr = compete(elig, hohComp), hA = hr[0], hB = hr[1];
+      hA.stats.hoh++; hB.stats.hoh++;
+      lastHoh = hA; lastHoh2 = hB;
+      compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
+        groups: [{ hgs: [card(hA, [], { bare: true }), card(hB, [], { bare: true })] }],
+        text: [RS.esc(dn(hA)) + ' wins Head of Household, and runner-up ' + RS.esc(dn(hB)) + ' becomes the second Head of Household.'] });
+      // schoolyard draft: the two HoHs take turns picking
+      var houses = [{ name: shc.names[0], hoh: hA, members: [hA] }, { name: shc.names[1], hoh: hB, members: [hB] }];
+      var pool = act.filter(function (h) { return h !== hA && h !== hB; });
+      var turn = 0;
+      while (pool.length) {
+        var hs = houses[turn % 2];
+        pool.sort(function (a, b) { return (!logic ? rng() - 0.5 : like(hs.hoh, b) - like(hs.hoh, a) + (rng() - 0.5) * 0.2); });
+        hs.members.push(pool.shift()); turn++;
+      }
+      push({ type: 'twist', sidebar: shc.sidebar || 'Split House', title: shc.title || 'Split House', text: shc.text ? [shc.text] : [],
+        groups: houses.map(function (hs) { return { label: hs.name + ' (HoH: ' + dn(hs.hoh) + ')', hgs: hs.members.map(function (h) { return card(h, [h === hs.hoh ? { t: 'Head of Household', cls: 'status-hoh' } : { t: hs.name, cls: 'status-team' }]); }) }; }) });
+      houses.forEach(function (hs, hi) {
+        var round = { label: 'Wk ' + weekNo + (hi ? 'b' : 'a'), week: weekNo, de: hi === 1, votes: {}, returned: [], hoh: hs.hoh, hohLabel: dn(hs.hoh) + ' (' + hs.name + ')' };
+        var mem = hs.members.filter(function (h) { return h.active; });
+        var cand = mem.filter(function (h) { return h !== hs.hoh; });
+        var noms = cand.slice().sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(hs.hoh, a) - threat(a) * 0.3 + (rng() - 0.5) * 0.2) - (like(hs.hoh, b) - threat(b) * 0.3 + (rng() - 0.5) * 0.2)); }).slice(0, 2);
+        noms.forEach(function (n) { n.stats.noms++; bump(n, hs.hoh, -0.35); });
+        round.initialNoms = noms.slice();
+        push({ type: 'noms', sidebar: hs.name + ': Nominations', title: hs.name + ': Nomination Ceremony',
+          groups: [{ hgs: [card(hs.hoh, [], { bare: true })], note: RS.esc(dn(hs.hoh)) + ' begins the nomination ceremony.' },
+            { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(list(noms)) + ' are nominated.' }], text: [] });
+        var pSpec = (spec.pov && spec.pov[hi]) || spec.pov;
+        var povComp = compFrom(Array.isArray(spec.pov) ? spec.pov[hi] : pSpec, 'pov');
+        mem.forEach(function (h) { h.stats.vetoPlayed++; });
+        var pw = compete(mem, povComp)[0]; pw.stats.pov++;
+        round.pov = pw;
+        compEvent({ type: 'pov', sidebar: hs.name + ': PoV', title: hs.name + ': Power of Veto Competition', comp: povComp,
+          groups: [{ label: 'Players', hgs: mem.map(function (h) { return card(h, []); }) }, { hgs: [card(pw, [], { bare: true })] }],
+          text: [RS.esc(dn(pw)) + ' wins the Power of Veto!'] });
+        var target = null;
+        if (noms.indexOf(pw) >= 0) target = pw;
+        else if (pw !== hs.hoh) { var fv = noms.slice().sort(function (a, b) { return like(pw, b) - like(pw, a); })[0]; if (rng() < (!logic ? 0.3 : Math.max(0.05, Math.min(0.85, 0.2 + like(pw, fv) * 0.6 + (allied(pw, fv) ? 0.3 : 0))))) target = fv; }
+        var cer = [{ hgs: noms.map(function (n) { return card(n, []); }), note: 'The nominees give their speeches.' }];
+        var rp = mem.filter(function (h) { return h !== hs.hoh && h !== pw && noms.indexOf(h) < 0; });
+        round.savedList = [];
+        if (target && rp.length) {
+          noms.splice(noms.indexOf(target), 1); target.stats.saved++; round.savedList = [target];
+          var repl = rp.sort(function (a, b) { return like(hs.hoh, a) - like(hs.hoh, b); })[0]; repl.stats.noms++; noms.push(repl);
+          cer.push({ hgs: [card(pw, [], { bare: true })], note: RS.esc(dn(pw)) + ' uses the Power of Veto on ' + (target === pw ? pr(pw, 3) : RS.esc(dn(target))) + '.' });
+          cer.push({ hgs: [card(repl, [], { bare: true })], note: RS.esc(dn(hs.hoh)) + ' names ' + RS.esc(dn(repl)) + ' as the replacement nominee.' });
+        } else cer.push({ hgs: [card(pw, [], { bare: true })], note: RS.esc(dn(pw)) + ' does not use the Power of Veto.' });
+        cer.push({ hgs: noms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' });
+        push({ type: 'vetoCeremony', sidebar: hs.name + ': Veto Ceremony', title: hs.name + ': Veto Ceremony', groups: cer, text: [] });
+        round.finalNoms = noms.slice();
+        var voters = mem.filter(function (h) { return h !== hs.hoh && noms.indexOf(h) < 0; });
+        var tl = {}; noms.forEach(function (n) { tl[n.id] = 0; });
+        var vg = [{ hgs: noms.map(function (n) { return card(n, []); }), note: 'Only the ' + RS.esc(hs.name) + ' houseguests vote.' }];
+        voters.forEach(function (v) {
+          var t = !logic ? rng.pick(noms) : noms.slice().sort(function (a, b) { return (like(v, a) + (protects(v, a) ? 1 : 0) + (rng() - 0.5) * 0.3) - (like(v, b) + (protects(v, b) ? 1 : 0) + (rng() - 0.5) * 0.3); })[0];
+          tl[t.id]++; round.votes[v.id] = t;
+          vg.push({ hgs: [card(v, [], { bare: true }), card(t, [], { bare: true })], note: [RS.esc(dn(v)) + ' votes to evict ' + RS.esc(dn(t)) + '.', noms.map(function (n) { return RS.esc(dn(n)) + ': <span class="tally-num">' + tl[n.id] + '</span>'; }).join(' | ')] });
+        });
+        var tie = tl[noms[0].id] === tl[noms[1].id];
+        var out = tie ? (like(hs.hoh, noms[0]) <= like(hs.hoh, noms[1]) ? noms[0] : noms[1]) : (tl[noms[0].id] > tl[noms[1].id] ? noms[0] : noms[1]);
+        var stay = out === noms[0] ? noms[1] : noms[0];
+        if (tie) vg.push({ hgs: [card(hs.hoh, [], { bare: true }), card(out, [], { bare: true })], note: 'The vote is tied. As Head of Household, ' + RS.esc(dn(hs.hoh)) + ' breaks the tie and votes to evict ' + RS.esc(dn(out)) + '.' });
+        push({ type: 'voting', sidebar: hs.name + ': Voting', title: hs.name + ': Eviction Voting', groups: vg, text: [] });
+        noms.forEach(function (n) { n.stats.votesAgainst += tl[n.id]; });
+        out.active = false;
+        var place = remaining() + 1;
+        out.placement = place; out.evictedIn = round.label;
+        out.voteRecord = tie ? (tl[out.id] + 1) + '-*' + tl[stay.id] : tl[out.id] + '-' + tl[stay.id];
+        out.juror = jurySize > 0 && place <= jurySize + 2;
+        round.evicted = out; round.tally = [tl[out.id], tl[stay.id]]; round.tie = tie;
+        var juryNo = out.juror ? (jurySize + 2 - place + 1) : 0;
+        push({ type: 'eviction', sidebar: hs.name + ': Eviction', title: hs.name + ': Eviction',
+          groups: [{ hgs: noms.map(function (n) { return card(n, []); }), note: 'The nominated houseguests await eviction results.' },
+            { hgs: [card(out, [], { bare: true, gray: true })], note: (tie ? 'With the vote tied, the Head of Household breaks the tie. ' : 'By a vote of ' + tl[out.id] + ' to ' + tl[stay.id] + ', ') + RS.esc(dn(out)) + ', you have been evicted.' +
+              (out.juror ? ' ' + RS.esc(dn(out)) + ' becomes the ' + RS.ordinal(juryNo) + ' member of the jury.' : '') }], text: [] });
+        rounds.push(round);
+      });
+      push({ type: 'twist', sidebar: 'House Reunited', title: 'The House Is Reunited', groups: [], text: [shc.endText || 'The Split House twist is over, and the houseguests are back together.'] });
+      runTwists('eviction');
+    }
+
     /* ---------------- main loop ---------------- */
     var guard = 0;
     while (active().length > 3 && guard++ < 60) {
       weekNo++;
       newGroup('Week ' + weekNo, 'week');
       if (fmt.style === 'bb1') { bb1Round(); continue; }
+      if (sp.splitHouse && weekNo === sp.splitHouse.week && active().length >= 6) { splitHouseRound(); continue; }
       if (sp.couples && weekNo === 1 && active().length % 2 === 0 && active().length >= 8) { couples = []; coupleRound(); continue; }
       if (couplePhase() && couples.filter(cAlive).length >= 4) { coupleRound(); continue; }
       evictionRound(false);
