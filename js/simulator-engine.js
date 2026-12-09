@@ -1088,10 +1088,11 @@
         var qual = vdr.filter(function (r) { return r.s > 0; }).slice(0, 6);
         var taken = [];
         qual.forEach(function (r) {
-          var open = players.filter(function (x) { return taken.indexOf(x) < 0; });
+          // can't bet on yourself, or on a veto player someone else already bet on
+          var open = players.filter(function (x) { return taken.indexOf(x) < 0 && x !== r.h; });
           if (!open.length) return;
           var pick = open.slice().sort(function (a, b) {
-            return (b === r.h ? 0.4 : 0) + like(r.h, b) * 0.5 + (b.skill.physical + b.skill.mental) * 0.5 - ((a === r.h ? 0.4 : 0) + like(r.h, a) * 0.5 + (a.skill.physical + a.skill.mental) * 0.5);
+            return like(r.h, b) * 0.5 + (b.skill.physical + b.skill.mental) * 0.5 - (like(r.h, a) * 0.5 + (a.skill.physical + a.skill.mental) * 0.5);
           })[logic ? 0 : rng.int(open.length)];
           taken.push(pick);
           derbyBets.push({ who: r.h, on: pick });
@@ -1122,14 +1123,18 @@
         povText.push(RS.esc(list(holders.slice(0, -1).map(function (x) { return x.hg; }))) + ' bet on ' + RS.esc(dn(pov)) + ' and also earn a Power of Veto!');
       }
       if (povSpec.punishments) {
+        // Each punishment domino may or may not be triggered, and no player takes more than one punishment
         var pun = [], pool = compPlayers.slice();
         povSpec.punishments.forEach(function (kind) {
+          if (!pool.length || rng() >= (povSpec.punishmentChance || 0.5)) return;
           var victim = rng.pick(pool);
+          pool.splice(pool.indexOf(victim), 1);
           if (kind === 'thirdNominee') { thirdNomPending = victim; pun.push({ h: victim, t: 'Third Nominee' }); }
           if (kind === 'bankrupt') { bucks[victim.id] = 0; pun.push({ h: victim, t: 'BB Bankrupt' }); }
           if (kind === 'shutdown') { act.forEach(function (x) { bump(x, victim, -0.04); }); popAdj(victim, -0.03); pun.push({ h: victim, t: 'Strategy Shutdown' }); }
         });
-        povGroups.push({ label: 'Punishments', hgs: pun.map(function (x) { return card(x.h, [{ t: x.t, cls: 'status-nom' }]); }) });
+        if (pun.length) povGroups.push({ label: 'Punishments', hgs: pun.map(function (x) { return card(x.h, [{ t: x.t, cls: 'status-nom' }]); }) });
+        else povText.push('Nobody is hit with a punishment.');
         pun.forEach(function (x) {
           povText.push(RS.esc(dn(x.h)) + ' receives ' + x.t + (x.t === 'Third Nominee' ? ' and will automatically be nominated next week.' : x.t === 'BB Bankrupt' ? ' and loses all BB Bucks.' : ' and spends 24 hours in solitary.'));
         });
