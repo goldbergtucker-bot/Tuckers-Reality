@@ -13,6 +13,7 @@ RealitySim.registerSeason("big-brother", "bb12", {
   },
 
   cast: [
+    { gender: "f", first: "Annie", last: "Whittington", photo: "assets/big-brother/seasons/bb12/annie-whittington.jpg", special: "The Saboteur" },
     { gender: "m", first: "Hayden", last: "Moss", photo: "assets/big-brother/seasons/bb12/hayden-moss.jpg" },
     { gender: "m", first: "Lane", last: "Elenburg", photo: "assets/big-brother/seasons/bb12/lane-elenburg.jpg" },
     { gender: "m", first: "Enzo", last: "Palumbo", photo: "assets/big-brother/seasons/bb12/enzo-palumbo.jpg" },
@@ -24,8 +25,7 @@ RealitySim.registerSeason("big-brother", "bb12", {
     { gender: "f", first: "Rachel", last: "Reilly", photo: "assets/big-brother/seasons/bb12/rachel-reilly.jpg" },
     { gender: "f", first: "Kristen", last: "Bitting", photo: "assets/big-brother/seasons/bb12/kristen-bitting.jpg" },
     { gender: "m", first: "Andrew", last: "Gordon", photo: "assets/big-brother/seasons/bb12/andrew-gordon.jpg" },
-    { gender: "f", first: "Monet", last: "Stunson", photo: "assets/big-brother/seasons/bb12/monet-stunson.jpg" },
-    { gender: "f", first: "Annie", last: "Whittington", photo: "assets/big-brother/seasons/bb12/annie-whittington.jpg" }
+    { gender: "f", first: "Monet", last: "Stunson", photo: "assets/big-brother/seasons/bb12/monet-stunson.jpg" }
   ],
 
   format: {
