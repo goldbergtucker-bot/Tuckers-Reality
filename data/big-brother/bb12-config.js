@@ -73,7 +73,7 @@ RealitySim.registerSeason("big-brother", "bb12", {
     },
     "haveNots": {
       "weekly": {
-        "compName": "Food Competition",
+        "compName": "Have-Not Competition",
         "label": "Have-Not",
         "punishment": "Have-Nots, eating slop, taking cold showers and sleeping on lawn chairs,",
         "sidebar": "Have-Nots",
