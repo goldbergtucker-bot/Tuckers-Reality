@@ -43,12 +43,3 @@
 .season-tile.inactive .label { color: #bdbdbd; }
 .season-tile.inactive .logo img { opacity: .6; }
 
-@media (max-width: 1060px) {
-  .show-grid   { grid-template-columns: repeat(auto-fit, minmax(140px, 156px)); row-gap: 30px; }
-  .season-grid { grid-template-columns: repeat(auto-fit, minmax(130px, 156px)); }
-  .show-grid.cols-2, .show-grid.cols-3 { grid-template-columns: repeat(auto-fit, minmax(140px, 156px)); }
-}
-@media (max-width: 420px) {
-  .season-grid, .show-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; }
-  .season-tile .logo, .show-tile .logo { width: 100%; }
-}
