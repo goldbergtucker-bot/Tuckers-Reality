@@ -46,7 +46,10 @@ RealitySim.registerSeason("big-brother", "bb23", {
         desc: "Houseguests enter the house in groups of four and compete for power. The winner of each group becomes a Team Captain and drafts three teammates, building four teams of four with two men and two women each. The Head of Household's whole team is safe every week until the teams end after Week 4." }
     },
     doubleOrNothing: { week: 1 },
-    haveNots: { 1: "losingTeam", 9: "firstThreeOut" },
+    // Week 1: the last team to finish; Week 9: the first three out of the HoH comp; every other week the HoH names them
+    haveNots: { 1: "losingTeam", 9: "firstThreeOut",
+      weekly: { method: "hohPicks", count: 4, label: "Have-Not", sidebar: "Have-Nots", title: "Have-Nots", untilFinal: 6,
+        punishmentText: "The Have-Nots eat slop, take cold showers and sleep in the Have-Not room for the week." } },
     wildcard: {
       weeks: [1, 2, 3, 4],
       // the risk/reward offer the Wildcard winner faces each week
