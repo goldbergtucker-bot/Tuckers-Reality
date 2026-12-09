@@ -120,6 +120,8 @@ table.sim-table td.win { background: #2a5a2a; }
 .editor input.name { width: 92px; }
 .editor input.url  { width: 220px; }
 .editor .row-btn { color: var(--danger); font-weight: bold; }
+.editor td.slot-no { font-weight: bold; white-space: nowrap; text-align: right; }
+.editor .slot-special { font-size: 11px; color: var(--link); font-style: italic; max-width: 190px; line-height: 1.2; margin-top: 2px; }
 .editor .actions { text-align: center; margin: 12px 0; font-weight: bold; line-height: 1.9; }
 .editor .help { text-align: center; color: #e8e8e8; max-width: 560px; margin: 4px auto 10px; }
 .editor .error { color: #ff8a6b; text-align: center; font-weight: bold; }
