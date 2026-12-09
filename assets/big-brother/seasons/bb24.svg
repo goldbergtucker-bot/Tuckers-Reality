@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 150">
+<defs><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#cfd6df"/><stop offset="1" stop-color="#8e99a6"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7a74"/><stop offset="1" stop-color="#0f2442"/></linearGradient></defs>
+<path d="M90 40 L150 8 L210 40 Z" fill="url(#b)" stroke="#0b1a33" stroke-width="2"/>
+<rect x="14" y="76" width="272" height="56" rx="4" fill="url(#b)" stroke="#0b1a33" stroke-width="2" transform="skewX(-8)"/>
+<text x="150" y="72" text-anchor="middle" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="40" fill="url(#m)" stroke="#0b1a33" stroke-width="1.2" font-weight="bold" textLength="202" lengthAdjust="spacingAndGlyphs">BIG BROTHER</text>
+<text x="150" y="126" text-anchor="middle" font-family="Impact, 'Haettenschweiler', 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="50" fill="url(#m)" stroke="#0b1a33" stroke-width="1.2" font-weight="bold" textLength="46" lengthAdjust="spacingAndGlyphs">24</text></svg>
