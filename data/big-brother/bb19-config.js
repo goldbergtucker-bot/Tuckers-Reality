@@ -1,19 +1,20 @@
 /* ==========================================================================
    Big Brother 19 — season configuration.
-   Only this file holds Big Brother 19 data; editing it cannot affect other seasons.
-   Anything left out falls back to data/big-brother/defaults.js.
+   Structure, competitions and twists follow the real season (sources: the
+   Big Brother Wiki and Wikipedia season pages). Descriptions are written
+   for this simulator. Only this file holds Big Brother 19 data.
    ========================================================================== */
 RealitySim.registerSeason("big-brother", "bb19", {
   castSize: 17,
 
-  // Houseguests, in any order (the simulator sorts them alphabetically).
-  // Photos: put each image at the path shown (square, about 160x160). Missing photos
-  // automatically show a generated portrait instead.
-  // Example entry:
-  //   { first: "First", last: "Last", photo: "assets/big-brother/seasons/bb19/first-last.jpg" },
+  prize: "$500,000",
+  americasFavorite: {
+    "prize": "$25,000"
+  },
+
   cast: [
+    { gender: "m", first: "Paul", last: "Abrahamian", photo: "assets/big-brother/seasons/bb19/paul-abrahamian.jpg", special: "Returning Houseguest (Big Brother 18): gives out the friendship bracelets" },
     { gender: "m", first: "Josh", last: "Martinez", photo: "assets/big-brother/seasons/bb19/josh-martinez.jpg" },
-    { gender: "m", first: "Paul", last: "Abrahamian", photo: "assets/big-brother/seasons/bb19/paul-abrahamian.jpg" },
     { gender: "f", first: "Christmas", last: "Abbott", photo: "assets/big-brother/seasons/bb19/christmas-abbott.jpg" },
     { gender: "m", first: "Kevin", last: "Schlehuber", photo: "assets/big-brother/seasons/bb19/kevin-schlehuber.jpg" },
     { gender: "f", first: "Alex", last: "Ow", photo: "assets/big-brother/seasons/bb19/alex-ow.jpg" },
@@ -31,27 +32,295 @@ RealitySim.registerSeason("big-brother", "bb19", {
     { gender: "m", first: "Cameron", last: "Heard", photo: "assets/big-brother/seasons/bb19/cameron-heard.jpg" }
   ],
 
-  // Season rules. Remove the // in front of a line to override the default.
   format: {
-    // jurySize: 7,
-    // vetoPlayers: 6,
-    // doubleEvictions: [],      // e.g. [7] = Double Eviction after Week 7
-    // luxuryCompWeeks: [],
-    // finalHohParts: 3,
-    // outgoingHohCanPlay: false
+    "jurySize": 9,
+    "finalHohParts": 3,
+    "doubleEvictions": [
+      7,
+      10
+    ]
   },
 
-  // Competition names in the order they happened (optional).
-  // Strings or { name: "...", type: "physical|mental|endurance|luck" }.
+  /* ---------------- Season twists ---------------- */
+  special: {
+    "garden": {
+      "prize": "$25,000",
+      "text": "In the Garden of Temptation, {name} is the first to press the button and takes {prize}. The catch: {name} has to throw the first Head of Household competition."
+    },
+    "bracelets": {
+      "name": "Paul Abrahamian",
+      "count": 8
+    },
+    "den": {
+      "2": {
+        "kind": "pendant",
+        "evictions": 3,
+        "text": "America sends {name} into the Den of Temptation. {name} accepts the Pendant of Protection and is safe from the next three evictions."
+      },
+      "3": {
+        "kind": "ring",
+        "text": "America sends {name} into the Den of Temptation. {name} accepts the Ring of Replacement: once this season, {name} can take a randomly drawn player's spot in a Veto competition."
+      },
+      "4": {
+        "kind": "hex",
+        "evictions": 4,
+        "text": "America sends {name} into the Den of Temptation. {name} accepts the Halting Hex and can cancel any one of the next four evictions."
+      }
+    },
+    "mvp": {
+      "weeks": {
+        "5": "temptation",
+        "6": "temptation",
+        "7": "temptation"
+      }
+    },
+    "returnTwist": {
+      "week": 5,
+      "method": "comp",
+      "first": 4,
+      "title": "Battle Back",
+      "compSidebar": "Battle Back",
+      "sidebar": "Battle Back",
+      "comp": {
+        "name": "Battle Back",
+        "type": "physical",
+        "desc": "The first four evicted houseguests face off in playoff-style duels. The winner re-enters the house."
+      },
+      "text": "The first four evicted houseguests battle for one spot back in the house."
+    },
+    "haveNots": {
+      "weekly": {
+        "compName": "Have-Not Competition",
+        "label": "Have-Not",
+        "punishment": "Have-Nots, eating slop, taking cold showers and sleeping on uncomfortable beds,",
+        "sidebar": "Have-Nots",
+        "title": "Have-Nots",
+        "count": 3,
+        "untilFinal": 6,
+        "desc": "The houseguests compete for food. The losers become Have-Nots for the week."
+      }
+    }
+  },
+
+  /* ---------------- Week-by-week competitions ----------------
+     Keys: "1", "2", ... for each week, "9de" for a Double Eviction round,
+     and "F4" (etc.) for the week when that many houseguests remain. */
+  weeks: {
+    "1": {
+      "hoh": {
+        "name": "Hangs in the Balance",
+        "type": "physical",
+        "desc": "A team competition: retrieve apples while keeping your balance."
+      },
+      "pov": {
+        "name": "Fin to Win",
+        "type": "physical",
+        "desc": ""
+      }
+    },
+    "2": {
+      "hoh": {
+        "name": "Sugar Shot",
+        "type": "physical",
+        "desc": "Toss a ball for tickets."
+      },
+      "pov": {
+        "name": "Path of Least Resistance",
+        "type": "physical",
+        "desc": "A timed maze."
+      }
+    },
+    "3": {
+      "hoh": {
+        "name": "Space Cadets",
+        "type": "endurance",
+        "desc": "Keep your balance on a foothold."
+      },
+      "pov": {
+        "name": "Temple of Temptation",
+        "type": "physical",
+        "desc": "A race for points, with temptations along the way."
+      }
+    },
+    "4": {
+      "hoh": {
+        "name": "What's the Hold Up?",
+        "type": "endurance",
+        "desc": "Keep a disk balanced."
+      },
+      "pov": {
+        "name": "BB Juicy Blast",
+        "type": "mental",
+        "desc": "A sequence-memory challenge."
+      }
+    },
+    "5": {
+      "hoh": {
+        "name": "Inked and Evicted",
+        "type": "mental",
+        "desc": "A quiz about the evicted houseguests."
+      },
+      "pov": {
+        "name": "Under the Weather",
+        "type": "mental",
+        "desc": "Read a teleprompter through a storm."
+      },
+      "temptation": {
+        "name": "Bowlerina",
+        "type": "physical",
+        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
+      }
+    },
+    "6": {
+      "hoh": {
+        "name": "Gravestone Golf",
+        "type": "physical",
+        "desc": "Putt for the highest-scoring slot."
+      },
+      "pov": {
+        "name": "OTEV the Possessed Piglet",
+        "type": "mental",
+        "desc": ""
+      },
+      "temptation": {
+        "name": "Strangest Things",
+        "type": "physical",
+        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
+      }
+    },
+    "7": {
+      "hoh": {
+        "name": "Hocus Focus",
+        "type": "mental",
+        "desc": "A magic-themed quiz."
+      },
+      "pov": {
+        "name": "BB Adventure Tour",
+        "type": "physical",
+        "desc": "An arrow game."
+      },
+      "temptation": {
+        "name": "Where Were You?",
+        "type": "physical",
+        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
+      }
+    },
+    "7de": {
+      "hoh": {
+        "name": "Let It Slide",
+        "type": "physical",
+        "desc": "A game of shuffleboard."
+      },
+      "pov": {
+        "name": "Kenya-Solve It",
+        "type": "mental",
+        "desc": "A set of puzzles."
+      }
+    },
+    "8": {
+      "hoh": {
+        "name": "Tales from Decrypt",
+        "type": "mental",
+        "desc": "A decryption bracket."
+      },
+      "pov": {
+        "name": "Home Zing Home",
+        "type": "physical",
+        "desc": "A pouring race."
+      }
+    },
+    "9": {
+      "hoh": {
+        "name": "Everyone's a Wiener",
+        "type": "physical",
+        "desc": "Climb a stack of hot dog buns."
+      },
+      "pov": {
+        "name": "Hide and Go Veto",
+        "type": "luck",
+        "desc": ""
+      }
+    },
+    "10": {
+      "hoh": {
+        "name": "Ready, Set, Whoa",
+        "type": "physical",
+        "desc": "A race to the button."
+      },
+      "pov": {
+        "name": "Punch Slap Kick",
+        "type": "physical",
+        "desc": ""
+      }
+    },
+    "10de": {
+      "hoh": {
+        "name": "Fake News",
+        "type": "mental",
+        "desc": "True or false: are the headlines real?"
+      },
+      "pov": {
+        "name": "Lime Drop",
+        "type": "physical",
+        "desc": ""
+      }
+    },
+    "11": {
+      "hoh": {
+        "name": "The Revengers",
+        "type": "mental",
+        "desc": "A quiz about movie trailers."
+      },
+      "pov": {
+        "name": "BB Comics",
+        "type": "mental",
+        "desc": ""
+      }
+    },
+    "F4": {
+      "hoh": {
+        "name": "What the Bleep?",
+        "type": "mental",
+        "desc": "Guess the censored words in each clip."
+      },
+      "pov": {
+        "name": "Back to the Veto",
+        "type": "mental",
+        "desc": "Guess the day of each event on a time machine."
+      }
+    }
+  },
+
   competitions: {
-    hoh: [],
-    pov: [],
-    luxury: []
+    "finalHoh": [
+      {
+        "name": "Tail of the Unicorn",
+        "type": "endurance",
+        "desc": "The final three stay on a cloud while holding a unicorn's tail. The last one standing wins Part 1."
+      },
+      {
+        "name": "Knock 'Em Down",
+        "type": "mental",
+        "desc": "The two players who lost Part 1 read scrolls and knock down the houseguests who don't fit each clue. The fastest time wins."
+      },
+      {
+        "name": "Scales of Just-Us",
+        "type": "mental",
+        "desc": "The finalists guess how the jurors completed statements. The most points after eight questions wins the Final Head of Household."
+      }
+    ]
   },
 
-  // Season-specific twists (optional). Each entry adds an event to the week:
-  //   { week: 1, after: "hoh", title: "The Twist", text: "Describe what happened." }
-  // `after` can be: start, hoh, noms, vetoSelect, pov, vetoCeremony, eviction.
-  // For twists that change the game, add `run: function (api) { ... }` — see README.md.
-  twists: []
+  /* Twist announcements shown in the weekly sidebar */
+  twists: [
+    {
+      "week": 1,
+      "after": "start",
+      "title": "Summer of Temptation",
+      "sidebar": "The Twist",
+      "text": "This summer is all about temptation. Every offer comes with a reward and a price. Paul from Big Brother 18 is back in the game, and for the first weeks, America sends one houseguest at a time into the Den of Temptation."
+    }
+  ],
+
+  social: {}
 });
