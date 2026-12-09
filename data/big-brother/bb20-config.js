@@ -102,6 +102,68 @@ RealitySim.registerSeason("big-brother", "bb20", {
         }
       ]
     },
+    "premiere": {
+      "safeGroups": 2,
+      "groups": [
+        {
+          "name": "Group 1",
+          "members": [
+            "Winston Hines",
+            "Bayleigh Dayton",
+            "Tyler Crispen",
+            "Sam Bledsoe"
+          ]
+        },
+        {
+          "name": "Group 2",
+          "members": [
+            "Steve Arienta",
+            "Angela Rummans",
+            "JC Mounduix",
+            "Kaitlyn Herman"
+          ]
+        },
+        {
+          "name": "Group 3",
+          "members": [
+            "Haleigh Broucher",
+            "Scottie Salton",
+            "Fessy Shafaat",
+            "Kaycee Clark"
+          ]
+        },
+        {
+          "name": "Group 4",
+          "members": [
+            "Rachel Swindler",
+            "Swaggy C Williams",
+            "Brett Robinson",
+            "Rockstar Lantry"
+          ]
+        }
+      ],
+      "comps": [
+        {
+          "name": "The Trash Folder",
+          "type": "physical",
+          "desc": "Half the house races to grab one of the hidden folders. The player who finds the one labeled \"escape and play\" moves on to the final, and the last player without a folder is punished."
+        },
+        {
+          "name": "HouseGuest CAPTCHA",
+          "type": "mental",
+          "desc": "The other half of the house collects block letters from a rising and falling pit to spell \"HouseGuest\". The first to finish moves on to the final, and the last is punished."
+        },
+        {
+          "name": "Surfing the BB Web",
+          "type": "physical",
+          "desc": "The two winners face off. The winner must give immunity to two of the four move-in groups for the first week."
+        }
+      ],
+      "punishments": [
+        "{name} gets the Pinwheel of Doom: wearing a pinwheel unitard and staying put in the same room whenever the pinwheel spins, until the first live eviction.",
+        "{name} becomes a robot: whenever \"Robot online\" is announced, {name} has to act like a robot, until the first live eviction."
+      ]
+    },
     "hacker": {
       "weeks": [
         6,
@@ -353,7 +415,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
       "after": "start",
       "title": "Tech Start-Up",
       "sidebar": "The Twist",
-      "text": "The house is a tech start-up. For the first weeks, America's top-trending houseguest gets a Power App and the least-trending gets a Crap App. Later, the anonymous H@cker can change the nominations."
+      "text": "The house is a tech start-up. On premiere night, the house is split into four move-in groups, and the winner of the premiere competitions gives immunity to two of them. For the first weeks, America's top-trending houseguest gets a Power App and the least-trending gets a Crap App. Later, the anonymous H@cker can change the nominations."
     }
   ],
 
