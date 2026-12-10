@@ -47,7 +47,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "name": "Bonus Life",
           "kind": "bonusLife",
           "evictions": 3,
-          "sidebar": "BB App Store",
+          "sidebar": "Power App",
           "title": "BB App Store",
           "reentry": {
             "name": "Outside The House",
@@ -60,7 +60,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "name": "Hamazon",
           "kind": "flavor",
           "pick": "least",
-          "sidebar": "BB App Store",
+          "sidebar": "Crap App",
           "title": "BB App Store",
           "text": "{name} is the least-trending houseguest and gets a Crap App: Hamazon, with ham deliveries all week that have to be eaten."
         }
@@ -70,7 +70,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "name": "The Cloud",
           "kind": "cloud",
           "untilWeek": 9,
-          "sidebar": "BB App Store",
+          "sidebar": "Power App",
           "title": "BB App Store",
           "text": "{name} is the top-trending houseguest and gets a Power App: The Cloud. Once in the next eight weeks, {name} can be immune from a nomination or veto ceremony of their choice."
         },
@@ -78,7 +78,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "name": "Yell!",
           "kind": "flavor",
           "pick": "least",
-          "sidebar": "BB App Store",
+          "sidebar": "Crap App",
           "title": "BB App Store",
           "text": "{name} is the least-trending houseguest and gets a Crap App: Yell!, with an angry reviewer barging in to critique {name} for 24 hours."
         }
@@ -88,7 +88,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "name": "Identity Theft",
           "kind": "identityTheft",
           "minActive": 4,
-          "sidebar": "BB App Store",
+          "sidebar": "Power App",
           "title": "BB App Store",
           "text": "{name} is the top-trending houseguest and gets a Power App: Identity Theft. Once, {name} can secretly replace the HoH's nominations with two of their own."
         },
@@ -96,7 +96,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "name": "Read It!",
           "kind": "flavor",
           "pick": "least",
-          "sidebar": "BB App Store",
+          "sidebar": "Crap App",
           "title": "BB App Store",
           "text": "{name} is the least-trending houseguest and gets a Crap App: Read It!, which means reading all of Hamlet aloud in costume."
         }
