@@ -603,7 +603,7 @@
             { hgs: [card(fin, [], { bare: true })] }],
           text: [RS.esc(dn(fin)) + ' wins the final round!'] });
         if (fin === challenger) {
-          push({ type: 'twist', sidebar: rt.sidebar || 'Returning Houseguest', title: rt.pageTitle || 'Battle Back Result',
+          push({ type: 'twist', sidebar: rt.resultSidebar || 'Returning Houseguest', title: rt.pageTitle || 'Battle Back Result',
             groups: [{ hgs: [card(champ, [], { gray: true })], note: RS.esc(dn(challenger)) + ' blocks the Battle Back. ' + RS.esc(dn(champ)) + ' stays evicted, and nobody returns to the house.' }],
             text: rt.text ? [rt.text] : [] });
           return null;
@@ -626,7 +626,7 @@
       back.active = true; back.placement = null; back.juror = false; back.returned = (back.returned || 0) + 1;
       popAdj(back, 0.03);
       groups.push({ hgs: [card(back, [], { bare: true })], note: RS.esc(dn(back)) + ' re-enters the Big Brother house!' });
-      push({ type: 'twist', sidebar: rt.sidebar || 'Returning Houseguest', title: rt.pageTitle || 'Returning Houseguest', groups: groups, text: (rt.text ? [rt.text] : []).concat(text) });
+      push({ type: 'twist', sidebar: rt.resultSidebar || 'Returning Houseguest', title: rt.pageTitle || 'Returning Houseguest', groups: groups, text: (rt.text ? [rt.text] : []).concat(text) });
       return back;
     }
 
@@ -672,12 +672,12 @@
         var a = rng.pick(pool), b = other(a, pool);
         bump(a, b, -0.2); bump(b, a, -0.2);
         pool.forEach(function (h) { bump(h, sb.h, -0.03); });
-        push({ type: 'twist', sidebar: 'The Saboteur', title: 'The Saboteur Strikes',
+        push({ type: 'twist', sidebar: 'Saboteur Strikes', title: 'The Saboteur Strikes',
           text: [rng.pick(acts).replace(/\{a\}/g, RS.esc(dn(a))).replace(/\{b\}/g, RS.esc(dn(b)))], groups: [] });
         sb.weeksLeft--;
         if (sb.weeksLeft <= 0 && sb.prize) {
           sb.done = true;
-          push({ type: 'twist', sidebar: 'The Saboteur', title: 'The Saboteur', groups: [{ hgs: [card(sb.h, [], { bare: true })],
+          push({ type: 'twist', sidebar: 'Saboteur Payday', title: 'The Saboteur', groups: [{ hgs: [card(sb.h, [], { bare: true })],
             note: RS.esc(dn(sb.h)) + ' completes ' + pr(sb.h, 2) + ' run as the Saboteur and earns ' + RS.esc(sb.prize) + '.' }], text: [] });
         }
       });
@@ -711,7 +711,7 @@
           }
         }
       }
-      push({ type: 'pandora', sidebar: 'Pandora\'s Box', title: 'Pandora\'s Box', groups: groups, text: text });
+      push({ type: 'pandora', sidebar: opens ? 'Pandora\'s Box Opened' : 'Pandora\'s Box Offer', title: 'Pandora\'s Box', groups: groups, text: text });
     }
 
     // Coup d'État: a secret power to overturn the nominations
@@ -1376,7 +1376,7 @@
       /* HoH */
       var hohComp = compFrom(spec.hoh, 'hoh');
       var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)) && !(tree && tree.noHoh === h); });
-      if (tree && tree.noHoh && eligible.indexOf(tree.noHoh) < 0 && tree.noHoh.active) push({ type: 'twist', sidebar: 'Tree of Temptation', title: 'Tree of Temptation', groups: [{ hgs: [card(tree.noHoh, [], { bare: true })], note: 'Because of the Tree of Temptation, ' + RS.esc(dn(tree.noHoh)) + ' can\'t play in this Head of Household competition.' }], text: [] });
+      if (tree && tree.noHoh && eligible.indexOf(tree.noHoh) < 0 && tree.noHoh.active) push({ type: 'twist', sidebar: 'Sitting Out', title: 'Tree of Temptation', groups: [{ hgs: [card(tree.noHoh, [], { bare: true })], note: 'Because of the Tree of Temptation, ' + RS.esc(dn(tree.noHoh)) + ' can\'t play in this Head of Household competition.' }], text: [] });
       if (tree) tree.noHoh = null;
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
@@ -1934,7 +1934,7 @@
         var coupCfg = coup.cfg || sp.coup || {};
         if (coupCfg.overthrow) tieBreaker = cp.holder;
         var cpName = coupCfg.name || 'Coup d\'État';
-        push({ type: 'coup', sidebar: cpName, title: cpName,
+        push({ type: 'coup', sidebar: cpName + ' Used', title: cpName,
           groups: [{ hgs: [card(cp.holder, [], { bare: true })], note: RS.esc(dn(cp.holder)) + ' uses the ' + cpName + '!' +
               (coupCfg.overthrow ? ' ' + RS.esc(dn(hoh)) + ' is overthrown as Head of Household.' : '') },
             { hgs: oldNoms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(list(oldNoms)) + (oldNoms.length === 1 ? ' is' : ' are') + ' taken off the block.' },
@@ -2096,7 +2096,7 @@
       evicted.juror = isJuror;
       var juryNo = isJuror ? (jurySize + 2 - place + 1) : 0;
       var en = RS.esc(dn(evicted));
-      if (h2h) { evicted.voteRecord = h2h.loser === h2h.facing ? evicted.voteRecord : 'Head-to-Head'; if (h2h.loser !== h2h.facing) evicted.placeNote = 'Lost ' + h2h.name; }
+      if (h2h) { round.headToHead = true; evicted.voteRecord = h2h.loser === h2h.facing ? evicted.voteRecord : 'Head-to-Head'; if (h2h.loser !== h2h.facing) evicted.placeNote = 'Lost ' + h2h.name; }
       var verdict = h2h ? en + ', you have lost ' + RS.esc(h2h.name) + ' and have been evicted.' : !voters.length ? en + ', you have been evicted.' :
         tie ? 'With the vote tied ' + countWords + ', the Head of Household breaks the tie. ' + en + ', you have been evicted.' :
           'By a vote of ' + countWords + ', ' + en + ', you have been evicted.';
@@ -2670,7 +2670,7 @@
     var finalists = [finalHoh, kept];
     jury = hgs.filter(function (h) { return h.juror; }).sort(function (a, b) { return b.placement - a.placement; });
     var jv = {}; finalists.forEach(function (f) { jv[f.id] = []; });
-    var winner, runnerUp;
+    var winner, runnerUp, juryTie = false;
     if (jury.length) {
       jury.forEach(function (j) {
         var s = finalists.map(function (f) {
@@ -2695,7 +2695,12 @@
       finalists.forEach(function (f) { f.stats.juryVotes = jv[f.id].length; });
       winner = jv[finalists[0].id].length > jv[finalists[1].id].length ? finalists[0] :
         jv[finalists[0].id].length < jv[finalists[1].id].length ? finalists[1] :
-          finalists[0]; // a tie can only happen with an even jury; the Final HoH wins it
+          null;
+      if (!winner) { // a tie can only happen with an even jury: America casts the deciding vote
+        juryTie = true;
+        var ap = finalists.map(function (f) { return f.pop + f.social * 0.2 + rng() * 0.3; });
+        winner = ap[0] >= ap[1] ? finalists[0] : finalists[1];
+      }
       runnerUp = winner === finalists[0] ? finalists[1] : finalists[0];
     } else {
       var ps = finalists.map(function (f) { return f.social + threat(f) + rng() * 0.6; });
@@ -2730,6 +2735,7 @@
     } else {
       winGroups.push({ hgs: [], note: 'With no jury this season, the winner is decided by the final vote.' });
     }
+    if (juryTie) winGroups.push({ hgs: [], note: 'The jury is tied ' + run[winner.id] + '-' + run[runnerUp.id] + '! America casts the deciding vote, and it goes to ' + RS.esc(dn(winner)) + '.' });
     winGroups.push({ hgs: [card(winner, [], { bare: true })], note: ['Congratulations, ' + RS.esc(dn(winner)) + '!', 'You are the winner of ' + seasonName + '!'] });
     winGroups.push({ hgs: [card(runnerUp, [], { bare: true, gray: true })], note: RS.esc(dn(runnerUp)) + ' finishes second.' });
     push({ type: 'winner', sidebar: 'The Winner', title: 'The Winner', groups: winGroups, text: [] });
