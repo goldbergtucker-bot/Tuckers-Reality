@@ -25,7 +25,7 @@ RealitySim.registerSeason("big-brother", "bb2", {
   ],
 
   format: {
-    "jurySize": 10,
+    "jurySize": 9,
     "finalHohParts": 3,
     "veto": false
   },
@@ -143,7 +143,7 @@ RealitySim.registerSeason("big-brother", "bb2", {
       "after": "start",
       "title": "The Jury",
       "sidebar": "The Jury",
-      "text": "Every evicted houseguest comes back to vote for the winner. Before the jury votes, each finalist can void the vote of one juror."
+      "text": "Nine evicted houseguests come back to vote for the winner (on the real show, the tenth non-finalist was expelled and never voted). Before the jury votes, each finalist can void the vote of one juror."
     }
   ],
 
