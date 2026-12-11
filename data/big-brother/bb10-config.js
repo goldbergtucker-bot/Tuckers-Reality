@@ -49,7 +49,25 @@ RealitySim.registerSeason("big-brother", "bb10", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their food. The losers eat slop for the week."
+        "desc": "The houseguests play for their food. The losers eat slop for the week.",
+        "name": "Wk 1: Buggin' Out; Wk 2: Stop Your Wining!; Wk 3: BB Valley High Sock Hop; Wk 5: In the News; Wk 6: Big Brother Rock, Paper, Scissors",
+        "names": {
+          "1": {
+            "name": "Buggin' Out"
+          },
+          "2": {
+            "name": "Stop Your Wining!"
+          },
+          "3": {
+            "name": "BB Valley High Sock Hop"
+          },
+          "5": {
+            "name": "In the News"
+          },
+          "6": {
+            "name": "Big Brother Rock, Paper, Scissors"
+          }
+        }
       }
     }
   },
@@ -62,14 +80,19 @@ RealitySim.registerSeason("big-brother", "bb10", {
       "pov": {
         "name": "Sweet Dreams, Honey",
         "type": "physical",
-        "desc": "Houseguests dig through honey and pillows for five stuffed bears."
+        "desc": "Houseguests crawl through honey and dig through pillows for five stuffed bears. The first to find all five wins."
+      },
+      "hoh": {
+        "name": "Houseguests First Impression Votes",
+        "type": "luck",
+        "desc": "Not a competition: before moving in, each houseguest secretly voted for who they most wanted as Head of Household. The votes were revealed after they entered the house."
       }
     },
     "2": {
       "hoh": {
         "name": "Majority Rules",
         "type": "mental",
-        "desc": "Guess what the majority will answer. The minority is out each round."
+        "desc": "Houseguests pick which of two housemates the majority will choose. The minority is eliminated each round; a tie eliminates no one."
       },
       "pov": {
         "name": "License to Veto",
@@ -81,12 +104,13 @@ RealitySim.registerSeason("big-brother", "bb10", {
       "hoh": {
         "name": "Alien Abduction",
         "type": "mental",
-        "desc": "Head-to-head questions about the objects abducted by aliens."
+        "desc": "Head-to-head questions about the objects the aliens abducted. Each round's winner picks the next pair, and the last player left wins."
       },
       "pov": {
         "name": "The Garden of Veto",
-        "type": "endurance",
-        "desc": "Houseguests stand in soil while water is poured over them, trying to last closest to one hour without going over."
+        "type": "mental",
+        "desc": "Dressed as flowers, houseguests stand in soil beds while water is poured on them, and step out when they think an hour has passed. The closest to an hour without going over wins.",
+        "type2": "endurance"
       }
     },
     "4": {
@@ -96,9 +120,9 @@ RealitySim.registerSeason("big-brother", "bb10", {
         "desc": "Houseguests hold a bar on a slanted wall. The last one hanging on wins."
       },
       "pov": {
-        "name": "Slap Shot",
+        "name": "Big Brother Slapshot",
         "type": "physical",
-        "desc": "Houseguests shoot pucks toward a goal. The farthest shot is out each round."
+        "desc": "Houseguests hit hockey pucks toward a goal. The puck farthest from the center each round is eliminated."
       }
     },
     "5": {
@@ -115,14 +139,14 @@ RealitySim.registerSeason("big-brother", "bb10", {
     },
     "6": {
       "hoh": {
-        "name": "Diary Room Confessionals",
+        "name": "Diary Room Confession",
         "type": "mental",
-        "desc": "Guess which evicted houseguest said each quote. A wrong guess knocks you out."
+        "desc": "Houseguests guess which evicted houseguest made each Diary Room quote. A right guess eliminates a rival; a wrong guess eliminates you."
       },
       "pov": {
         "name": "Haunted Yard",
         "type": "mental",
-        "desc": "Houseguests estimate quantities. The farthest guess is out each round."
+        "desc": "Houseguests estimate quantities and decide each round whether to stay in or fold. The closest answer scores a point; the farthest is eliminated."
       }
     },
     "7": {
@@ -134,26 +158,28 @@ RealitySim.registerSeason("big-brother", "bb10", {
       "pov": {
         "name": "One Giant Leap",
         "type": "physical",
-        "desc": "Houseguests zip-line to collect puzzle pieces. The first to finish wins."
+        "desc": "Houseguests ride a zip line to collect puzzle pieces, then build the puzzle. Heats lead to a final, and the first to finish wins.",
+        "type2": "mental"
       }
     },
     "7de": {
       "hoh": {
         "name": "Big Brother Headlines",
         "type": "mental",
-        "desc": "Pick which houseguest fits each headline. The most points after seven questions wins."
+        "desc": "Houseguests guess which housemate viewers matched to each news headline. The most points after seven questions wins."
       },
       "pov": {
-        "name": "Veto in a Haystack",
-        "type": "luck",
-        "desc": "Houseguests search barrels of hay for two medallions."
+        "name": "Veto In a Haystack",
+        "type": "physical",
+        "desc": "Houseguests dig through barrels of hay for two Veto medallions. The first to find both wins."
       }
     },
     "8": {
       "hoh": {
-        "name": "Days Go By",
+        "name": "Days Go Bye",
         "type": "physical",
-        "desc": "Houseguests guess the dates of events by rolling skee-balls. The fewest penalty days wins."
+        "desc": "Houseguests roll a skee-ball up a ramp to land on the date an event happened. Each day off is a penalty point, and the fewest points wins.",
+        "type2": "mental"
       },
       "pov": {
         "name": "Rock A Bye Veto",
@@ -170,7 +196,7 @@ RealitySim.registerSeason("big-brother", "bb10", {
       "pov": {
         "name": "Stairway to Veto",
         "type": "mental",
-        "desc": "Houseguests match facts to their housemates on a staircase."
+        "desc": "Each step of a staircase holds a fact; houseguests match every fact to the right housemate. The first to finish correctly wins."
       }
     }
   },
@@ -178,14 +204,14 @@ RealitySim.registerSeason("big-brother", "bb10", {
   competitions: {
     "finalHoh": [
       {
-        "name": "On a Wing and a Prayer",
+        "name": "On a Wing and Prayer",
         "type": "endurance",
-        "desc": "The final three stand on model airplanes. The last one still standing wins Part 1."
+        "desc": "The final three stand on top of model airplanes. The last one still standing wins Part 1."
       },
       {
-        "name": "Final HoH Round 2",
+        "name": "BB Knockout",
         "type": "physical",
-        "desc": "The two players who lost Part 1 race to knock over cardboard cutouts of the houseguests, leaving only the HoH and the final nominees standing."
+        "desc": "The two players who lost Part 1 knock over cardboard cutouts of the houseguests until only the final nominees are left standing. The fastest wins."
       },
       {
         "name": "Jury Statements",
