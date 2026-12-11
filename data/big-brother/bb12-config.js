@@ -80,7 +80,19 @@ RealitySim.registerSeason("big-brother", "bb12", {
         "title": "Have-Nots",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their food. The losers become Have-Nots for the week."
+        "desc": "The houseguests play for their food. The losers become Have-Nots for the week.",
+        "name": "Wk 1: Sweet Tooth; Wk 2: BB Stick ‘Em Up; Wk 7: The Good, the Bad, and the Ugly",
+        "names": {
+          "1": {
+            "name": "Sweet Tooth"
+          },
+          "2": {
+            "name": "BB Stick ‘Em Up"
+          },
+          "7": {
+            "name": "The Good, the Bad, and the Ugly"
+          }
+        }
       }
     }
   },
@@ -91,14 +103,16 @@ RealitySim.registerSeason("big-brother", "bb12", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Hot Dog, We Have a Wiener",
+        "name": "Hot Dog! We Have a Weiner",
         "type": "physical",
-        "desc": "Houseguests ride a giant hot dog across the yard."
+        "desc": "Teams send a rider onto a giant hot dog dragged across the backyard. The last rider still on when it crosses wins Head of Household for their team.",
+        "type2": "endurance"
       },
       "pov": {
-        "name": "Cinco de Mayonnaise",
-        "type": "mental",
-        "desc": "Houseguests dig letter tiles out of mayonnaise-filled pinatas. The longest word wins."
+        "name": "Cinco de Mayo(nnaise)",
+        "type": "physical",
+        "desc": "Houseguests break open mayonnaise-filled piñatas for letter tiles and spell the longest word they can.",
+        "type2": "mental"
       }
     },
     "2": {
@@ -108,105 +122,108 @@ RealitySim.registerSeason("big-brother", "bb12", {
         "desc": "Answer with the majority of the house or be eliminated."
       },
       "pov": {
-        "name": "Stockades",
-        "type": "endurance",
-        "desc": "Houseguests in stockades drop a briefcase when they think an hour has passed. The closest wins."
+        "name": "Big Brother Stockades",
+        "type": "mental",
+        "desc": "Locked in stockades, houseguests hold a briefcase and drop it when they think an hour has passed. The closest to an hour without going over wins.",
+        "type2": "endurance"
       }
     },
     "3": {
       "hoh": {
         "name": "Hang Ten",
         "type": "endurance",
-        "desc": "Houseguests stay on a surfboard. The last one standing wins."
+        "desc": "Houseguests balance on surfboards that slide in and out of a wall. The last one standing wins; the first five off win food, and the last four become Have-Nots."
       },
       "pov": {
         "name": "Veto of Fortune",
-        "type": "luck",
-        "desc": "A game-show wheel decides who stays in."
+        "type": "mental",
+        "desc": "Houseguests estimate quantities and decide each round whether to stay in or fold. The farthest answer each round is eliminated."
       }
     },
     "4": {
       "hoh": {
-        "name": "BB Knockout",
+        "name": "BB Knockouts",
         "type": "mental",
-        "desc": "Head-to-head trivia. Lose and you're knocked out."
+        "desc": "Head-to-head questions about earlier competitions. Each round's winner picks the next pair, and the last player standing wins."
       },
       "pov": {
-        "name": "Wizards of Pinball",
+        "name": "The Wizards of Pinball",
         "type": "physical",
-        "desc": "A giant game of pinball."
+        "desc": "Houseguests shoot a giant pinball toward the center of the field. The farthest ball each round is eliminated."
       }
     },
     "5": {
       "hoh": {
         "name": "True Colors",
         "type": "endurance",
-        "desc": "Houseguests stand on paint cans. The last one standing wins."
+        "desc": "Houseguests stand on giant paint cans holding a railing. The last one standing wins, and the first to drop becomes the week's only Have-Not."
       },
       "pov": {
-        "name": "Lovers Lane",
+        "name": "Lover's Lane",
         "type": "physical",
-        "desc": "A bowling competition."
+        "desc": "Bowling: a houseguest knocks down as many pins as they can in 45 seconds, then challenges another. The challenger is eliminated if they can't beat the score."
       }
     },
     "6": {
       "hoh": {
-        "name": "Oh What a Tangled Web",
+        "name": "Oh What A Tangled Web",
         "type": "physical",
-        "desc": "Houseguests race to untangle a web of rope."
+        "desc": "Houseguests race to untangle a rope from a web of obstacles. The first to finish wins."
       },
       "pov": {
-        "name": "Zingbot 3000",
+        "name": "Ready Set Zing!",
         "type": "mental",
-        "desc": "Houseguests solve a puzzle while Zingbot roasts them."
+        "desc": "Houseguests move back and forth along a platform to solve a puzzle set by Zingbot, who roasts them along the way. The first to solve it wins.",
+        "type2": "physical"
       }
     },
     "7": {
       "hoh": {
         "name": "Big Brother Says",
         "type": "mental",
-        "desc": "A true-or-false game of Simon Says."
+        "desc": "True-or-false questions about an earlier game of Simon Says. A wrong answer eliminates you."
       },
       "pov": {
         "name": "Big Brother Zoo",
         "type": "endurance",
-        "desc": "Houseguests take punishments to earn points."
+        "desc": "Houseguests accept punishments or prizes in exchange for Veto points. The most points wins."
       }
     },
     "7de": {
       "hoh": {
         "name": "Delivering the Goods",
         "type": "physical",
-        "desc": "Houseguests dig through packing peanuts for names."
+        "desc": "Houseguests dig through packing peanuts for the names of two particular houseguests. The first to find them wins."
       },
       "pov": {
         "name": "Before or After",
         "type": "mental",
-        "desc": "Did one event happen before or after another? Played on a staircase."
+        "desc": "Houseguests step up or down a staircase to show whether one event happened before or after another. Wrong answers are eliminated."
       }
     },
     "8": {
       "hoh": {
         "name": "Big Brother Blackjack",
-        "type": "luck",
-        "desc": "Roll balls to land closest to 21."
+        "type": "physical",
+        "desc": "Houseguests roll balls onto a grid, trying to land on two cards that add up to 21. The least successful player each round is eliminated."
       },
       "pov": {
         "name": "Otev the Broadway Clam",
         "type": "mental",
-        "desc": "Solve Otev's riddle and find the right CD."
+        "desc": "Otev sings about two houseguests, and players search for the CD named after them. The last to find it each round is eliminated.",
+        "type2": "physical"
       }
     },
     "9": {
       "hoh": {
         "name": "Big Brother Christmas",
         "type": "physical",
-        "desc": "Houseguests get ornaments through a fence."
+        "desc": "Using only their fingers through a fence, houseguests move ornaments into cups shaped like a Christmas tree. The first to finish with the star on top wins."
       },
       "pov": {
         "name": "Big Brother Marquee",
         "type": "mental",
-        "desc": "The final four's Veto: match the movie posters."
+        "desc": "Houseguests match movie posters of the evicted houseguests to two facts about each. The first to get the right order wins."
       }
     }
   },
@@ -216,7 +233,7 @@ RealitySim.registerSeason("big-brother", "bb12", {
       {
         "name": "Rumble in the Big Brother Jungle",
         "type": "endurance",
-        "desc": "The final three hang on to swings. The last one holding on wins Part 1."
+        "desc": "The final three hang on to swings that slam into a wall. The last one holding on wins Part 1."
       },
       {
         "name": "It's Alive",
@@ -226,7 +243,7 @@ RealitySim.registerSeason("big-brother", "bb12", {
       {
         "name": "Jury Statements",
         "type": "mental",
-        "desc": "The finalists finish sentences said by the jury members. The winner becomes the Final Head of Household."
+        "desc": "The finalists finish sentences said by the jury members, with a tiebreaker if needed. The winner becomes the Final Head of Household."
       }
     ]
   },
