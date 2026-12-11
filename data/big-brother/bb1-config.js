@@ -39,57 +39,59 @@ RealitySim.registerSeason("big-brother", "bb1", {
       "task": {
         "name": "Word Puzzle",
         "type": "mental",
-        "desc": "The house wagers part of its shopping budget on solving a word puzzle together."
+        "desc": "Day 2: the house solves a word puzzle that reveals where its grocery money is hidden."
       }
     },
     "2": {
       "task": {
-        "name": "Potato Clock",
-        "type": "mental",
-        "desc": "The house has to build a working clock powered by potatoes."
-      },
-      "luxury": {
-        "name": "Sumo Match",
-        "type": "physical",
-        "desc": "Houseguests suit up for a sumo match. The winner gets a massage."
+        "name": "1,000-Mile Bike Ride",
+        "type": "endurance",
+        "desc": "Day 9: taking turns, the houseguests ride a stationary bike for a combined 1,000 miles, with 50% of the weekly budget wagered."
       }
     },
     "3": {
       "task": {
-        "name": "1,000-Mile Bike Ride",
-        "type": "endurance",
-        "desc": "Taking turns, the houseguests have to ride 1,000 miles on a stationary bike."
+        "name": "Domino Logo",
+        "type": "physical",
+        "desc": "Day 20: the house sets up 12,100 dominoes in the shape of the show's logo and topples them with one push, with 20% wagered.",
+        "type2": "mental"
       }
     },
     "4": {
       "task": {
-        "name": "Domino Setup",
-        "type": "mental",
-        "desc": "The house has to set up a long chain of dominoes that falls all the way to the end."
+        "name": "Poem and Jump Rope",
+        "type": "physical",
+        "desc": "The house writes a poem about the game and keeps a jump rope going while it is recited, with 30% wagered.",
+        "type2": "mental"
       },
       "luxury": {
-        "name": "Mr. and Miss Big Brother 2000",
-        "type": "luck",
-        "desc": "The houseguests crown a Mr. and Miss Big Brother 2000. The winners get a dinner."
+        "name": "Pie Challenge",
+        "type": "endurance",
+        "desc": "The house bakes eight raspberry and eight blueberry pies, then teams race to eat theirs. The first team to finish decides how the allowance is spent."
       }
     },
     "5": {
       "task": {
-        "name": "Juggling",
+        "name": "U.S. Highways",
+        "type": "mental",
+        "desc": "The house memorizes the major U.S. highways and names routes between cities, with 20% wagered."
+      },
+      "luxury": {
+        "name": "Sumo Wrestling",
         "type": "physical",
-        "desc": "The houseguests have to learn to juggle well enough to pass the task."
+        "desc": "A sumo wrestling match for a luxury massage."
       }
     },
     "6": {
       "task": {
-        "name": "Pie-Eating Challenge",
-        "type": "endurance",
-        "desc": "Teams race to eat eight pies. The first team to finish decides how the weekly allowance is spent."
+        "name": "Juggling",
+        "type": "physical",
+        "desc": "At least one houseguest has to be juggling at all times, dropping no more than two balls, with 50% wagered."
       },
       "luxury": {
-        "name": "Trip to the Emmys",
+        "name": "Mr. and Miss Big Brother 2000",
         "type": "luck",
-        "desc": "One houseguest wins a trip to the Emmys."
+        "desc": "The house names a \"Mr. and Miss Big Brother 2000\". The winners get a dinner of their choice."
       }
     }
   },
