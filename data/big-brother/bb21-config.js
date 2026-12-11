@@ -35,7 +35,7 @@ RealitySim.registerSeason("big-brother", "bb21", {
     "jurySize": 9,
     "finalHohParts": 3,
     "doubleEvictions": [
-      11
+      10
     ]
   },
 
@@ -47,9 +47,9 @@ RealitySim.registerSeason("big-brother", "bb21", {
       "compTitle": "Banished Houseguests",
       "compSidebar": "Banished",
       "comp": {
-        "name": "Banished Battle",
+        "name": "The Search for Camp BB",
         "type": "physical",
-        "desc": "The four banished houseguests compete head-to-head. The loser is the first one out."
+        "desc": "The banished houseguests race through a dark forest back to camp. The first three back re-enter the game; the last is evicted."
       },
       "placeNote": "Banished"
     },
@@ -61,9 +61,9 @@ RealitySim.registerSeason("big-brother", "bb21", {
       "compSidebar": "Camp Comeback",
       "sidebar": "Camp Comeback",
       "comp": {
-        "name": "Camp Comeback",
+        "name": "Path to Redemption",
         "type": "physical",
-        "desc": "The houseguests in Camp Comeback compete for one spot back in the game."
+        "desc": "The Camp Comeback houseguests roll balls into a receptacle. The first to sink six within three minutes returns to the game."
       },
       "text": "The first four houseguests out have been living upstairs in Camp Comeback. Now one of them can win their way back in."
     },
@@ -130,12 +130,12 @@ RealitySim.registerSeason("big-brother", "bb21", {
       "hoh": {
         "name": "Color Wars",
         "type": "endurance",
-        "desc": "Partners balance on logs."
+        "desc": "Pairs hang on to logs suspended in the air. Falling off eliminates you; the last one on wins."
       },
       "pov": {
         "name": "Food Fight",
         "type": "physical",
-        "desc": "Catch the falling food."
+        "desc": "Players catch falling food. The most points wins."
       },
       "whack": {
         "name": "This Stinks",
@@ -152,7 +152,8 @@ RealitySim.registerSeason("big-brother", "bb21", {
       "pov": {
         "name": "Froggy Style",
         "type": "physical",
-        "desc": "Stack plastic frogs against a water clock."
+        "desc": "Players stack plastic frogs while keeping a water clock running. The most frogs wins.",
+        "type2": "endurance"
       },
       "whack": {
         "name": "For Goodness Snakes",
@@ -164,12 +165,13 @@ RealitySim.registerSeason("big-brother", "bb21", {
       "hoh": {
         "name": "Power Shot",
         "type": "physical",
-        "desc": "An arrow toss."
+        "desc": "Players throw arrows at a target. The highest-scoring ring wins."
       },
       "pov": {
         "name": "The Haunting of Kaitlyn Herman",
         "type": "mental",
-        "desc": "A puzzle."
+        "desc": "In Kaitlyn's \"Nightmare World\", players assemble the pieces of her body. The first to finish wins.",
+        "type2": "physical"
       },
       "whack": {
         "name": "Madagascar Mayhem",
@@ -181,125 +183,130 @@ RealitySim.registerSeason("big-brother", "bb21", {
       "hoh": {
         "name": "Patch Perfect",
         "type": "mental",
-        "desc": "Trivia about Big Brother merit patches."
+        "desc": "Questions about Big Brother merit patches. The first correct answer wins."
       },
       "pov": {
         "name": "Take It Off",
-        "type": "endurance",
-        "desc": "Hold a button on a jet ski."
+        "type": "physical",
+        "desc": "On a jet ski, players strip off layers while holding down buttons; letting go speeds up the clock. The fastest time wins.",
+        "type2": "endurance"
       }
     },
     "5": {
       "hoh": {
-        "name": "Pose in Ivy",
+        "name": "Pose In Ivy",
         "type": "endurance",
-        "desc": "Hold the ropes. The last one standing wins."
+        "desc": "Players hold ropes in the air. Those who fall draw chips; the last one standing wins."
       },
       "pov": {
-        "name": "Counting Sheep on BB Farm",
+        "name": "Counting Sheep",
         "type": "mental",
-        "desc": "Herd sheep that add up to a target number."
+        "desc": "Head to head, players herd numbered sheep that add up to a target number."
       }
     },
     "6": {
       "hoh": {
         "name": "Camp Expo",
         "type": "mental",
-        "desc": "True or false about pictures."
+        "desc": "Players study photos, then answer true-or-false questions. Wrong answers are eliminated."
       },
       "pov": {
-        "name": "Tossed in Space",
+        "name": "Tossed In Space",
         "type": "physical",
-        "desc": "A catapult game for the Golden Power of Veto."
+        "desc": "Players catapult objects into scoring zones; the lowest score each round takes a prize or punishment. The winner earns a Golden Power of Veto."
       }
     },
     "7": {
       "hoh": {
-        "name": "Time Me a River",
+        "name": "Time Me A River",
         "type": "mental",
-        "desc": "Paddle a canoe and stop closest to nine seconds."
+        "desc": "Players paddle a canoe across the yard, aiming to take exactly nine seconds. The closest time wins."
       },
       "pov": {
         "name": "OTEV the Paranoid Pigeon",
         "type": "mental",
-        "desc": "Slide-and-climb trivia."
+        "desc": "Players slide down, find items that match past competitions and climb back up. The last to reach the top each round is eliminated.",
+        "type2": "physical"
       },
       "temptation": {
-        "name": "America's Field Trip",
+        "name": "Egg-scape the Coop",
         "type": "physical",
-        "desc": "America picks three houseguests to compete. The winner is safe, the runner-up takes a punishment, and the loser becomes a third nominee with no replacement if vetoed."
+        "desc": "The three houseguests America picked move eggs through chicken wire and knock down boards spelling SAFE. The first to finish wins immunity."
       }
     },
     "8": {
       "hoh": {
-        "name": "Aug-toberfest",
+        "name": "Aug-Toberfest",
         "type": "physical",
-        "desc": "Get the ball out of the stein."
+        "desc": "Players slide across a slippery path to fill a stein and get the ball out. The first to do it wins."
       },
       "pov": {
         "name": "Coral Grief",
         "type": "physical",
-        "desc": "Balance the sea creatures."
+        "desc": "Players balance sea creatures on a moving structure. The first to hang all ten and ring in wins."
       }
     },
     "9": {
       "hoh": {
         "name": "Prank Shot",
         "type": "physical",
-        "desc": "Roll a ball onto a numbered plank."
+        "desc": "Players roll a ball along a narrowing plank over the numbers 1 to 50. The highest number wins, and the lowest scorers are punished."
       },
       "pov": {
-        "name": "Free the Zing",
+        "name": "Free The Zing!",
         "type": "physical",
-        "desc": "Work the levers and pulleys."
+        "desc": "Players use a lever and pulley to knock out cameras and free Zingbot. The fastest wins."
       }
     },
     "10": {
       "hoh": {
-        "name": "Hold on Fright",
+        "name": "Hold On Fright",
         "type": "endurance",
-        "desc": "Hang on to the wall."
+        "desc": "Players hang on to a wall. The last one hanging on wins."
       },
       "pov": {
         "name": "Hide and Go Veto",
-        "type": "luck",
-        "desc": ""
+        "type": "mental",
+        "desc": "Players hide life preservers, then search for each other's. The one whose preserver is never found wins."
       }
     },
     "11": {
       "hoh": {
-        "name": "On Thin Ice",
+        "name": "BB Flix & Chill",
         "type": "mental",
-        "desc": "Finish a puzzle rink and score a goal."
-      },
-      "pov": {
-        "name": "What the Bleep?",
-        "type": "mental",
-        "desc": "Guess the bleeped words."
-      }
-    },
-    "11de": {
-      "hoh": {
-        "name": "BBFlix & Chill",
-        "type": "mental",
-        "desc": ""
+        "desc": "Players work out a movie from clues and posters. The first to five points wins."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Players memorize comic covers from a zip line, then identify them. The fastest time wins.",
+        "type2": "physical"
       }
     },
+    "11de": {},
     "F4": {
       "hoh": {
         "name": "Crash and Turn",
-        "type": "physical",
-        "desc": ""
+        "type": "endurance",
+        "desc": "Players stand on a pedestal on a moving wire while a foam truck hits them. The last one standing wins."
       },
       "pov": {
         "name": "Win and You're In",
         "type": "mental",
-        "desc": ""
+        "desc": "Players match houseguests to statements over three rounds. The fastest total time wins."
+      }
+    },
+    "10de": {
+      "hoh": {
+        "name": "On Thin Ice",
+        "type": "mental",
+        "desc": "Players build a puzzle of an ice rink, then score a goal with a hockey stick. The first to finish wins.",
+        "type2": "physical"
+      },
+      "pov": {
+        "name": "What The Bleep?",
+        "type": "mental",
+        "desc": "Players choose the right word for bleeped clips of the evicted houseguests. The most points wins."
       }
     }
   },
@@ -317,7 +324,7 @@ RealitySim.registerSeason("big-brother", "bb21", {
         "desc": "The two players who lost Part 1 match pictures to Day numbers on a climbing wall. The fastest wall wins."
       },
       {
-        "name": "The Jury is Out",
+        "name": "The Jury Is Out",
         "type": "mental",
         "desc": "The finalists watch jury videos with three statements each and spot the false one. The most correct answers wins the Final Head of Household."
       }
