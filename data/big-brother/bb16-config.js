@@ -66,7 +66,7 @@ RealitySim.registerSeason("big-brother", "bb16", {
       "comp": {
         "name": "Comeback Fight",
         "type": "physical",
-        "desc": "The first four jurors battle for one spot back in the house."
+        "desc": "The four houseguests evicted most recently battle for one spot back in the house. The winner re-enters the game."
       },
       "text": "The first four jurors fight for a chance to get back into the game."
     },
@@ -91,191 +91,224 @@ RealitySim.registerSeason("big-brother", "bb16", {
       "hoh": {
         "name": "Go Fly a Kite",
         "type": "endurance",
-        "desc": ""
+        "desc": "Houseguests balance on a rotating log while keeping a kite from crushing a sand castle. The last one left wins."
       },
       "pov": {
         "name": "Miami Lice",
         "type": "mental",
-        "desc": "A spelling Veto."
+        "desc": "Houseguests spell words. The longest valid word wins."
       },
       "botb": {
         "name": "The Pouring 20s",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
-      }
+        "desc": "One partner swings to catch water in a glass and throws it to the other, who swings back to pour it into a vase of berries. The first duo to fill the vase and spill a berry wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
+      },
+      "hohGroups": [
+        {
+          "name": "Go Fly a Kite",
+          "type": "endurance",
+          "desc": "Houseguests balance on a rotating log while keeping a kite from crushing a sand castle. The last one left wins."
+        },
+        {
+          "name": "Over the Coals",
+          "type": "endurance",
+          "desc": "Houseguests hold on to a large rotating pole. The last one holding on wins."
+        }
+      ]
     },
     "2": {
       "hoh": {
         "name": "BB Rager",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests walk a balance beam carrying six kegs to the other side. The two fastest become Heads of Household."
       },
       "pov": {
         "name": "Big Brother Galaxy",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "botb": {
         "name": "We Did What?!",
         "type": "mental",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Duos find answers to questions hidden in slideshows. The first team to four points wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "3": {
       "hoh": {
         "name": "Underwater Polo",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests knock a ball down a field into slots numbered 1 to 29. The two highest scores become Heads of Household."
       },
       "pov": {
         "name": "Tumblin' Dice",
         "type": "luck",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "botb": {
         "name": "Abraca-BOB-ra",
-        "type": "mental",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "type": "physical",
+        "desc": "One partner runs across the yard to a bin of puzzle pieces while the other is raised beside a puzzle board. The first duo to finish the puzzle and hit the button wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned.",
+        "type2": "mental"
       }
     },
     "4": {
       "hoh": {
         "name": "Deviled Eggs",
         "type": "physical",
-        "desc": ""
+        "desc": "Partners pass an egg back and forth through chicken wire. The first two pairs to collect 12 eggs win."
       },
       "pov": {
         "name": "BB Cup",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests kick soccer balls with robotic legs into a numbered net. The lowest score each round is eliminated."
       },
       "botb": {
         "name": "Knight Moves",
         "type": "mental",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Each player moves like a chess knight on a giant board and may not land on a used square. The last duo still able to move wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "5": {
       "hoh": {
         "name": "Country Hits",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests face off in pairs over country music questions. Each winner picks the next pair; the last two become Heads of Household."
       },
       "botb": {
         "name": "Wedding Cake Take",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "How this competition was played is not documented in the sources reviewed. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
+      },
+      "pov": {
+        "name": "Sheriff Deputy",
+        "type": "physical",
+        "desc": "Houseguests rock their hips to make a mechanical horse gallop 60 times, then have 30 seconds to stack gold bars on a giant horseshoe."
       }
     },
     "6": {
       "hoh": {
         "name": "Getting Loopy",
-        "type": "physical",
-        "desc": ""
+        "type": "mental",
+        "desc": "True-or-false questions about looping clips of house events. Wrong answers are eliminated, with a tiebreaker at the end."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests zip-line past a wall of comic covers about the houseguests, then recreate it from a pile of possible covers. The fastest correct wall wins.",
+        "type2": "physical"
       },
       "botb": {
         "name": "Domino Effect",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Duos build a domino trail, including three punishment dominoes, that must knock down a red buzzer. The first trail to hit the buzzer wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "6de": {
       "hoh": {
-        "name": "Mathcathlon",
+        "name": "Mathcathalon",
         "type": "mental",
-        "desc": ""
+        "desc": "Math questions about house events, answered \"more\", \"less\" or \"exactly\". Wrong answers are eliminated."
       },
       "pov": {
         "name": "Best of Duck",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests race down their lane to a ball pit and bring back rubber ducks one at a time. The first to three ducks who hits the buzzer wins."
       }
     },
     "7": {
       "hoh": {
         "name": "BB Tourn-eye-ment",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "OTEV the Pissed-Off Penguin",
         "type": "mental",
-        "desc": ""
+        "desc": "A musical-chairs game around a giant penguin: when the penguin names a houseguest, players race to bring back the right drink card. The last one left wins.",
+        "type2": "physical"
       },
       "botb": {
-        "name": "Moving the Chain",
+        "name": "Thursday Night Football",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Duos move chains to roll a ball into holes ten times. The first duo to finish wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "8": {
       "hoh": {
         "name": "Dead of Household",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
-        "name": "Zingbot Reboot",
+        "name": "Fix Zingbot",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "botb": {
-        "name": "Big Black Box",
-        "type": "mental",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "name": "The Black Box",
+        "type": "physical",
+        "desc": "Houseguests search a large dark box for five bones and place them on a scoreboard. The first duo to finish wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "9": {
       "hoh": {
         "name": "Punching for Days",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests identify the dates of past Big Brother events over six rounds. The best score wins."
       },
       "pov": {
-        "name": "BBB Scorpion",
+        "name": "BBB Sting Operation",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests guess quantities of items, staying in or folding each round, to collect movie tickets. The first to three tickets wins."
       }
     },
     "10": {
       "hoh": {
         "name": "Sloppy the Snowman",
-        "type": "physical",
-        "desc": ""
+        "type": "endurance",
+        "desc": "An ice-themed endurance competition. The last one standing wins; players could drop out for a $5,000 prize."
       },
       "pov": {
-        "name": "BB Blast Inc",
+        "name": "BB Blast, Inc.",
         "type": "mental",
-        "desc": ""
+        "desc": "A memory competition. The full format is not documented in the sources reviewed."
       }
     },
     "11": {
       "hoh": {
-        "name": "Seed Saw",
+        "name": "Seed-Saw",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "BB Freakshow",
         "type": "mental",
-        "desc": ""
+        "desc": "A face-morph veto: houseguests work out which houseguests were blended into each face. The fastest correct answers win."
       }
     },
     "F4": {
       "hoh": {
         "name": "Foggy Memory",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "Stalking the Veto",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      }
+    },
+    "10de": {
+      "hoh": {
+        "name": "What The Bleep?",
+        "type": "mental",
+        "desc": "A true-or-false competition. The full format is not documented in the sources reviewed."
+      },
+      "pov": {
+        "name": "Mazed And Confused",
+        "type": "physical",
+        "type2": "mental",
+        "desc": "Houseguests work their way through a triple maze. The fastest wins."
       }
     }
   },
@@ -283,17 +316,17 @@ RealitySim.registerSeason("big-brother", "bb16", {
   competitions: {
     "finalHoh": [
       {
-        "name": "Fly High or Bye-Bye",
+        "name": "Fly High or Bye Bye",
         "type": "endurance",
         "desc": "The final three hold on to hang gliders hanging from a ledge. The last one holding on wins Part 1."
       },
       {
-        "name": "BBgypt",
+        "name": "Ancient BBgypt",
         "type": "physical",
         "desc": "The two players who lost Part 1 scale a pyramid wall to find the evicted houseguests' names and place the nominees by week."
       },
       {
-        "name": "The Scales of Just-Us",
+        "name": "Scales Of Just Us",
         "type": "mental",
         "desc": "The finalists answer questions about how the jurors completed statements. The winner becomes the Final Head of Household."
       }
