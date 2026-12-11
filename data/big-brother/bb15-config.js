@@ -126,7 +126,7 @@ RealitySim.registerSeason("big-brother", "bb15", {
         "desc": "Partners move barbecue sauce across the backyard to fill a bowl and get the ball inside. The first pair to do it wins."
       },
       "pov": {
-        "name": "In the Balance",
+        "name": "In The Balance",
         "type": "physical",
         "desc": "How this competition was played is not documented in the sources reviewed."
       }
@@ -219,7 +219,7 @@ RealitySim.registerSeason("big-brother", "bb15", {
     },
     "9": {
       "hoh": {
-        "name": "Off the Wall",
+        "name": "Off The Wall",
         "type": "physical",
         "desc": "Houseguests and the first four jurors stand on platforms catching balls thrown at them. The first houseguest to catch ten wins HoH, and the first juror to ten re-enters the game."
       },
@@ -248,7 +248,7 @@ RealitySim.registerSeason("big-brother", "bb15", {
         "desc": "Houseguests decide whether one house event happened before or after another."
       },
       "pov": {
-        "name": "Web of (F)Lies",
+        "name": "Web of Flies",
         "type": "mental",
         "desc": "How this competition was played is not documented in the sources reviewed."
       }
@@ -282,18 +282,18 @@ RealitySim.registerSeason("big-brother", "bb15", {
   competitions: {
     "finalHoh": [
       {
-        "name": "The Great E-skate",
+        "name": "The Greatest Skate",
         "type": "endurance",
         "desc": "Wearing roller skates, the final three hold a handle overhead while being spun around in a circle. The last one holding on wins Part 1."
       },
       {
-        "name": "Crab Grab",
+        "name": "Under The Sea",
         "type": "physical",
         "desc": "The two players who lost Part 1 dig up crabs printed with houseguests' faces, then climb a wall to put them in eviction order. The faster correct order wins.",
         "type2": "mental"
       },
       {
-        "name": "Jury Statements",
+        "name": "Tip The Scale",
         "type": "mental",
         "desc": "The finalists guess how the jury members answered questions. The most correct answers wins and becomes the Final Head of Household."
       }
