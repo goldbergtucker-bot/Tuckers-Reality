@@ -56,6 +56,10 @@
 .hg .line.status-out  { color: #bdbdbd; }
 .hg .line.status-win  { color: var(--active); }
 .hg .line.status-team { color: var(--link); }
+.comp-type {
+  margin: -6px auto 8px; text-align: center; font-size: 11.5px;
+  letter-spacing: .04em; text-transform: uppercase; color: #bdbdbd;
+}
 .comp-desc {
   max-width: 560px; margin: -4px auto 12px; text-align: center;
   font-weight: normal; font-size: 12.5px; line-height: 1.4; color: #f0f0f0;
