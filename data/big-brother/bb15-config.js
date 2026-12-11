@@ -69,7 +69,35 @@ RealitySim.registerSeason("big-brother", "bb15", {
         "title": "Have-Nots",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests compete for food. The losers become Have-Nots for the week."
+        "desc": "The houseguests compete for food. The losers become Have-Nots for the week.",
+        "name": "Wk 1: Cooler and The Gang; Wk 3: Scary Dairy; Wk 4: Funky Froyo; Wk 5: Unexpectedly Unforgettable; Wk 8: The Black Box",
+        "names": {
+          "1": {
+            "name": "Cooler and The Gang",
+            "type": "physical",
+            "desc": "Teams swim across the backyard for cans and stack them into a pyramid while teammates hold the stand steady. The last team becomes the Have-Nots."
+          },
+          "3": {
+            "name": "Scary Dairy",
+            "type": "physical",
+            "desc": "Teams throw buckets of sour milk to their teammates to fill a milk jug. The slowest team becomes the Have-Nots."
+          },
+          "4": {
+            "name": "Funky Froyo",
+            "type": "endurance",
+            "desc": "Houseguests are weighed, then eat as much frozen yogurt as they can. The team with the least weight gained becomes the Have-Nots."
+          },
+          "5": {
+            "name": "Unexpectedly Unforgettable",
+            "type": "mental",
+            "desc": "Teams study evidence laid out on a desk, then put it back exactly as it was. The last team to get it right becomes the Have-Nots."
+          },
+          "8": {
+            "name": "The Black Box",
+            "type": "physical",
+            "desc": "Houseguests crawl through a pitch-black box full of gags to find a key, then get out and stop the timer. The slowest become Have-Nots."
+          }
+        }
       }
     }
   },
@@ -85,76 +113,79 @@ RealitySim.registerSeason("big-brother", "bb15", {
         "desc": "Houseguests hold on to a giant popsicle while being sprayed with colored water."
       },
       "pov": {
-        "name": "Honey Pool Spelling",
-        "type": "mental",
-        "desc": "Houseguests fish blueberries out of a honey pool to spell words."
+        "name": "The American Baking Competition",
+        "type": "physical",
+        "desc": "Houseguests crawl through honey and pop blueberries to collect letters, then spell the longest word they can.",
+        "type2": "mental"
       }
     },
     "2": {
       "hoh": {
-        "name": "BBQ Relay",
+        "name": "Big Brother BBQ",
         "type": "physical",
-        "desc": "Partners race to move barbecue sauce across the yard."
+        "desc": "Partners move barbecue sauce across the backyard to fill a bowl and get the ball inside. The first pair to do it wins."
       },
       "pov": {
         "name": "In the Balance",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "3": {
       "hoh": {
         "name": "Overnight Delivery",
         "type": "mental",
-        "desc": "A true-or-false quiz about packages delivered overnight."
+        "desc": "True-or-false questions about the \"deliveries\" made in the backyard overnight. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Keeping Up with the Joneses",
         "type": "physical",
-        "desc": "Houseguests bounce on trampolines to recreate an art gallery."
+        "desc": "Houseguests bounce on a trampoline to see an art gallery over a wall, then recreate it on their side. The fastest correct copy wins.",
+        "type2": "mental"
       }
     },
     "4": {
       "hoh": {
         "name": "Big Brother Royalty",
         "type": "mental",
-        "desc": "Guess how an online poll described each houseguest."
+        "desc": "Houseguests pick which housemate fits each description, based on an online viewer poll. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Big Brother Election",
-        "type": "physical",
-        "desc": "Houseguests dig through mud for votes, with punishments along the way."
+        "type": "endurance",
+        "desc": "Houseguests dig through mud for envelopes of \"votes\". Higher-value votes come with punishments, and the most points wins.",
+        "type2": "physical"
       }
     },
     "5": {
       "hoh": {
         "name": "Roulette Me Win",
         "type": "luck",
-        "desc": "Houseguests roll a ball onto a roulette wheel."
+        "desc": "Houseguests roll a ball down a slanted strip onto a spinning roulette wheel. The highest number wins."
       },
       "pov": {
         "name": "Back In Time",
         "type": "mental",
-        "desc": "Houseguests solve a dinosaur egg puzzle."
+        "desc": "Houseguests solve a puzzle that forms a dinosaur egg. The first to finish wins."
       }
     },
     "6": {
       "hoh": {
         "name": "Bull in a China Shop",
         "type": "endurance",
-        "desc": "Houseguests walk a rolling tube while holding a china bull."
+        "desc": "Houseguests walk on a rolling tube while holding a bull hanging from a rope. When you fall, your bull crashes into a china cabinet; the last one standing wins."
       },
       "pov": {
         "name": "Frog Darts",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests toss stuffed frogs across a pond onto lily pads worth different points. The lowest score each round is eliminated."
       }
     },
     "6de": {
       "hoh": {
         "name": "Summer School",
         "type": "mental",
-        "desc": "Is the answer more or less than the number Julie gives?"
+        "desc": "Houseguests decide whether there is more or less of an item than the number Julie gives. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Nailed It",
@@ -164,52 +195,86 @@ RealitySim.registerSeason("big-brother", "bb15", {
     },
     "7": {
       "hoh": {
-        "name": "Cherry on Top",
+        "name": "Cherry On Top",
         "type": "physical",
-        "desc": "A bracket: roll a ball down a banana split onto a sundae."
+        "desc": "A tournament bracket: houseguests roll a ball down a curved banana to land on top of an ice cream sundae. The winner of each match moves on."
       },
       "pov": {
-        "name": "BBB Movie",
+        "name": "BB 'B' Movie",
         "type": "mental",
-        "desc": "Questions about movie tickets."
+        "desc": "On B-movie sets, houseguests answer how many of an item they saw, choosing each round to stay in or fold. The first to win three tickets wins."
       }
     },
     "8": {
       "hoh": {
         "name": "Way Off Broadway",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
-        "name": "Black Box",
+        "name": "OTEV the Brokenhearted Beaver",
         "type": "mental",
-        "desc": "Houseguests search a pitch-black box for a key."
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "9": {
       "hoh": {
         "name": "Off the Wall",
         "type": "physical",
-        "desc": "The first houseguest to catch ten balls becomes Head of Household."
+        "desc": "Houseguests and the first four jurors stand on platforms catching balls thrown at them. The first houseguest to catch ten wins HoH, and the first juror to ten re-enters the game."
+      },
+      "pov": {
+        "name": "Happy Zing Day",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "10": {
       "hoh": {
         "name": "Big Hopportunity",
         "type": "physical",
-        "desc": "Houseguests carry eggs through a maze."
+        "desc": "Houseguests hop through a lettered maze to a wall carrying eggs one at a time. The first to fill a dozen wins."
+      },
+      "pov": {
+        "name": "Bowlerina",
+        "type": "physical",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "F4": {
       "hoh": {
         "name": "Before or After",
         "type": "mental",
-        "desc": "Did one event happen before or after another?"
+        "desc": "Houseguests decide whether one house event happened before or after another."
       },
       "pov": {
         "name": "Web of (F)Lies",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      }
+    },
+    "10de": {
+      "hoh": {
+        "name": "Go Fetch!",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      },
+      "pov": {
+        "name": "The BB500",
+        "type": "physical",
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      }
+    },
+    "11": {
+      "hoh": {
+        "name": "Pixel This!",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      },
+      "pov": {
+        "name": "Friendly Neighborhood Veto",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     }
   },
@@ -219,17 +284,18 @@ RealitySim.registerSeason("big-brother", "bb15", {
       {
         "name": "The Great E-skate",
         "type": "endurance",
-        "desc": ""
+        "desc": "Wearing roller skates, the final three hold a handle overhead while being spun around in a circle. The last one holding on wins Part 1."
       },
       {
         "name": "Crab Grab",
         "type": "physical",
-        "desc": ""
+        "desc": "The two players who lost Part 1 dig up crabs printed with houseguests' faces, then climb a wall to put them in eviction order. The faster correct order wins.",
+        "type2": "mental"
       },
       {
         "name": "Jury Statements",
         "type": "mental",
-        "desc": "The finalists guess how the jury members finished statements about them. The winner becomes the Final Head of Household."
+        "desc": "The finalists guess how the jury members answered questions. The most correct answers wins and becomes the Final Head of Household."
       }
     ]
   },
