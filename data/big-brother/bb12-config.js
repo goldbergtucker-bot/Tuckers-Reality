@@ -208,7 +208,7 @@ RealitySim.registerSeason("big-brother", "bb12", {
         "desc": "Houseguests roll balls onto a grid, trying to land on two cards that add up to 21. The least successful player each round is eliminated."
       },
       "pov": {
-        "name": "Otev the Broadway Clam",
+        "name": "OTEV the Broadway Clam",
         "type": "mental",
         "desc": "Otev sings about two houseguests, and players search for the CD named after them. The last to find it each round is eliminated.",
         "type2": "physical"
