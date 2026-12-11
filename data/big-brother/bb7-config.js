@@ -57,7 +57,25 @@ RealitySim.registerSeason("big-brother", "bb7", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week."
+        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week.",
+        "name": "Wk 2: Slop 'Til You Drop; Wk 3: Balanced Diet; Wk 4: Food Fight; Wk 6: Big Brother Bakery; Wk 8: Birds and the Bees",
+        "names": {
+          "2": {
+            "name": "Slop 'Til You Drop"
+          },
+          "3": {
+            "name": "Balanced Diet"
+          },
+          "4": {
+            "name": "Food Fight"
+          },
+          "6": {
+            "name": "Big Brother Bakery"
+          },
+          "8": {
+            "name": "Birds and the Bees"
+          }
+        }
       }
     }
   },
@@ -70,96 +88,100 @@ RealitySim.registerSeason("big-brother", "bb7", {
       "hoh": {
         "name": "Falling Stars",
         "type": "endurance",
-        "desc": "Houseguests try to stay on their platforms while giant boulders knock them off."
+        "desc": "Houseguests stand on a spinning platform while the other group throws a giant boulder to knock them off. The groups switch, and the last player standing from each group becomes Co-Head of Household.",
+        "type2": "physical"
       },
       "pov": {
-        "name": "One Man's Trash",
+        "name": "One Man's Trash Is Another Man's Veto",
         "type": "physical",
-        "desc": "Houseguests dig through trash for symbols."
+        "desc": "Houseguests dig through trash from the first six seasons for hidden Veto symbols. The first to find six wins."
       }
     },
     "2": {
       "hoh": {
         "name": "Alison Rules",
         "type": "mental",
-        "desc": "Houseguests try to answer the way Alison would."
+        "desc": "Houseguests try to answer questions the way Alison answered them in her interview with Julie. Anyone whose answer differs is eliminated."
       },
       "pov": {
         "name": "Big Brother Golf Classic",
         "type": "physical",
-        "desc": "A round of backyard golf."
+        "desc": "Houseguests hit oversized golf balls around the backyard, earning or giving away balls depending on where they land. The last player with fewer than seven balls wins."
       }
     },
     "3": {
       "hoh": {
         "name": "Pay Attention",
         "type": "mental",
-        "desc": "A quiz about a set of photos."
+        "desc": "Houseguests study still photos from earlier competitions, then answer questions about them. Wrong answers are eliminated."
       },
       "pov": {
         "name": "How Bad Do You Want It?",
         "type": "endurance",
-        "desc": "Houseguests take on unpleasant tasks to stay in the game."
+        "desc": "Houseguests accept punishments to stay in the competition. The last one still willing wins."
       }
     },
     "4": {
       "hoh": {
         "name": "Define & Dismiss",
         "type": "mental",
-        "desc": "Pick the right definition or be dismissed."
+        "desc": "Questions about quotes and definitions posted around the house. A right answer lets you eliminate a rival; a wrong answer eliminates you."
       },
       "pov": {
         "name": "Torture Test",
-        "type": "endurance",
-        "desc": "Houseguests endure one unpleasant test after another."
+        "type": "mental",
+        "desc": "Houseguests guess Big Brother phrases read backwards. A right answer lets you hand out punishments, and the first to three correct answers wins."
       }
     },
     "5": {
       "hoh": {
-        "name": "Caught in a Web",
+        "name": "Caught In a Web",
         "type": "endurance",
-        "desc": "Houseguests hold on inside a giant web. The last one hanging on wins."
+        "desc": "Houseguests lie on a web suspended above the ground. The last one still on wins; the first five to fall each open an egg."
       },
       "pov": {
         "name": "Grave Mistakes",
-        "type": "mental",
-        "desc": "Houseguests spot the mistakes on a set of tombstones."
+        "type": "endurance",
+        "desc": "Each houseguest stands in a personal grave. Accepting punishments earns points and accepting luxuries costs points. The most points wins."
       }
     },
     "6": {
       "hoh": {
-        "name": "Ghosts of Big Brother Past",
+        "name": "The Ghosts of Big Brother Past",
         "type": "mental",
-        "desc": "Trivia about past seasons of Big Brother."
+        "desc": "Houseguests answer true-or-false questions about a séance. The last to buzz in each round is eliminated."
       },
       "pov": {
-        "name": "Anything You Can Do",
+        "name": "Anything You Can Do, I Can Do Veto",
         "type": "physical",
-        "desc": "Houseguests take turns trying to top each other's results."
+        "desc": "Houseguests bid on how quickly they can complete tasks from past seasons. Failing a task you bid on eliminates you.",
+        "type2": "mental"
       }
     },
     "6de": {
       "hoh": {
         "name": "Prom Night",
         "type": "mental",
-        "desc": "A fast quiz on prom night."
+        "desc": "Questions based on a fan poll. Each correct answer lets you step forward, and the most steps wins."
       },
       "pov": {
         "name": "Gnome Is Where the Veto Is",
-        "type": "luck",
-        "desc": "Houseguests search for the gnome hiding the Veto."
+        "type": "physical",
+        "desc": "Houseguests build a device to retrieve the keys from a gnome in the backyard. The first to finish wins.",
+        "type2": "mental"
       }
     },
     "7": {
       "hoh": {
         "name": "Revenge of the Gnomes",
         "type": "mental",
-        "desc": "The gnomes are back in a quiz about the season."
+        "desc": "Multiple-choice questions. A wrong answer gets you hit in the face with a pie by the gnomes and knocks you out."
       },
       "pov": {
-        "name": "Voo Voo Dolls",
+        "name": "Voo Doo Dolls",
         "type": "mental",
-        "desc": "Houseguests match voodoo dolls to their housemates."
+        "desc": "Houseguests hunt for voodoo dolls that match riddle descriptions of their housemates. The last to bring back a doll each round is eliminated.",
+        "type2": "physical"
       }
     },
     "8": {
@@ -178,24 +200,24 @@ RealitySim.registerSeason("big-brother", "bb7", {
       "hoh": {
         "name": "Battle of the Sexes",
         "type": "mental",
-        "desc": "A quick quiz, men against women."
+        "desc": "Houseguests decide whether each quote was said by a male or a female houseguest. Wrong answers are eliminated."
       },
       "pov": {
-        "name": "I'm Knots About You",
+        "name": "I'm Knots About Veto",
         "type": "physical",
-        "desc": "Houseguests race to untie knots."
+        "desc": "Houseguests untangle a long rope to free their Veto symbol. The first to free it wins."
       }
     },
     "9": {
       "hoh": {
         "name": "Big Brother Bowl",
-        "type": "physical",
-        "desc": "Houseguests roll for the most points."
+        "type": "mental",
+        "desc": "Houseguests guess the day each major event happened. Each day off moves them back a step, and the one closest to the end zone wins."
       },
       "pov": {
         "name": "When the Stars Align",
         "type": "mental",
-        "desc": "Houseguests line up the stars of the season in order."
+        "desc": "Houseguests solve a pattern of houseguests using clues from a puzzle. The fastest correct answer wins."
       }
     }
   },
@@ -210,7 +232,7 @@ RealitySim.registerSeason("big-brother", "bb7", {
       {
         "name": "Fly By Night",
         "type": "physical",
-        "desc": "The two players who lost Part 1 face off in a night-time challenge."
+        "desc": "The two players who lost Part 1 face off head to head."
       },
       {
         "name": "Jury Statements",
