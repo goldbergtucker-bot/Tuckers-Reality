@@ -49,7 +49,25 @@ RealitySim.registerSeason("big-brother", "bb9", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week."
+        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week.",
+        "name": "Wk 2: What a Catch!; Wk 3: Big Aspara-Guess!; Wk 4: A Little 'Fon Will 'Due' Ya!; Wk 7: To Slop or Not to Slop; Wk 8: A True Big Brother Mash",
+        "names": {
+          "2": {
+            "name": "What a Catch!"
+          },
+          "3": {
+            "name": "Big Aspara-Guess!"
+          },
+          "4": {
+            "name": "A Little 'Fon Will 'Due' Ya!"
+          },
+          "7": {
+            "name": "To Slop or Not to Slop"
+          },
+          "8": {
+            "name": "A True Big Brother Mash"
+          }
+        }
       }
     },
     "couples": {
@@ -96,7 +114,7 @@ RealitySim.registerSeason("big-brother", "bb9", {
       "powerCouple": {
         "name": "Falling For You",
         "type": "endurance",
-        "desc": "The couples' first competition. The winners become the Power Couple and immediately evict another couple."
+        "desc": "Couples hang from a zip line, one partner holding the other. The last couple still hanging on becomes the Power Couple."
       }
     },
     "returnTwist": {
@@ -115,108 +133,114 @@ RealitySim.registerSeason("big-brother", "bb9", {
       "hoh": {
         "name": "Do You Know Your Partner?",
         "type": "mental",
-        "desc": "Couples answer questions about each other's likes and dislikes."
+        "desc": "Couples answer questions about each other's likes and dislikes. The most matching answers wins."
       },
       "pov": {
         "name": "In Sickness and in Health",
         "type": "physical",
-        "desc": "Couples work together on a spinning heart."
+        "desc": "One partner holds down a button while the other spins a giant heart. The first couple to reach 300 spins without letting go wins.",
+        "type2": "endurance"
       }
     },
     "2": {
       "hoh": {
         "name": "Big Brother Democracy",
         "type": "mental",
-        "desc": "Couples answer questions about how the house voted."
+        "desc": "Couples try to match the house majority on which of two punishments or prizes it chose. The most points wins."
       },
       "pov": {
         "name": "Communication Breakdown",
-        "type": "mental",
-        "desc": "Couples connect cables and generators to power up."
+        "type": "physical",
+        "desc": "Couples dig through barrels of packing peanuts for cables, then connect their pole to a generator. The first couple to power up wins.",
+        "type2": "mental"
       }
     },
     "3": {
       "hoh": {
         "name": "Words of Love",
         "type": "mental",
-        "desc": "Trivia about love quotes."
+        "desc": "Questions about the love quotes on the house walls. Right answers let you eliminate rivals until two face off."
       },
       "pov": {
         "name": "Cupid is as Cupid Does",
         "type": "physical",
-        "desc": "Couples shoot for the target like Cupid."
+        "desc": "The men run puzzle pieces to the women, who are lifted in harnesses to assemble a puzzle. The first couple to finish wins.",
+        "type2": "mental"
       }
     },
     "4": {
       "hoh": {
         "name": "Time After Time",
         "type": "mental",
-        "desc": "True-or-false questions about the timeline of the season."
+        "desc": "True-or-false statements about whether one event happened before or after another. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Color of Veto",
         "type": "physical",
-        "desc": "A game played on a pool table."
+        "desc": "Houseguests shoot a ball with an oversized pool cue toward the center of a giant table. The farthest ball each round is eliminated."
       }
     },
     "5": {
       "hoh": {
         "name": "Big Brother Disco",
         "type": "endurance",
-        "desc": "Houseguests hang on through a disco-themed endurance challenge."
+        "desc": "Houseguests stand on spinning disco balls. The last one still standing wins."
       },
       "pov": {
         "name": "Trapped in the Cage",
         "type": "physical",
-        "desc": "Houseguests transfer blocks while trapped in a cage."
+        "desc": "Houseguests carry 500 blocks from a cage to their tube across balance beams. Dropping a block or falling off eliminates you.",
+        "type2": "endurance"
       }
     },
     "6": {
       "hoh": {
         "name": "En Garde",
-        "type": "physical",
-        "desc": "A fencing-themed competition."
+        "type": "mental",
+        "desc": "Two at a time, houseguests duel over which evicted houseguest made a Diary Room statement. Each round's winner picks the next pair."
       },
       "pov": {
         "name": "Club Evel",
         "type": "physical",
-        "desc": "Drinks, then croquet."
+        "desc": "Houseguests drink unpleasant mixtures to earn croquet shots, then play croquet with them. The highest score wins.",
+        "type2": "endurance"
       }
     },
     "7": {
       "hoh": {
         "name": "Big Brother Election",
         "type": "mental",
-        "desc": "Houseguests predict the results of the house's vote."
+        "desc": "Questions based on the results of an online viewer poll. The most correct answers wins."
       },
       "pov": {
         "name": "Big Brother Boardwalk",
-        "type": "physical",
-        "desc": "Boardwalk games for the Veto."
+        "type": "mental",
+        "desc": "Houseguests estimate quantities and decide each round whether to stay in or fold. The closest answer scores; the farthest is eliminated."
       }
     },
     "8": {
       "hoh": {
-        "name": "More... or Less",
+        "name": "More...or Less",
         "type": "mental",
-        "desc": "Houseguests guess whether the answer is more or less."
+        "desc": "For each false numerical statement, houseguests say whether the real answer is more or less. The first to seven points wins."
       },
       "pov": {
         "name": "The Rainmaker",
-        "type": "physical",
-        "desc": "Houseguests collect water to fill their container."
+        "type": "mental",
+        "desc": "Houseguests find rocks in the backyard marking when earlier events happened. The last to bring back the right answer each round is eliminated.",
+        "type2": "physical"
       }
     },
     "9": {
       "hoh": {
         "name": "Glass Houses",
         "type": "endurance",
-        "desc": "Houseguests stay inside a glass house. The last one inside wins."
+        "desc": "Houseguests hang from a bar or rope inside glass boxes suspended in the air. The last one hanging on wins."
       },
       "pov": {
         "name": "PoTV",
         "type": "mental",
-        "desc": "A Veto played on the TV screen."
+        "desc": "Houseguests use remote controls to change channels on an oversized TV until the screens form the right image. The fastest wins."
       }
     },
     "10": {
@@ -228,7 +252,7 @@ RealitySim.registerSeason("big-brother", "bb9", {
       "pov": {
         "name": "Big Brother Derby",
         "type": "mental",
-        "desc": "The final four's Veto, played as a horse race."
+        "desc": "Houseguests put the jury members' faces on headless jockeys and pin two facts to each. The first to finish correctly wins."
       }
     }
   },
@@ -243,7 +267,7 @@ RealitySim.registerSeason("big-brother", "bb9", {
       {
         "name": "Who's the Guinea Pig Now?",
         "type": "physical",
-        "desc": "The two players who lost Part 1 spin a hamster wheel strapped around their neck to roll a ball through a maze."
+        "desc": "The two players who lost Part 1 turn a hamster wheel strapped to their necks to steer a ball through a maze. The fastest wins."
       },
       {
         "name": "Jury Statements",
