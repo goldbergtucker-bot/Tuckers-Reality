@@ -66,7 +66,7 @@ RealitySim.registerSeason("big-brother", "bb17", {
       "comp": {
         "name": "Battle to Return",
         "type": "physical",
-        "desc": "The jurors battle for one spot back in the house."
+        "desc": "The jurors spin on ropes while standing on discs alongside the houseguests playing \"Dizzyland\" for HoH. The last juror standing re-enters the game."
       },
       "text": "The jurors battle for a chance to get back into the game."
     },
@@ -91,200 +91,228 @@ RealitySim.registerSeason("big-brother", "bb17", {
       "hoh": {
         "name": "Flying Tomatoes",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests stand on perches while plastic tomatoes are thrown at them. The first to catch ten, or the last one standing, wins."
       },
       "botb": {
-        "name": "Battle of the Block",
+        "name": "Du-BOB",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Pairs balance across beams to move blocks and build a tower that matches a blueprint. The first correct tower wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned.",
+        "type2": "mental"
+      },
+      "hohGroups": [
+        {
+          "name": "Flying Tomatoes",
+          "type": "physical",
+          "desc": "Houseguests stand on perches while plastic tomatoes are thrown at them. The first to catch ten, or the last one standing, wins."
+        },
+        {
+          "name": "UFOh No",
+          "type": "endurance",
+          "desc": "Houseguests hold on to poles while a harness lifts them. The last one holding on wins."
+        }
+      ],
+      "pov": {
+        "name": "Nose-a Scotia",
+        "type": "physical",
+        "type2": "mental",
+        "desc": "Houseguests dig up lettered pieces and spell the highest-scoring word they can."
       }
     },
     "2": {
       "hoh": {
         "name": "Ginger Fever",
-        "type": "physical",
-        "desc": ""
+        "type": "mental",
+        "desc": "In two groups, houseguests race to put together a puzzle. The first to finish in each group becomes Head of Household.",
+        "type2": "physical"
       },
       "pov": {
         "name": "High Maintenance",
         "type": "physical",
-        "desc": ""
+        "desc": "Head to head, houseguests race to find a missing item in the next room. The last one left wins."
       },
       "botb": {
-        "name": "Battle of the Block",
-        "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "name": "Give Me Props",
+        "type": "mental",
+        "desc": "Pairs tied together aim nine cameras to match a shot list. The first pair to line them all up wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned.",
+        "type2": "physical"
       }
     },
     "3": {
       "hoh": {
         "name": "Gronk Pong",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests throw balls into cups worth different points. The two highest scores become Heads of Household."
       },
       "pov": {
         "name": "Gronk and Roll",
-        "type": "physical",
-        "desc": ""
+        "type": "luck",
+        "desc": "Players inside giant dice race around a board game. The last one left wins."
       },
       "botb": {
-        "name": "Foam Maze",
+        "name": "Gronk's A-maze-ing Foam Party",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Players find patterned clothing and guide their partner through a foam maze. The first pair to bring out ten wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "4": {
       "hoh": {
         "name": "Bustin' Moves",
-        "type": "physical",
-        "desc": ""
+        "type": "mental",
+        "desc": "True-or-false questions about a dance routine. The last two left become Heads of Household."
       },
       "pov": {
         "name": "Saved by the Smell",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests answer questions by pouring chemicals. Wrong answers are eliminated, and the last one left wins."
       },
       "botb": {
-        "name": "Grunge BoB",
+        "name": "Grunge BOB",
         "type": "physical",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "desc": "Pairs dig through mud for keys in four zones and unlock a mannequin. The first pair to finish wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned."
       }
     },
     "5": {
       "hoh": {
         "name": "Pop Till You Drop",
-        "type": "endurance",
-        "desc": ""
+        "type": "mental",
+        "desc": "Head to head, houseguests name the past competition hinted at in a pop song. The last two left become Heads of Household."
       },
       "pov": {
         "name": "Get Nutty",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests roll an acorn back and forth on a ramp. The first to do it 250 times without dropping it wins."
       },
       "botb": {
         "name": "Splashy Headlines",
-        "type": "mental",
-        "desc": "The four nominees play in pairs. The winning pair comes off the block and dethrones the HoH who nominated them."
+        "type": "physical",
+        "desc": "Players throw paint to reveal letters spelling three names. The first to name them all wins. The winning pair comes off the block, and the Head of Household who nominated them is dethroned.",
+        "type2": "mental"
       }
     },
     "6": {
       "hoh": {
         "name": "On the Edge",
         "type": "endurance",
-        "desc": ""
+        "desc": "Houseguests stand on a perch against a moving wall. The last one left wins."
       },
       "pov": {
         "name": "Game of Throws",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests throw darts in elimination rounds. Whoever holds the medallion after five rounds wins."
       }
     },
     "7": {
       "hoh": {
         "name": "Midway Mayhem",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests skate down an icy path and carry liquid to free balls. Pulling out the Head of Household ball ends the game."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests recreate a display of comic book covers. The fastest correct copy wins.",
+        "type2": "physical"
       }
     },
     "7de": {
       "hoh": {
         "name": "Getting Loopy",
-        "type": "physical",
-        "desc": ""
+        "type": "mental",
+        "desc": "True-or-false questions about looping clips of house events. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Slippery Slope",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests roll balls into three holes in order. Shots out of order eliminate you."
       }
     },
     "8": {
       "hoh": {
         "name": "Mixed Emojis",
         "type": "mental",
-        "desc": ""
+        "desc": "A bracket: in each match, players find the emoji that answers the question. The last one standing wins."
       },
       "pov": {
         "name": "OTEV the Rockin' Roll",
         "type": "mental",
-        "desc": ""
+        "desc": "A musical-chairs game: players bring back the answer to OTEV's riddle. The last to return each round is eliminated.",
+        "type2": "physical"
       }
     },
     "9": {
       "hoh": {
-        "name": "Ready, Set, Whoa",
-        "type": "physical",
-        "desc": ""
+        "name": "Ready, Set, Woah",
+        "type": "mental",
+        "desc": "Houseguests hold down buttons until the word \"go\" appears. Letting go early, or pressing last, eliminates you.",
+        "type2": "endurance"
       },
       "pov": {
         "name": "Newly Zingle",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests work out which three houseguests make up each face on a dating app. The first to get all six wins."
       }
     },
     "10": {
       "hoh": {
         "name": "Dizzyland",
-        "type": "physical",
-        "desc": ""
+        "type": "endurance",
+        "desc": "Houseguests spin on ropes while standing on discs. The last houseguest standing becomes Head of Household."
       },
       "pov": {
         "name": "Hide and Go Veto",
-        "type": "luck",
-        "desc": ""
+        "type": "mental",
+        "desc": "Houseguests hide locked boxes, then search for each other's. The best hiding spot wins."
       }
     },
     "10de": {
       "hoh": {
         "name": "BB Road Trip",
         "type": "mental",
-        "desc": ""
+        "desc": "True-or-false questions about images from a world tour. The last one left wins."
       },
       "pov": {
         "name": "Boomerang",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests roll two balls onto a boomerang-shaped board. The highest total wins."
       }
     },
     "11": {
       "hoh": {
         "name": "Starting Lineup",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests spot the missing houseguest in a rapid series of baseball cards and put together a puzzle. The last to finish each round is eliminated.",
+        "type2": "physical"
       },
       "pov": {
         "name": "Bowlerina",
         "type": "physical",
-        "desc": ""
+        "desc": "Players spin, then bowl to knock down four pins. The last one standing wins."
       }
     },
     "12": {
       "hoh": {
         "name": "Under the Rainbow",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests roll eggs over a chicken-wire rainbow into slots. The first to place ten wins."
       },
       "pov": {
         "name": "Life in Pieces",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests build magnetic puzzles while standing on balance beams. The first to finish wins.",
+        "type2": "physical"
       }
     },
     "F4": {
       "hoh": {
-        "name": "What the Bleep?!",
+        "name": "What The Bleep?",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests judge whether Julie's guesses for the bleeped-out words are true or false. The highest score after seven clips wins."
       },
       "pov": {
         "name": "Martial Smarts",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests strike a karate partner to show the right day for each event. Two misses eliminate you.",
+        "type2": "physical"
       }
     }
   },
@@ -292,19 +320,20 @@ RealitySim.registerSeason("big-brother", "bb17", {
   competitions: {
     "finalHoh": [
       {
-        "name": "How 'Bout Them Apples?",
+        "name": "How Bout Them Apples",
         "type": "endurance",
-        "desc": "The final three hold on through a chocolate-dunked apple endurance challenge. The last one holding on wins Part 1."
+        "desc": "The final three sit on apple-shaped balls and get dunked in chocolate. The last one left wins Part 1."
       },
       {
         "name": "Colossal Crossword",
-        "type": "physical",
-        "desc": "The two players who lost Part 1 climb a wall, collect letters and complete the crossword."
+        "type": "mental",
+        "desc": "The two players who lost Part 1 climb a wall to collect letters and complete a giant crossword. The faster correct finish wins.",
+        "type2": "physical"
       },
       {
-        "name": "Scales of Just-Us",
+        "name": "Scales Of Just Us",
         "type": "mental",
-        "desc": "The finalists answer questions about how the jurors completed statements. The winner becomes the Final Head of Household."
+        "desc": "The finalists answer questions about how the jurors completed statements. The most points after eight questions wins."
       }
     ]
   },
