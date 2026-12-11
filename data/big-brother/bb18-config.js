@@ -179,7 +179,7 @@ RealitySim.registerSeason("big-brother", "bb18", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Hit The Road",
+        "name": "Hit The Road Part 3",
         "type": "physical",
         "desc": "The third part of Night 1's Hit The Road: players race to fill holes with coconuts, and the last to finish is evicted. The winning team then picks its Head of Household."
       },
