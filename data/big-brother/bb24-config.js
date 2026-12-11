@@ -207,7 +207,7 @@ RealitySim.registerSeason("big-brother", "bb24", {
           "desc": "A variation of \"Stay or Fold\" played inside the house: players estimate answers and choose each round to stay in or fold."
         },
         {
-          "name": "Lunch Is Served",
+          "name": "Lunch is Served",
           "type": "physical",
           "desc": "Dyre Fest's Power of Veto competition: move 50 styrofoam containers."
         }
