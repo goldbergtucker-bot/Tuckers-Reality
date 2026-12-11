@@ -253,12 +253,14 @@
       var c = own.length ? own[i % own.length] : null;
       if (!c) { var d = comps[kind] || comps.hoh; c = d[i % d.length]; }
       if (typeof c === 'string') c = { name: c, type: rng.pick(['physical', 'mental', 'endurance', 'luck']) };
-      return { name: c.name, type: c.type || 'mental', desc: c.desc || '' };
+      return { name: c.name, type: c.type || 'mental', type2: c.type2 || null, desc: c.desc || '' };
     }
     function compete(players, comp) {
       var t = comp.type in { physical: 1, mental: 1, endurance: 1 } ? comp.type : null;
+      // hybrid competitions: the primary skill counts for 65%, the secondary skill for 35%
+      var t2 = t && comp.type2 && comp.type2 !== t && comp.type2 in { physical: 1, mental: 1, endurance: 1 } ? comp.type2 : null;
       var scored = players.map(function (h) {
-        var s = t ? h.skill[t] * 0.7 + rng() * 0.75 : rng();
+        var s = t ? (t2 ? h.skill[t] * 0.65 + h.skill[t2] * 0.35 : h.skill[t]) * 0.7 + rng() * 0.75 : rng();
         return { h: h, s: s };
       });
       scored.sort(function (a, b) { return b.s - a.s; });
@@ -383,11 +385,16 @@
       return stage || weekSpecs[isDE ? weekNo + (deSuffix || 'de') : String(weekNo)] || {};
     }
     function compFrom(s, kind) {
-      if (s && s.name) return { name: s.name, type: s.type || 'mental', desc: s.desc || '' };
+      if (s && s.name) return { name: s.name, type: s.type || 'mental', type2: s.type2 || null, desc: s.desc || '' };
       return nextComp(kind);
     }
+    function compCategory(c) { // e.g. "Physical" or "Mental / Physical"
+      var cap = function (x) { return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; };
+      if (!c || !c.type) return '';
+      return cap(c.type) + (c.type2 && c.type2 !== c.type ? ' / ' + cap(c.type2) : '');
+    }
     function compEvent(o) { // BrantSteele-style competition page
-      return push({ type: o.type, sidebar: o.sidebar, title: o.title, subtitle: o.comp.name, desc: o.comp.desc || '',
+      return push({ type: o.type, sidebar: o.sidebar, title: o.title, subtitle: o.comp.name, desc: o.comp.desc || '', compType: compCategory(o.comp),
         groups: o.groups, text: o.text || [] });
     }
     if (sp.lateEntry && who(sp.lateEntry.name) && who(sp.lateEntry.partner)) {
@@ -517,10 +524,11 @@
           text: txt.concat(w.punishmentText ? [w.punishmentText] : []) });
         return;
       }
-      var comp = { name: w.compName || 'Food Competition', type: 'luck', desc: w.desc || '' };
+      var wkName = (w.names || {})[weekNo];   // the real food competition for this week, when known
+      var comp = { name: (wkName && wkName.name) || w.compName || 'Food Competition', type: (wkName && wkName.type) || 'luck', desc: (wkName && wkName.desc) || w.desc || '' };
       var losers = compete(pool, comp).slice(-count);
       lastHaveNots = losers;
-      push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots', desc: w.desc || '',
+      push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: wkName ? wkName.name : (w.title || 'Have-Nots'), desc: comp.desc, compType: wkName ? compCategory(comp) : '',
         groups: [{ hgs: losers.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
         text: [RS.esc(list(losers)) + (losers.length === 1 ? ' loses' : ' lose') + ' the food competition' + (w.punishment ? ' and ' + (losers.length === 1 ? 'is ' : 'are ') + w.punishment : '') + ' this week.'] });
     }
@@ -819,7 +827,7 @@
       if (!coachPhase()) return;
       var coaches = hgs.filter(function (h) { return h.isCoach && h.hidden; });
       if (coaches.length < 2) return;
-      var comp = compFrom(sp.coaches.comp, 'hoh');
+      var comp = compFrom((sp.coaches.compsByWeek || {})[weekNo] || sp.coaches.comp, 'hoh');
       var w = compete(coaches, comp)[0];
       var team = coachTeamOf(w), players = (team.players || []).map(function (n) { return who(n); }).filter(function (h) { return h && h.active && h !== hoh; });
       var text = [RS.esc(dn(w)) + ' wins the Coaches\' Competition!'], groups = [{ hgs: [card(w, [], { bare: true })] }];
@@ -1381,6 +1389,16 @@
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
+      // Two groups, two Head of Household competitions (BB16/BB17 premieres): each group's winner is a Head of Household
+      var hohGroupPages = null;
+      if (!isDE && spec.hohGroups && spec.hohGroups.length === 2 && sp.botb && weekNo <= sp.botb.weeks && eligible.length >= 4) {
+        var gPool = rng.shuffle(eligible.slice());
+        var half = Math.ceil(gPool.length / 2), gA = gPool.slice(0, half), gB = gPool.slice(half);
+        var cA = compFrom(spec.hohGroups[0], 'hoh'), cB = compFrom(spec.hohGroups[1], 'hoh');
+        var rA = compete(gA, cA), rB = compete(gB, cB);
+        hohRank = [rA[0], rB[0]].concat(rA.slice(1), rB.slice(1));
+        hohGroupPages = [[cA, gA, rA[0]], [cB, gB, rB[0]]];
+      }
       var appleHolder = null;
       if (goldenApple && !isDE && weekNo === 1) {
         appleHolder = rng.pick(eligible.filter(function (h) { return noWinHoh.indexOf(h) < 0; }));
@@ -1396,7 +1414,12 @@
       var botbOn = !isDE && sp.botb && weekNo <= sp.botb.weeks && hohRank.length >= 2 && act.length >= 8;
       var hoh2 = botbOn ? hohRank[1] : null;
       if (hoh2) hoh2.stats.hoh++;
-      compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
+      if (hohGroupPages && hoh2) hohGroupPages.forEach(function (gp, gi) {
+        compEvent({ type: 'hoh', sidebar: 'HoH Competition ' + (gi + 1), title: 'Head of Household Competition (Group ' + (gi + 1) + ')', comp: gp[0],
+          groups: [{ label: 'Group ' + (gi + 1), hgs: gp[1].map(function (h) { return card(h, [], { gray: h !== gp[2] }); }) }, { hgs: [card(gp[2], [], { bare: true })] }],
+          text: [RS.esc(dn(gp[2])) + ' wins and becomes one of this week\'s Heads of Household!'] });
+      });
+      else compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
         groups: [{ hgs: [card(hoh, [], { bare: true })].concat(hoh2 ? [card(hoh2, [], { bare: true })] : []) }],
         text: [hoh2 ? RS.esc(dn(hoh)) + ' and ' + RS.esc(dn(hoh2)) + ' are this week\'s Heads of Household!' : RS.esc(dn(hoh)) + ' wins the Head of Household competition!'] });
       if (!isDE) runTwists('hoh');
