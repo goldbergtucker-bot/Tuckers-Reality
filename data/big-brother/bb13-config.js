@@ -83,7 +83,7 @@ RealitySim.registerSeason("big-brother", "bb13", {
       "compSidebar": "Return Competition",
       "sidebar": "Returning Houseguest",
       "comp": {
-        "name": "Re-Entry Competition",
+        "name": "That's How We Roll",
         "type": "physical",
         "desc": "The evictees race to complete a set of 14 multicolored balls named after the original houseguests. The fastest time re-enters the game."
       },
@@ -131,7 +131,7 @@ RealitySim.registerSeason("big-brother", "bb13", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Going Bananas",
+        "name": "Going Banana's",
         "type": "endurance",
         "desc": "Houseguests hold on to a giant banana while being sprayed with chocolate and whipped cream. The last one holding on wins."
       },
