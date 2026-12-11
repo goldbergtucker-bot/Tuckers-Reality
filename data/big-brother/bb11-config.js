@@ -101,7 +101,19 @@ RealitySim.registerSeason("big-brother", "bb11", {
         "title": "Have-Nots",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their food. The losers become Have-Nots for the week."
+        "desc": "The houseguests play for their food. The losers become Have-Nots for the week.",
+        "name": "Wk 1: Big Brother Rave; Wk 3: Backyard Bash; Wk 6: Chaosserole",
+        "names": {
+          "1": {
+            "name": "Big Brother Rave"
+          },
+          "3": {
+            "name": "Backyard Bash"
+          },
+          "6": {
+            "name": "Chaosserole"
+          }
+        }
       }
     }
   },
@@ -119,26 +131,26 @@ RealitySim.registerSeason("big-brother", "bb11", {
       "pov": {
         "name": "Pop Goes the Veto!",
         "type": "physical",
-        "desc": "Houseguests pop giant pimples for letter tiles. The longest word wins."
+        "desc": "Houseguests pop pimples on a giant face to collect letter tiles. The longest correctly spelled word wins."
       }
     },
     "2": {
       "hoh": {
         "name": "Most Likely To...",
         "type": "mental",
-        "desc": "Guess which clique fits each scenario."
+        "desc": "Houseguests guess which clique viewers picked for each scenario. A right answer eliminates a rival; a wrong answer eliminates you."
       },
       "pov": {
-        "name": "Big Brother Mint",
+        "name": "The Big Brother Mint",
         "type": "mental",
-        "desc": "Houseguests make exact change. The farthest off is out each round."
+        "desc": "Houseguests have two minutes to make exact change for an amount. The one farthest off is eliminated each round."
       }
     },
     "3": {
       "hoh": {
         "name": "Buzzworthy",
         "type": "physical",
-        "desc": "Land a ball closest to the center of a honeycomb."
+        "desc": "Houseguests launch a ball toward honeycomb-shaped buckets. The ball closest to the center wins."
       },
       "pov": {
         "name": "When Pigs Fly",
@@ -150,67 +162,69 @@ RealitySim.registerSeason("big-brother", "bb11", {
       "hoh": {
         "name": "Big Brother Graduation",
         "type": "endurance",
-        "desc": "Houseguests stay on a giant graduation cap while foam diplomas fly at them."
+        "desc": "Houseguests sit on giant graduation caps while foam diplomas swing at them. The last one still on their cap wins."
       },
       "pov": {
         "name": "Vini Vidi Veto",
         "type": "mental",
-        "desc": "Estimate quantities, then decide whether to stay in or fold."
+        "desc": "Houseguests estimate quantities and decide each round whether to stay in or fold. The farthest answer is eliminated."
       }
     },
     "5": {
       "hoh": {
-        "name": "Say What?",
+        "name": "Say What",
         "type": "mental",
-        "desc": "True-or-false questions about fan messages."
+        "desc": "True-or-false questions about messages sent in by fans. Each wrong answer eliminates someone."
       },
       "pov": {
-        "name": "BB Farm",
+        "name": "BB Farms",
         "type": "physical",
-        "desc": "The first to get twelve eggs through a fence wins."
+        "desc": "Houseguests reach through a fence to move twelve eggs to the other side. The first to finish wins."
       }
     },
     "6": {
       "hoh": {
-        "name": "BB Invitational Golf Tournament",
+        "name": "Hit the Road",
+        "type": "mental",
+        "desc": "Head-to-head questions about past competitions. Each round's winner picks the next pair, and the last player left wins."
+      },
+      "pov": false
+    },
+    "7": {
+      "hoh": {
+        "name": "HOH Invitational Golf Tournament",
         "type": "physical",
-        "desc": "Houseguests putt for the cup. A miss means a spin of the wheel, and the highest number is out."
+        "desc": "Houseguests putt toward a hole. Missed balls roll onto a wheel of numbers, and the highest number each round is eliminated."
       },
       "pov": {
         "name": "Before or After",
         "type": "mental",
-        "desc": "Did one event happen before or after another? A wrong answer means elimination."
-      }
-    },
-    "7": {
-      "hoh": {
-        "name": "Can Do",
-        "type": "physical",
-        "desc": "Houseguests race to drop 24 cans into tubes."
-      },
-      "pov": {
-        "name": "Otev the Ape",
-        "type": "mental",
-        "desc": "Solve Otev's riddle and find the banana."
+        "desc": "Houseguests decide whether one house event happened before or after another. Wrong answers are eliminated."
       }
     },
     "8": {
       "hoh": {
-        "name": "The S'more, the Merrier",
+        "name": "Can Do",
         "type": "physical",
-        "desc": "Houseguests carry hot chocolate across the yard to fill their jar."
+        "desc": "Houseguests drop aluminum cans into a plastic tube. The first to fit 24 cans wins."
       },
       "pov": {
-        "name": "Morphomatic",
+        "name": "Let's Get Bananas",
         "type": "mental",
-        "desc": "Spot the two houseguests whose faces make up each alien face."
+        "desc": "Otev the ape poses riddles, and houseguests search bananas labeled with evicted players' names for the answer. The slowest or wrong player each round is eliminated.",
+        "type2": "physical"
       }
     },
     "9": {
       "hoh": {
-        "name": "Hit the Road",
+        "name": "The S'More the Merrier",
+        "type": "physical",
+        "desc": "Houseguests carry cups of hot chocolate across the backyard to fill a jar. The first to fill it and grab the ball inside wins."
+      },
+      "pov": {
+        "name": "Blast Off",
         "type": "mental",
-        "desc": "Head-to-head trivia."
+        "desc": "Houseguests work out which two houseguests' faces make up each alien face. The fastest correct answers win."
       }
     },
     "F4": {
@@ -222,7 +236,7 @@ RealitySim.registerSeason("big-brother", "bb11", {
       "pov": {
         "name": "There Ain't No Party Like a Veto Block Party",
         "type": "mental",
-        "desc": "The final four's Veto: match names to blocks. The fastest time wins."
+        "desc": "Houseguests match name blocks to twenty clues. The fastest to finish correctly wins."
       }
     }
   },
@@ -237,12 +251,12 @@ RealitySim.registerSeason("big-brother", "bb11", {
       {
         "name": "Heads Will Roll",
         "type": "mental",
-        "desc": "The two players who lost Part 1 put the season's HoH winners in order of their reigns in under two minutes."
+        "desc": "The two players who lost Part 1 drop balls bearing past Heads of Household into numbered holes in the order they reigned. The most correct wins."
       },
       {
         "name": "Jury Statements",
         "type": "mental",
-        "desc": "The finalists guess how the jury members finished their statements. The winner becomes the Final Head of Household."
+        "desc": "The finalists guess how the jury members finished statements, choosing A or B. The winner becomes the Final Head of Household."
       }
     ]
   },
