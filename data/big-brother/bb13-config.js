@@ -83,9 +83,9 @@ RealitySim.registerSeason("big-brother", "bb13", {
       "compSidebar": "Return Competition",
       "sidebar": "Returning Houseguest",
       "comp": {
-        "name": "That's How We Roll",
+        "name": "Re-Entry Competition",
         "type": "physical",
-        "desc": "Two evicted houseguests race to collect a full set of 14 colored balls. The first to finish returns to the house."
+        "desc": "The evictees race to complete a set of 14 multicolored balls named after the original houseguests. The fastest time re-enters the game."
       },
       "text": "America voted for one evicted houseguest to battle the most recent evictee for a spot back in the house."
     },
@@ -104,7 +104,23 @@ RealitySim.registerSeason("big-brother", "bb13", {
         "title": "Have-Nots",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests compete for food. The losers become Have-Nots for the week."
+        "desc": "The houseguests compete for food. The losers become Have-Nots for the week.",
+        "name": "Wk 1: Cows On The Moon; Wk 2: March Of The Ants; Wk 5: Call Your Own Shots",
+        "names": {
+          "1": {
+            "name": "Cows On The Moon",
+            "type": "physical",
+            "desc": "Teams jump into a milk crater and squeeze milk into jugs. The first two teams to fill six jugs are safe, and the rest become Have-Nots."
+          },
+          "2": {
+            "name": "March Of The Ants",
+            "type": "physical",
+            "desc": "Duos crawl through an obstacle course in ant costumes carrying crumbs of food. The first duo to finish picks the Have-Nots."
+          },
+          "5": {
+            "name": "Call Your Own Shots"
+          }
+        }
       }
     }
   },
@@ -120,33 +136,35 @@ RealitySim.registerSeason("big-brother", "bb13", {
         "desc": "Houseguests hold on to a giant banana while being sprayed with chocolate and whipped cream. The last one holding on wins."
       },
       "pov": {
-        "name": "Faster Than a Speeding Veto",
+        "name": "Faster Than A Speeding Veto",
         "type": "physical",
-        "desc": "One partner is lifted on a zipline while the other solves a puzzle."
+        "desc": "One partner is lifted on a zip line while the other solves a puzzle. The first duo to finish wins.",
+        "type2": "mental"
       }
     },
     "2": {
       "hoh": {
-        "name": "The Big Brother Open",
+        "name": "Big Brother Open",
         "type": "physical",
-        "desc": "Houseguests putt for a hole-in-one. The closest shot wins."
+        "desc": "Houseguests take one putt each. The ball that stops closest to a hole-in-one wins."
       },
       "pov": {
         "name": "Big Brother Candystore",
         "type": "physical",
-        "desc": "Houseguests chew gum and shape a Veto symbol on a balance beam."
+        "desc": "Houseguests chew gum and shape it into a Veto symbol while walking a balance beam. The first to finish wins."
       }
     },
     "3": {
       "hoh": {
         "name": "Big Brother Online",
         "type": "mental",
-        "desc": "Answer questions about how viewers responded online. A wrong answer knocks you out."
+        "desc": "Questions about how viewers saw the houseguests online. A wrong answer eliminates you; the last one left wins."
       },
       "pov": {
         "name": "Hot Legs",
-        "type": "mental",
-        "desc": "Houseguests pull letters out of a giant leg to spell the longest word."
+        "type": "physical",
+        "desc": "Houseguests pull lettered hairs from a giant model leg and spell words. The longest correctly spelled word wins.",
+        "type2": "mental"
       }
     },
     "4": {
@@ -158,14 +176,14 @@ RealitySim.registerSeason("big-brother", "bb13", {
       "pov": {
         "name": "Time's Up",
         "type": "mental",
-        "desc": "Houseguests guess how long a task will take, then try to finish it in that time."
+        "desc": "Houseguests write down how fast they can finish a task. The slowest estimate has to finish it in that time or be eliminated."
       }
     },
     "5": {
       "hoh": {
         "name": "Check Mate",
         "type": "mental",
-        "desc": "Head-to-head questions about the evicted houseguests."
+        "desc": "Head-to-head questions about the evicted houseguests. Each round's winner picks the next pair, and the last player left wins."
       },
       "pov": {
         "name": "Big Brother Odyssey",
@@ -177,57 +195,84 @@ RealitySim.registerSeason("big-brother", "bb13", {
       "hoh": {
         "name": "Count on America",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "Big Brother Cornhole",
         "type": "physical",
-        "desc": ""
+        "desc": "A cornhole game: houseguests toss bean bags at boards. The full scoring is not documented in the sources reviewed."
       }
     },
     "7": {
       "hoh": {
         "name": "All Washed Up",
         "type": "physical",
-        "desc": "Houseguests carry liquid detergent across a slippery yard to free a ping-pong ball."
+        "desc": "Houseguests carry liquid detergent across a slippery yard in small cups to float a ping-pong ball out of a container. The first to grab it wins."
+      },
+      "pov": {
+        "name": "Bride of Zingbot",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "7de": {
       "hoh": {
         "name": "Before or After",
         "type": "mental",
-        "desc": "Did one event happen before or after another?"
+        "desc": "Houseguests decide whether one house event happened before or after another. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Clowning Around",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "8": {
       "hoh": {
-        "name": "Snake-Eyes",
+        "name": "Snake Eyes",
         "type": "luck",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      },
+      "pov": {
+        "name": "Duo Do Over",
+        "type": "physical",
+        "desc": "A replay of an earlier duo competition from this season. The details are not documented in the sources reviewed."
       }
     },
     "9": {
       "hoh": {
         "name": "Rollin' in the Dough",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      },
+      "pov": {
+        "name": "OTEV the Sweet-Toothed Shark",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "F4": {
       "hoh": {
         "name": "Big Brother Fortune Teller",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "Big Brother Jukebox",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      }
+    },
+    "10": {
+      "hoh": {
+        "name": "Extra Week Head of Household",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
+      },
+      "pov": {
+        "name": "Extra Week Power of Veto",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
       }
     }
   },
@@ -240,9 +285,9 @@ RealitySim.registerSeason("big-brother", "bb13", {
         "desc": "The final three hang on inside a giant mixer. The last one holding on wins Part 1."
       },
       {
-        "name": "Final HoH Part 2",
+        "name": "Underwater Maze",
         "type": "physical",
-        "desc": "The two players who lost Part 1 face off in an underwater challenge."
+        "desc": "The two players who lost Part 1 face off in an underwater challenge. The details are not documented in the sources reviewed."
       },
       {
         "name": "Jury Statements",
