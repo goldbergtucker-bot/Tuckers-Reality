@@ -184,7 +184,7 @@ RealitySim.registerSeason("big-brother", "bb14", {
     },
     "4": {
       "hoh": {
-        "name": "Walk the Plank",
+        "name": "Walk The Plank",
         "type": "endurance",
         "desc": "Houseguests hold on to a bar while standing on a plank. Falling off eliminates you; it lasted nearly four hours."
       },
@@ -201,7 +201,7 @@ RealitySim.registerSeason("big-brother", "bb14", {
         "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
-        "name": "Birth of Zingbot",
+        "name": "Son of Zingbot",
         "type": "mental",
         "desc": "How this competition was played is not documented in the sources reviewed."
       }
@@ -213,7 +213,7 @@ RealitySim.registerSeason("big-brother", "bb14", {
         "desc": "Houseguests race to fill a Head of Household jug with liquid and release its cork. The first to do it wins; two other jugs hold safety and a cash prize."
       },
       "pov": {
-        "name": "The Candy Counter",
+        "name": "Candy Counter",
         "type": "mental",
         "desc": "How this competition was played is not documented in the sources reviewed."
       }
@@ -225,7 +225,7 @@ RealitySim.registerSeason("big-brother", "bb14", {
         "desc": "Houseguests decide whether one house event happened before or after another. Wrong answers are eliminated."
       },
       "pov": {
-        "name": "Somewhere Over the Veto",
+        "name": "Somewhere Over The Veto",
         "type": "mental",
         "desc": "How this competition was played is not documented in the sources reviewed."
       }
@@ -261,7 +261,7 @@ RealitySim.registerSeason("big-brother", "bb14", {
         "desc": "A quiz decided by a tiebreaker question between the last three players. The full format is not documented in the sources reviewed."
       },
       "pov": {
-        "name": "Swimming with Sharks",
+        "name": "Swimming With Sharks",
         "type": "physical",
         "desc": "How this competition was played is not documented in the sources reviewed."
       }
@@ -307,7 +307,7 @@ RealitySim.registerSeason("big-brother", "bb14", {
   competitions: {
     "finalHoh": [
       {
-        "name": "Hook, Line, and Sinker",
+        "name": "Hook, Line and Sinker",
         "type": "endurance",
         "desc": "An endurance competition modeled on BB10's \"King of the Jungle\": the final three hang on to ropes. The last one holding on wins Part 1."
       },
