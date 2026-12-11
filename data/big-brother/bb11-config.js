@@ -129,14 +129,14 @@ RealitySim.registerSeason("big-brother", "bb11", {
         "desc": "Houseguests hang on in oversized underwear hooked to a giant toilet seat. The last one holding on wins."
       },
       "pov": {
-        "name": "Pop Goes the Veto!",
+        "name": "Pop Goes the Veto",
         "type": "physical",
         "desc": "Houseguests pop pimples on a giant face to collect letter tiles. The longest correctly spelled word wins."
       }
     },
     "2": {
       "hoh": {
-        "name": "Most Likely To...",
+        "name": "Most Likely To…",
         "type": "mental",
         "desc": "Houseguests guess which clique viewers picked for each scenario. A right answer eliminates a rival; a wrong answer eliminates you."
       },
@@ -234,7 +234,7 @@ RealitySim.registerSeason("big-brother", "bb11", {
         "desc": "True-or-false questions about the season."
       },
       "pov": {
-        "name": "There Ain't No Party Like a Veto Block Party",
+        "name": "Veto Block Party",
         "type": "mental",
         "desc": "Houseguests match name blocks to twenty clues. The fastest to finish correctly wins."
       }
