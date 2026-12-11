@@ -50,7 +50,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "sidebar": "Power App",
           "title": "BB App Store",
           "reentry": {
-            "name": "Outside The House",
+            "name": "Outside the House",
             "type": "mental",
             "desc": "The evictee has two and a half minutes to take apart a life-sized puzzle of themselves and rebuild it on the other side of the house."
           },
@@ -149,7 +149,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
           "desc": "One group races to grab one of seven hidden folders. Whoever finds the \"escape and play\" folder advances to the final round."
         },
         {
-          "name": "HouseGuest CAPTCHA",
+          "name": "Title Unknown",
           "type": "physical",
           "desc": "The other group collects falling block letters. The first to spell \"HouseGuest\" advances to the final round.",
           "type2": "mental"
@@ -286,7 +286,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
         "desc": "Players roll a ball back and forth; eliminated players take swappable prizes or punishments until one is left."
       },
       "hacker": {
-        "name": "Crack The Code",
+        "name": "Crack the Code",
         "type": "mental",
         "desc": "Players unscramble Big Brother words over seven rounds. The most points wins the Hacker power."
       }
