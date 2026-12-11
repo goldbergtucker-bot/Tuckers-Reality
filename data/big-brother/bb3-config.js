@@ -41,7 +41,37 @@ RealitySim.registerSeason("big-brother", "bb3", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week.",
+        "name": "Wk 2: Architectural Digestion; Wk 3: Gastronomic Batik; Wk 4: I Can Eat Anything Better Than You; Wk 5: Ballast; Wk 6: Whirlwind Booth; Wk 7: Making the Donuts; Wk 8: Sweet Surprise; Wk 9: Dinner Party From Hell; Wk 10: Squeeze Play",
+        "names": {
+          "2": {
+            "name": "Architectural Digestion"
+          },
+          "3": {
+            "name": "Gastronomic Batik"
+          },
+          "4": {
+            "name": "I Can Eat Anything Better Than You"
+          },
+          "5": {
+            "name": "Ballast"
+          },
+          "6": {
+            "name": "Whirlwind Booth"
+          },
+          "7": {
+            "name": "Making the Donuts"
+          },
+          "8": {
+            "name": "Sweet Surprise"
+          },
+          "9": {
+            "name": "Dinner Party From Hell"
+          },
+          "10": {
+            "name": "Squeeze Play"
+          }
+        }
       }
     },
     "returnTwist": {
@@ -52,8 +82,8 @@ RealitySim.registerSeason("big-brother", "bb3", {
       "compSidebar": "Return Competition",
       "comp": {
         "name": "Back in the Game",
-        "type": "physical",
-        "desc": "The first four evicted houseguests compete for a chance to re-enter the house."
+        "type": "endurance",
+        "desc": "The first four evictees each say how much they would give up to get back in the house. The two who agree to give up the most go to a house vote, and the winner re-enters the game."
       },
       "text": "Four evicted houseguests have one chance to get back into the game."
     }
@@ -65,81 +95,86 @@ RealitySim.registerSeason("big-brother", "bb3", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Wheel of First Impressions",
+        "name": "Wheel Of First Impressions",
         "type": "luck",
-        "desc": "Houseguests pick which of two housemates fits a description, then a spin of the wheel knocks players out."
+        "desc": "Houseguests pick which of their housemates best fit descriptions, and a spin of the wheel decides who must eliminate one of their picks. The last houseguest standing wins."
       },
       "pov": {
         "name": "Saving Face",
         "type": "physical",
-        "desc": "Houseguests throw balls at cutouts of their housemates' faces."
+        "desc": "Houseguests shoot balls at cardboard cutouts of their housemates. Three hits eliminate that houseguest's cutout, and the last houseguest standing wins the Silver Power of Veto."
       }
     },
     "2": {
       "hoh": {
         "name": "In the House",
         "type": "mental",
-        "desc": "Houseguests match items to the rooms of the house."
+        "desc": "For each item, houseguests pick up the symbol of the room it came from. Wrong answers are eliminated."
       },
       "pov": {
         "name": "An Offer You Can't Refuse",
         "type": "luck",
-        "desc": "Houseguests trade sealed boxes, hoping to end up holding the Veto."
+        "desc": "Houseguests trade sealed boxes back and forth. Whoever is holding the box with the Veto at the end wins it."
       }
     },
     "3": {
       "hoh": {
         "name": "One Step Beyond",
         "type": "mental",
-        "desc": "A blindfolded true-or-false quiz. Wrong answers are eliminated."
+        "desc": "Blindfolded houseguests answer true-or-false questions by raising a paddle. Wrong answers are eliminated, and a tiebreaker decides the winner."
       },
       "pov": {
         "name": "Pool Sharks",
         "type": "physical",
-        "desc": "Houseguests knock balls printed with their housemates' faces into a pool."
+        "desc": "Houseguests knock balls printed with their housemates' faces into the pockets of an oversized pool table. Knocking in a ball eliminates that houseguest; the last one left wins."
       }
     },
     "4": {
       "hoh": {
         "name": "Face Off",
         "type": "mental",
-        "desc": "An elimination quiz about the house. A wrong answer knocks you out."
+        "desc": "Houseguests use paddles to answer questions about the evicted houseguests. A wrong answer eliminates you, and a tiebreaker decides the winner."
       },
       "pov": {
         "name": "Turnover",
         "type": "mental",
-        "desc": "Houseguests step from square to square until they have no legal move left."
+        "desc": "Houseguests take turns stepping onto squares, which flip over behind them. A player with no legal move left is eliminated, and the last one standing wins."
       }
     },
     "5": {
       "hoh": {
         "name": "Gutter Ball",
         "type": "physical",
-        "desc": "Houseguests roll a ball down a long runway, trying to stop it as close to the end as possible."
+        "desc": "Houseguests roll balls down a long runway. Any ball that rolls off the runway eliminates its owner, and the ball that stops closest to the end wins."
       },
       "pov": {
         "name": "Clockwork",
         "type": "mental",
-        "desc": "Houseguests put snapshots of the season's events in the right order."
+        "desc": "Houseguests put snapshots of past house events in the right order. Only a perfect order lets you advance, and the fastest perfect order wins."
       }
     },
     "6": {
       "pov": {
-        "name": "Slippery Proposition",
+        "name": "A Slippery Proposition",
         "type": "physical",
-        "desc": "Houseguests slide on their stomachs down a slick track, trying to stop closest to the line."
+        "desc": "Houseguests slide on their stomachs down a slick track toward a line. Crossing the line eliminates you, and the closest to the line without crossing wins."
+      },
+      "hoh": {
+        "name": "HouseGuest Soup",
+        "type": "endurance",
+        "desc": "Houseguests sit in a tub of dirty water. Standing up, leaving the tub or falling asleep eliminates you, and the last houseguest left wins."
       }
     },
     "7": {
       "hoh": {
         "name": "Who Said It?",
         "type": "mental",
-        "desc": "Houseguests match quotes to the evicted houseguests who said them."
+        "desc": "Houseguests match quotes to the evicted houseguests who said them. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Gnome Drop",
         "type": "mental",
-        "desc": "Correct answers let houseguests cut the ropes holding their rivals' gnomes."
+        "desc": "Each houseguest has a painted gnome hanging by a rope. Answering a multiple-choice question correctly lets you cut a rope; the last houseguest whose gnome is still hanging wins."
       }
     },
     "8": {
@@ -151,19 +186,19 @@ RealitySim.registerSeason("big-brother", "bb3", {
       "pov": {
         "name": "Big Brother Charm School",
         "type": "physical",
-        "desc": "Houseguests race through an obstacle course while balancing the Veto."
+        "desc": "Houseguests race through an obstacle course while balancing the Veto on their heads. The fastest time wins."
       }
     },
     "9": {
       "hoh": {
-        "name": "Freeze Frame",
+        "name": "Freezeframe",
         "type": "mental",
-        "desc": "Houseguests watch clips from the season and predict what happens next."
+        "desc": "Houseguests watch clips of past house events, frozen before the end, and choose what happened next. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Laser Labyrinth",
         "type": "physical",
-        "desc": "The first Golden Power of Veto. Houseguests cross a maze of lasers while stepping on the faces of evicted houseguests. This Veto can be used on its holder.",
+        "desc": "The first Golden Power of Veto. Houseguests cross a floor criss-crossed by lasers; touching a beam costs you. The best run wins.",
         "golden": true
       }
     },
@@ -171,7 +206,7 @@ RealitySim.registerSeason("big-brother", "bb3", {
       "hoh": {
         "name": "...And Then There Were Four",
         "type": "mental",
-        "desc": "The final four guess numbers about each other. The closest answer wins."
+        "desc": "The final four answer number-based questions about each other. The closest answers score, and the most points wins."
       },
       "pov": false
     }
