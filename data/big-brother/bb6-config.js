@@ -46,7 +46,24 @@ RealitySim.registerSeason("big-brother", "bb6", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week.",
+        "name": "Wk 2: Snack Shack from Hell; Wk 3: Will Spell for Food; Wk 4: Matching the Munchies; Wk 5: Conveyer Belch",
+        "names": {
+          "2": {
+            "name": "Snack Shack from Hell"
+          },
+          "3": {
+            "name": "Will Spell for Food"
+          },
+          "4": {
+            "name": "Matching the Munchies",
+            "type": "mental",
+            "desc": "Houseguests match the names of food items to fill in the blanks of a situation. Each right match wins food for one day of the week."
+          },
+          "5": {
+            "name": "Conveyer Belch"
+          }
+        }
       }
     },
     "returnTwist": {
@@ -67,74 +84,74 @@ RealitySim.registerSeason("big-brother", "bb6", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Surfboard Endurance",
+        "name": "Wipe Out",
         "type": "endurance",
-        "desc": "Houseguests balance on surfboards. The last one standing becomes the first Head of Household."
+        "desc": "Teammates stand on a surfboard, and anyone who steps off is out. The last team still on the board wins, and its last member standing becomes Head of Household."
       },
       "pov": {
         "name": "Rec-Tangled",
         "type": "physical",
-        "desc": "Houseguests work through a tangled course to reach the Veto."
+        "desc": "Teams of two untangle a Veto symbol from knotted string and hang it on a pole. The first to finish wins."
       }
     },
     "2": {
       "hoh": {
         "name": "Fast & Easy",
         "type": "mental",
-        "desc": "A fast-paced quiz."
+        "desc": "A fast quiz: answering wrong, or answering last, eliminates you."
       },
       "pov": {
         "name": "High and Dry",
         "type": "physical",
-        "desc": "Houseguests try to stay high and dry."
+        "desc": "Head to head, houseguests ride a zip line carrying cups of water to fill a box. The first to float the ball out of the box wins."
       }
     },
     "3": {
       "hoh": {
         "name": "Majority Rules",
         "type": "mental",
-        "desc": "Answer with the majority of the house or be eliminated."
+        "desc": "Houseguests try to answer with the majority of the house. Anyone in the minority is eliminated, with a tiebreaker round at the end."
       },
       "pov": {
         "name": "Knight Moves",
         "type": "mental",
-        "desc": "Houseguests move across a giant board like chess knights."
+        "desc": "Houseguests move in L-shaped steps like chess knights across a life-size chessboard. A player with no move left is out; the last one standing wins."
       }
     },
     "4": {
       "hoh": {
         "name": "Power Roller",
         "type": "physical",
-        "desc": "Houseguests roll a ball toward a target."
+        "desc": "Houseguests roll balls down a strip, aiming for the last hole. Dropping into a side hole eliminates you."
       },
       "pov": {
         "name": "Couch Potato",
-        "type": "endurance",
-        "desc": "Houseguests stay on the couch as long as they can."
+        "type": "physical",
+        "desc": "Houseguests throw tennis balls at a television to change its channel and land on the right show."
       }
     },
     "5": {
       "hoh": {
         "name": "Eliminator",
         "type": "mental",
-        "desc": "A quiz where correct answers let you eliminate your rivals."
+        "desc": "Houseguests buzz in to answer questions about house events. A correct answer lets you eliminate a rival."
       },
       "pov": {
-        "name": "A Lotta Pinata",
-        "type": "physical",
-        "desc": "Houseguests bash pinatas to find what's inside."
+        "name": "A Lotta Piñata",
+        "type": "luck",
+        "desc": "Houseguests drop candy into piñatas bearing each player's name. The piñata with the most candy without going over twenty wins."
       }
     },
     "6": {
       "hoh": {
         "name": "Pressure Cooker",
         "type": "endurance",
-        "desc": "Houseguests keep their hand on a button. The last one holding on wins."
+        "desc": "Houseguests keep a hand on a button inside a glass box. It lasts over 14 hours; eliminated players pick a reward or punishment box."
       },
       "pov": {
         "name": "Coast for the Most",
         "type": "physical",
-        "desc": "Houseguests push a cart up a ramp and let it coast as far as they can."
+        "desc": "Houseguests throw coasters printed with evicted houseguests' faces onto a layered platform, scoring points for the right landings. The most points wins."
       }
     },
     "7": {
@@ -146,55 +163,56 @@ RealitySim.registerSeason("big-brother", "bb6", {
       "pov": {
         "name": "Goal For It",
         "type": "physical",
-        "desc": "A hockey-themed shootout."
+        "desc": "A hockey-themed veto: houseguests shoot pucks into a set of goals, and the fastest time wins."
       }
     },
     "7de": {
       "hoh": {
         "name": "On the House",
         "type": "mental",
-        "desc": "A fast quiz about the house."
+        "desc": "Houseguests answer questions about items in the house. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Get Your Pairings Straight",
         "type": "mental",
-        "desc": "Houseguests match pairs as fast as they can."
+        "desc": "Houseguests match pictures of houseguests to their secret partners. The fastest correct matches win."
       }
     },
     "8": {
       "hoh": {
-        "name": "High/Low",
+        "name": "High, Low",
         "type": "mental",
-        "desc": "Houseguests guess whether each answer is higher or lower."
+        "desc": "Houseguests step up or down a staircase to show whether a number is higher or lower than the true answer. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Playing Dirty",
         "type": "physical",
-        "desc": "Houseguests dig through mud for keys that open the safes."
+        "desc": "Houseguests dig through mud for keys that unlock Veto symbols. The first to unlock three wins; a fourth symbol opens a safe in the house."
       }
     },
     "9": {
       "hoh": {
         "name": "Playing It Straight",
-        "type": "mental",
-        "desc": "Houseguests answer questions about the season."
+        "type": "physical",
+        "desc": "Houseguests roll a bowling ball down a long lane. The ball that rolls farthest without falling off wins."
       },
       "pov": {
         "name": "Roll Me a Veto",
-        "type": "luck",
-        "desc": "A game of rolling dice."
+        "type": "mental",
+        "desc": "Hosted by Holly King: houseguests wager on whether they can answer questions about past events. The highest total wins.",
+        "type2": "luck"
       }
     },
     "9de": {
       "hoh": {
         "name": "Magnetic Attraction",
         "type": "mental",
-        "desc": "A quiz played on a magnetic board."
+        "desc": "Houseguests answer questions about past comments by sliding magnets to one side of a board. Wrong answers are eliminated."
       },
       "pov": {
-        "name": "Morph-O-Matic",
+        "name": "Morph 'O' Matic",
         "type": "mental",
-        "desc": "Houseguests work out which two houseguests' faces are blended into each picture."
+        "desc": "Houseguests work out which three houseguests were blended into each picture. The fastest correct answers win."
       }
     },
     "10": {
@@ -204,9 +222,9 @@ RealitySim.registerSeason("big-brother", "bb6", {
         "desc": "Did one event happen before or after another?"
       },
       "pov": {
-        "name": "Missing Link",
+        "name": "The Missing Link",
         "type": "mental",
-        "desc": "The final four's Veto: link the missing pieces of the season."
+        "desc": "Houseguests build a chain of evicted houseguests' faces from clues that each have more than one possible answer. The fastest correct chain wins."
       }
     }
   },
@@ -216,7 +234,7 @@ RealitySim.registerSeason("big-brother", "bb6", {
       {
         "name": "The Key to Being Safe",
         "type": "endurance",
-        "desc": "The final three balance on a giant combination dial while holding a key over their heads. Let go or step off and you're out."
+        "desc": "The final three balance on a giant dial while holding a key overhead. Dropping the key or stepping off eliminates you."
       },
       {
         "name": "Pad-Locked",
@@ -226,7 +244,7 @@ RealitySim.registerSeason("big-brother", "bb6", {
       {
         "name": "Jury Statements",
         "type": "mental",
-        "desc": "The finalists guess how the evicted houseguests finished sentences about them. The winner becomes the Final Head of Household."
+        "desc": "The finalists guess how the evicted houseguests finished sentences about them, with a tiebreaker if needed. The winner becomes the Final Head of Household."
       }
     ]
   },
