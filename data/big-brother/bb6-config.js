@@ -173,7 +173,7 @@ RealitySim.registerSeason("big-brother", "bb6", {
         "desc": "Houseguests answer questions about items in the house. Wrong answers are eliminated."
       },
       "pov": {
-        "name": "Get Your Pairings Straight",
+        "name": "Get Your Pairings",
         "type": "mental",
         "desc": "Houseguests match pictures of houseguests to their secret partners. The fastest correct matches win."
       }
