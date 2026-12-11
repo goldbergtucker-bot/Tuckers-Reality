@@ -45,7 +45,28 @@ RealitySim.registerSeason("big-brother", "bb5", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week.",
+        "name": "Wk 1: Hungry Hungry Helix; Wk 2: Catapoultry; Wk 3: Alphabet Soup; Wk 5: Fast Times and Custard Pie; Wk 6: Backyard Burger Bonanza; Wk 7: Smoothies from Hell",
+        "names": {
+          "1": {
+            "name": "Hungry Hungry Helix"
+          },
+          "2": {
+            "name": "Catapoultry"
+          },
+          "3": {
+            "name": "Alphabet Soup"
+          },
+          "5": {
+            "name": "Fast Times and Custard Pie"
+          },
+          "6": {
+            "name": "Backyard Burger Bonanza"
+          },
+          "7": {
+            "name": "Smoothies from Hell"
+          }
+        }
       }
     },
     "lateEntry": {
@@ -67,13 +88,14 @@ RealitySim.registerSeason("big-brother", "bb5", {
     "1": {
       "hoh": {
         "name": "Treadmills of Terror",
-        "type": "endurance",
-        "desc": "Houseguests answer questions while walking on treadmills. A wrong answer knocks you out."
+        "type": "mental",
+        "desc": "Houseguests answer questions while their partners walk on treadmills that speed up with every miss. Pairs drop out until one is left, and a tiebreaker question decides the Head of Household.",
+        "type2": "endurance"
       },
       "pov": {
         "name": "Flaringo Toss",
         "type": "physical",
-        "desc": "A head-to-head ring-toss duel on plastic flamingos."
+        "desc": "Houseguests toss hula hoops at a flamingo, scoring points by where they land. A player who can't match a challenger's score is eliminated."
       }
     },
     "2": {
@@ -90,26 +112,26 @@ RealitySim.registerSeason("big-brother", "bb5", {
     },
     "3": {
       "hoh": {
-        "name": "High/Low",
+        "name": "High, Low",
         "type": "mental",
-        "desc": "Houseguests step up or down a staircase depending on whether the answer is higher or lower."
+        "desc": "Houseguests step up or down a staircase to show whether a stated number is higher or lower than the true answer. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Bluff Me a Veto",
         "type": "mental",
-        "desc": "Houseguests bet on whether their opponents are telling the truth about questionnaire answers."
+        "desc": "Houseguests read questionnaire answers that may be true or bluffed, and the others bet chips on whether each is true. The most chips after two rounds wins."
       }
     },
     "4": {
       "hoh": {
         "name": "I Have a Secret",
         "type": "endurance",
-        "desc": "Houseguests hold a finger on a button for as long as they can. This one lasted nearly nine hours."
+        "desc": "Houseguests hold a finger on a button over the mouth of a life-size cutout while new rules are added. The last one holding on, after nearly nine hours, wins."
       },
       "pov": {
-        "name": "This Little Piggy",
+        "name": "This Little Piggy Won the Veto",
         "type": "luck",
-        "desc": "Houseguests drop chips into piggy banks, trying to get closest to 20 without going over."
+        "desc": "Houseguests drop ten chips among six ceramic pigs. The pig closest to 20 chips without going over decides the winner."
       }
     },
     "5": {
@@ -128,7 +150,7 @@ RealitySim.registerSeason("big-brother", "bb5", {
       "hoh": {
         "name": "The Puck Stops Here",
         "type": "physical",
-        "desc": "Shuffleboard: slide your puck closest to the blue spot."
+        "desc": "Houseguests launch a shuffleboard puck with rubber bands toward a blue target. The closest puck wins."
       },
       "pov": {
         "name": "A Very Veto Christmas",
@@ -143,21 +165,21 @@ RealitySim.registerSeason("big-brother", "bb5", {
         "desc": "Houseguests identify which evicted houseguest made each statement. The last one standing wins."
       },
       "pov": {
-        "name": "Mug Shot",
+        "name": "Morph 'O' Matic",
         "type": "mental",
-        "desc": "Houseguests identify the three faces blended into each of six pictures."
+        "desc": "Houseguests work out which three houseguests' faces were blended into each of six pictures. The fastest correct answers win."
       }
     },
     "8": {
       "hoh": {
         "name": "Putting for Power",
         "type": "physical",
-        "desc": "A round of mini golf, then the most putts sunk in 60 seconds."
+        "desc": "Houseguests putt in groups on an uphill course. The finalists then have 60 seconds to sink as many balls as they can, and the most wins."
       },
       "pov": {
         "name": "Ice Ice Veto",
         "type": "physical",
-        "desc": "Houseguests free a medallion from a block of ice."
+        "desc": "Houseguests use a water gun and a toolbox to free the Veto medallion from a block of ice. The first to free it wins."
       }
     },
     "9": {
@@ -180,8 +202,9 @@ RealitySim.registerSeason("big-brother", "bb5", {
       },
       "pov": {
         "name": "Caged",
-        "type": "mental",
-        "desc": "Houseguests build a device to unlock their cage."
+        "type": "physical",
+        "desc": "Houseguests build a device to reach the keys that unlock a cage holding the Veto. The first one out wins.",
+        "type2": "mental"
       }
     },
     "10": {
@@ -193,7 +216,8 @@ RealitySim.registerSeason("big-brother", "bb5", {
       "pov": {
         "name": "Socket to Me",
         "type": "mental",
-        "desc": "Houseguests link the season's Power of Veto winners in order. The fastest time wins."
+        "desc": "Houseguests wire together boxes showing the season's Heads of Household, nominees and Veto winners in the right order. The fastest correct chain wins.",
+        "type2": "physical"
       }
     }
   },
@@ -208,12 +232,12 @@ RealitySim.registerSeason("big-brother", "bb5", {
       {
         "name": "Twisted Twosomes",
         "type": "mental",
-        "desc": "The two players who lost Part 1 face off in a puzzle about pairs of houseguests."
+        "desc": "The two players who lost Part 1 face off head to head."
       },
       {
         "name": "Encore Presentation",
         "type": "mental",
-        "desc": "The finalists answer questions about the jury members. The winner becomes the Final Head of Household."
+        "desc": "The two finalists face off head to head. The winner becomes the Final Head of Household."
       }
     ]
   },
