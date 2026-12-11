@@ -157,183 +157,201 @@ RealitySim.registerSeason("big-brother", "bb19", {
       "hoh": {
         "name": "Hangs in the Balance",
         "type": "physical",
-        "desc": "A team competition: retrieve apples while keeping your balance."
+        "desc": "Teams swing on ropes to grab apples, then the last two teams send one player each to balance apples on a tree. The last one standing wins."
       },
       "pov": {
         "name": "Fin to Win",
         "type": "physical",
-        "desc": ""
+        "desc": "Players drain water timers and stack starfish on shelves. The most starfish wins."
       }
     },
     "2": {
       "hoh": {
         "name": "Sugar Shot",
         "type": "physical",
-        "desc": "Toss a ball for tickets."
+        "desc": "Players collect tickets from falling candy, then use them to shoot balls at a board. The first to hit the center heart wins."
       },
       "pov": {
         "name": "Path of Least Resistance",
-        "type": "physical",
-        "desc": "A timed maze."
+        "type": "mental",
+        "desc": "Players move through five rooms answering questions; right answers open faster paths. The fastest finish wins.",
+        "type2": "physical"
       }
     },
     "3": {
       "hoh": {
         "name": "Space Cadets",
         "type": "endurance",
-        "desc": "Keep your balance on a foothold."
+        "desc": "Players hold handles to stay on the side of a space station. The last one standing wins."
       },
       "pov": {
         "name": "Temple of Temptation",
         "type": "physical",
-        "desc": "A race for points, with temptations along the way."
+        "desc": "Players walk a suspended beam to hit a statue for points; falling resets the count. The first to 50 wins."
       }
     },
     "4": {
       "hoh": {
-        "name": "What's the Hold Up?",
+        "name": "What's The Hold Up",
         "type": "endurance",
-        "desc": "Keep a disk balanced."
+        "desc": "Players balance red traffic discs on boards with sticks. Dropping your disc eliminates you."
       },
       "pov": {
         "name": "BB Juicy Blast",
         "type": "mental",
-        "desc": "A sequence-memory challenge."
+        "desc": "Players watch sequences of smoothie ingredients, then answer questions about them. Wrong answers are eliminated."
       }
     },
     "5": {
       "hoh": {
-        "name": "Inked and Evicted",
+        "name": "Inked & Evicted",
         "type": "mental",
-        "desc": "A quiz about the evicted houseguests."
+        "desc": "Questions about photos of the evicted houseguests. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Under the Weather",
         "type": "mental",
-        "desc": "Read a teleprompter through a storm."
+        "desc": "Standing in a simulated storm, players fill in blanks with evicted houseguests' names before the teleprompter scrolls past."
       },
       "temptation": {
         "name": "Bowlerina",
         "type": "physical",
-        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
+        "desc": "Players spin 15 times to earn bowling time, then knock down four pins. The fastest wins immunity and the slowest becomes a third nominee."
       }
     },
     "6": {
       "hoh": {
         "name": "Gravestone Golf",
         "type": "physical",
-        "desc": "Putt for the highest-scoring slot."
+        "desc": "Players putt eyeballs down a course. The highest-numbered slot wins."
       },
       "pov": {
         "name": "OTEV the Possessed Piglet",
         "type": "mental",
-        "desc": ""
+        "desc": "Players find shoes with the right number and return to kneel on stumps; there is one stump fewer than players, so the last back is eliminated.",
+        "type2": "physical"
       },
       "temptation": {
         "name": "Strangest Things",
         "type": "physical",
-        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
+        "desc": "Players search a blacked-out house for items matching scrambled phrases. The fastest wins immunity and the slowest becomes a third nominee.",
+        "type2": "mental"
       }
     },
     "7": {
       "hoh": {
         "name": "Hocus Focus",
         "type": "mental",
-        "desc": "A magic-themed quiz."
+        "desc": "Questions about magic performances. Wrong answers are eliminated."
       },
       "pov": {
-        "name": "BB Adventure Tour",
+        "name": "BB Adventure Tours",
         "type": "physical",
-        "desc": "An arrow game."
+        "desc": "Players shoot arrows at a numbered map. The lowest score each round is eliminated, and the last player holding the Veto wins."
       },
       "temptation": {
         "name": "Where Were You?",
-        "type": "physical",
-        "desc": "The optional Temptation Competition. The winner is safe for the week, and whoever finishes last becomes a third nominee."
+        "type": "mental",
+        "desc": "When a sound plays, players stand on the spot of the house blueprint where they were at the time. The most points wins immunity and the fewest becomes a third nominee."
       }
     },
     "7de": {
       "hoh": {
         "name": "Let It Slide",
         "type": "physical",
-        "desc": "A game of shuffleboard."
+        "desc": "Head-to-head shuffleboard: the disc closest to the edge without falling off wins each match."
       },
       "pov": {
-        "name": "Kenya-Solve It",
+        "name": "Kenya Solve It",
         "type": "mental",
-        "desc": "A set of puzzles."
+        "desc": "Players solve three puzzles in a row. The first to finish and buzz in wins."
       }
     },
     "8": {
       "hoh": {
-        "name": "Tales from Decrypt",
+        "name": "Tales From Decrypt",
         "type": "mental",
-        "desc": "A decryption bracket."
+        "desc": "A bracket of head-to-head matches decrypting messages. The last player standing wins."
       },
       "pov": {
         "name": "Home Zing Home",
         "type": "physical",
-        "desc": "A pouring race."
+        "desc": "Players pour water down slippery lanes into bowls. The first to fill the big bowl and grab the ball wins."
       }
     },
     "9": {
       "hoh": {
-        "name": "Everyone's a Wiener",
-        "type": "physical",
-        "desc": "Climb a stack of hot dog buns."
+        "name": "Everyone's A Wiener",
+        "type": "endurance",
+        "desc": "Players brace themselves with handholds and footholds inside a giant hot dog bun. The last one standing wins."
       },
       "pov": {
         "name": "Hide and Go Veto",
-        "type": "luck",
-        "desc": ""
+        "type": "mental",
+        "desc": "Players hide locked Veto cards, then search for each other's. The best-hidden card wins."
       }
     },
     "10": {
       "hoh": {
-        "name": "Ready, Set, Whoa",
+        "name": "Ready, Set, Woah!",
         "type": "physical",
-        "desc": "A race to the button."
+        "desc": "Players hold down buttons until \"go\" appears, then sprint to hit an open button. The last to hit one is eliminated."
       },
       "pov": {
-        "name": "Punch Slap Kick",
-        "type": "physical",
-        "desc": ""
+        "name": "Punch, Slap, Kick",
+        "type": "mental",
+        "desc": "Players take punches, slaps and kicks and answer questions for points over six rounds, with a tiebreaker if needed.",
+        "type2": "endurance"
       }
     },
     "10de": {
       "hoh": {
         "name": "Fake News",
         "type": "mental",
-        "desc": "True or false: are the headlines real?"
+        "desc": "Players decide whether headlines read aloud are real or fake. The most points after seven questions wins."
       },
       "pov": {
         "name": "Lime Drop",
         "type": "physical",
-        "desc": ""
+        "desc": "Players race down lanes, find limes in a ball pit and drop four into a tube before hitting their button."
       }
     },
     "11": {
       "hoh": {
         "name": "The Revengers",
         "type": "mental",
-        "desc": "A quiz about movie trailers."
+        "desc": "Players identify characters from a movie trailer and place them in front. The most points after seven questions wins."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Players zip-line past comic covers, then recreate them on a computer while ignoring decoys. The fastest wins.",
+        "type2": "physical"
       }
     },
     "F4": {
       "hoh": {
-        "name": "What the Bleep?",
+        "name": "What The Bleep?",
         "type": "mental",
-        "desc": "Guess the censored words in each clip."
+        "desc": "Players judge whether Julie's guesses for the bleeped-out words are true or false. The most points after seven questions wins."
       },
       "pov": {
         "name": "Back to the Veto",
         "type": "mental",
-        "desc": "Guess the day of each event on a time machine."
+        "desc": "Players dial in the right day for events in the season. Three strikes eliminate you."
+      }
+    },
+    "F5": {
+      "hoh": {
+        "name": "The Revengers",
+        "type": "mental",
+        "desc": "Players identify characters from a movie trailer and place them in front. The most points after seven questions wins."
+      },
+      "pov": {
+        "name": "BB Comics",
+        "type": "mental",
+        "type2": "physical",
+        "desc": "Players zip-line past comic covers, then recreate them on a computer while ignoring decoys. The fastest wins."
       }
     }
   },
@@ -348,10 +366,10 @@ RealitySim.registerSeason("big-brother", "bb19", {
       {
         "name": "Knock 'Em Down",
         "type": "mental",
-        "desc": "The two players who lost Part 1 read scrolls and knock down the houseguests who don't fit each clue. The fastest time wins."
+        "desc": "The two players who lost Part 1 read clues on scrolls and knock down the houseguests who don't fit. The faster correct finish wins."
       },
       {
-        "name": "Scales of Just-Us",
+        "name": "The Scales Of Just Us",
         "type": "mental",
         "desc": "The finalists guess how the jurors completed statements. The most points after eight questions wins the Final Head of Household."
       }
