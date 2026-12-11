@@ -88,7 +88,24 @@ RealitySim.registerSeason("big-brother", "bb14", {
       },
       "resetSidebar": "The Reset",
       "resetTitle": "The Reset",
-      "resetText": "Game reset! America has voted to let the coaches play. The coaches join the game as regular houseguests, and the teams are no more."
+      "resetText": "Game reset! America has voted to let the coaches play. The coaches join the game as regular houseguests, and the teams are no more.",
+      "compsByWeek": {
+        "1": {
+          "name": "Big Brother Derby",
+          "type": "luck",
+          "desc": "The first coaches-only competition. How it was played is not documented in the sources reviewed."
+        },
+        "2": {
+          "name": "Phat Stacks",
+          "type": "physical",
+          "desc": "A coaches-only competition. How it was played is not documented in the sources reviewed."
+        },
+        "3": {
+          "name": "Feel The Burn",
+          "type": "endurance",
+          "desc": "In the Big Brother gym, the coaches do as many repetitions of an exercise as they can. The coach with the fewest each round is out and opens a locker that may hold a prize."
+        }
+      }
     },
     "pandora": {
       "F8": {
@@ -113,7 +130,13 @@ RealitySim.registerSeason("big-brother", "bb14", {
         "title": "Have-Nots",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests compete for food. The losers become Have-Nots for the week."
+        "desc": "The houseguests compete for food. The losers become Have-Nots for the week.",
+        "name": "Wk 5: Ex-Squeeze Me?",
+        "names": {
+          "5": {
+            "name": "Ex-Squeeze Me?"
+          }
+        }
       }
     }
   },
@@ -124,14 +147,14 @@ RealitySim.registerSeason("big-brother", "bb14", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "First HoH",
+        "name": "Teddy Bear Madness",
         "type": "physical",
-        "desc": "Houseguests jump across moving mattresses to grab life-sized teddy bears."
+        "desc": "Teammates jump across moving mattresses to grab life-sized teddy bears, with one substitution allowed after 20 minutes. The winning team's coach picks the first Head of Household, and the last team faces the Night 1 eviction."
       },
       "pov": {
         "name": "Loose Change",
         "type": "mental",
-        "desc": ""
+        "desc": "Houseguests hunt for coin props (dollars, quarters and nickels) and throw them into a machine. The first to reach exactly $1.30 wins."
       }
     },
     "2": {
@@ -142,118 +165,141 @@ RealitySim.registerSeason("big-brother", "bb14", {
       },
       "pov": {
         "name": "Memory Chip",
-        "type": "mental",
-        "desc": ""
+        "type": "physical",
+        "desc": "Dressed as salsa chips, houseguests dive into pools of salsa for menu item names, then put them in the right order on their menu. The most correct in the fastest time wins.",
+        "type2": "mental"
       }
     },
     "3": {
       "hoh": {
         "name": "On Thin Ice",
         "type": "physical",
-        "desc": "Houseguests shoot balls into scoring slots on an ice rink."
+        "desc": "Houseguests shoot balls down an ice rink into slots, each worth a different score. The highest score wins."
       },
       "pov": {
         "name": "The Juggler",
         "type": "physical",
-        "desc": ""
+        "desc": "Houseguests keep two balls rolling back and forth on two ramps at the same time. Dropping a ball eliminates you; the last one left wins."
       }
     },
     "4": {
       "hoh": {
         "name": "Walk the Plank",
         "type": "endurance",
-        "desc": "Houseguests hold on to a bar while standing on a plank. The last one holding on wins."
+        "desc": "Houseguests hold on to a bar while standing on a plank. Falling off eliminates you; it lasted nearly four hours."
       },
       "pov": {
         "name": "Field of Veto",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "5": {
       "hoh": {
-        "name": "Battle of the Bands",
+        "name": "Big Brother Battle of the Bands",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "Birth of Zingbot",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "6": {
       "hoh": {
         "name": "Swamped",
         "type": "physical",
-        "desc": "Houseguests race to fill a jug."
+        "desc": "Houseguests race to fill a Head of Household jug with liquid and release its cork. The first to do it wins; two other jugs hold safety and a cash prize."
       },
       "pov": {
         "name": "The Candy Counter",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "6de": {
       "hoh": {
         "name": "Before or After",
         "type": "mental",
-        "desc": "Did one event happen before or after another?"
+        "desc": "Houseguests decide whether one house event happened before or after another. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Somewhere Over the Veto",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "7": {
       "pov": {
         "name": "Draw Something",
         "type": "mental",
-        "desc": ""
+        "desc": "A competition based on the drawing-and-guessing app Draw Something: players guess what is being drawn. The full scoring is not documented in the sources reviewed."
+      },
+      "hoh": {
+        "name": "Pull Some Strings",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "8": {
       "hoh": {
         "name": "Soak Up the Sun",
         "type": "endurance",
-        "desc": "Houseguests hold on to a rope in an endurance challenge."
+        "desc": "Houseguests hold on to a rope that moves around a giant sun on the ground. The last one holding on wins."
       },
       "pov": {
-        "name": "OTEV",
+        "name": "OTEV the Absent Minded Alien",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "8de": {
       "hoh": {
         "name": "Make Your Case",
         "type": "mental",
-        "desc": ""
+        "desc": "A quiz decided by a tiebreaker question between the last three players. The full format is not documented in the sources reviewed."
       },
       "pov": {
         "name": "Swimming with Sharks",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "9": {
       "hoh": {
         "name": "Memory Lane",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      },
+      "pov": {
+        "name": "Time Flies",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "F4": {
       "hoh": {
         "name": "Photographic Memory",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
         "name": "Atomic Veto",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
+      }
+    },
+    "10": {
+      "hoh": {
+        "name": "Extra Week Head of Household",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
+      },
+      "pov": {
+        "name": "Extra Week Power of Veto",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
       }
     }
   },
@@ -263,12 +309,12 @@ RealitySim.registerSeason("big-brother", "bb14", {
       {
         "name": "Hook, Line, and Sinker",
         "type": "endurance",
-        "desc": ""
+        "desc": "An endurance competition modeled on BB10's \"King of the Jungle\": the final three hang on to ropes. The last one holding on wins Part 1."
       },
       {
         "name": "Climb Time",
         "type": "physical",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       {
         "name": "Jury Statements",
