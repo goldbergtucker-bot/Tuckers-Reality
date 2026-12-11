@@ -96,21 +96,21 @@ RealitySim.registerSeason("big-brother", "bb18", {
     },
     "returnTwist": [
       {
-        "week": 6,
+        "week": 5,
         "method": "comp",
         "first": 5,
         "title": "Battle Back",
         "compSidebar": "Battle Back",
         "sidebar": "Battle Back",
         "comp": {
-          "name": "Battle Back",
+          "name": "Electric BB Festival",
           "type": "physical",
-          "desc": "The first five evicted houseguests face off in a series of duels. The last one standing re-enters the house."
+          "desc": "The evictees who survived the weekly Battle Back duels face off in a final round. The winner re-enters the house."
         },
         "text": "The first five evicted houseguests battle for one spot back in the house."
       },
       {
-        "week": 11,
+        "week": 10,
         "method": "comp",
         "pool": "jurors",
         "title": "Jury Re-Entry",
@@ -119,7 +119,7 @@ RealitySim.registerSeason("big-brother", "bb18", {
         "comp": {
           "name": "Welcome to Loch Mess",
           "type": "endurance",
-          "desc": "An endurance competition among the jurors. The winner re-enters the house."
+          "desc": "The jurors balance on a platform against a wall. The last juror standing re-enters the game."
         },
         "text": "The jurors compete for one spot back in the game."
       }
@@ -179,143 +179,222 @@ RealitySim.registerSeason("big-brother", "bb18", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Hit the Road",
+        "name": "Hit The Road",
         "type": "physical",
-        "desc": "A team competition played in three parts. The winner of the last part becomes the first Head of Household."
+        "desc": "The third part of Night 1's Hit The Road: players race to fill holes with coconuts, and the last to finish is evicted. The winning team then picks its Head of Household."
       },
       "roadkill": {
-        "name": "BB Roadkill",
+        "name": "Take It Off",
         "type": "physical",
-        "desc": "An RV competition. The winner secretly names a third nominee, and must name a replacement if that nominee is saved by the Veto."
+        "desc": "Players strip off a track suit while holding down RV buttons; letting go speeds up the clock. The fastest time wins Roadkill and secretly nominates a third houseguest."
+      },
+      "pov": {
+        "name": "Dizzy Dog",
+        "type": "physical",
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "2": {
       "hoh": {
         "name": "Berry Balanced",
         "type": "physical",
-        "desc": ""
+        "desc": "Teams send members across log courses to fetch berries. The first team to bring back the blue berry wins."
       },
       "pov": {
-        "name": "Toe-zarks",
+        "name": "Toe-Zarks",
         "type": "physical",
-        "desc": ""
+        "desc": "Players collect lettered tiles from spots on a toe-shaped pond and spell the highest-scoring word within 12 minutes.",
+        "type2": "mental"
       },
       "roadkill": {
-        "name": "BB Roadkill",
-        "type": "physical",
-        "desc": "An RV competition. The winner secretly names a third nominee, and must name a replacement if that nominee is saved by the Veto."
+        "name": "18 Dollas",
+        "type": "mental",
+        "desc": "Players tag six items that add up to exactly $18 and hit the buzzer. The fastest correct total wins. The winner secretly names a third nominee.",
+        "type2": "physical"
       }
     },
     "3": {
       "hoh": {
         "name": "Kiss My Ace",
-        "type": "mental",
-        "desc": ""
+        "type": "physical",
+        "desc": "Players bounce a ball on a racket to land it in high-scoring slots. The lowest score each round is eliminated."
       },
       "pov": {
-        "name": "Vetolicious",
+        "name": "Veto-licious",
         "type": "mental",
-        "desc": ""
+        "desc": "Players pour the ingredient that matches their answer. A wrong pour eliminates you."
       },
       "roadkill": {
-        "name": "BB Roadkill",
-        "type": "physical",
-        "desc": "An RV competition. The winner secretly names a third nominee, and must name a replacement if that nominee is saved by the Veto."
+        "name": "Hornstar",
+        "type": "mental",
+        "desc": "Players repeat an eight-honk sequence on five horns. The fastest correct repeat wins. The winner secretly names a third nominee."
       }
     },
     "4": {
       "hoh": {
-        "name": "Euro Trippin",
+        "name": "Euro Trippin'",
         "type": "mental",
-        "desc": ""
+        "desc": "True-or-false statements about caricature photos of the houseguests. A wrong answer eliminates you."
       },
       "roadkill": {
-        "name": "BB Roadkill",
+        "name": "Gasping for Air",
         "type": "physical",
-        "desc": "An RV competition. The winner secretly names a third nominee, and must name a replacement if that nominee is saved by the Veto."
+        "desc": "Players hang air fresheners on colored lines. The most hung in the shortest time wins. The winner secretly names a third nominee."
+      },
+      "pov": {
+        "name": "Scooper Star",
+        "type": "physical",
+        "type2": "mental",
+        "desc": "Head to head, players copy an ice cream cone with the right scoops. The first correct buzz-in eliminates the opponent."
       }
     },
     "5": {
       "hoh": {
-        "name": "Head of Household Endurance",
+        "name": "Watch Your Dubstep",
         "type": "endurance",
-        "desc": "An endurance competition. The last houseguest holding on wins."
+        "desc": "Players keep one hand raised while stepping over moving light bars. Dropping the hand eliminates you; the last one left wins."
+      },
+      "pov": {
+        "name": "OTEV the Dopest DJ",
+        "type": "mental",
+        "type2": "physical",
+        "desc": "OTEV gives a riddle about a past competition, and players race back with the matching record. The last to return each round is eliminated."
       }
     },
     "6": {
       "hoh": {
         "name": "Perfect Shot",
         "type": "physical",
-        "desc": ""
+        "desc": "Players roll a red ball for a score. The highest score wins."
+      },
+      "pov": {
+        "name": "Ready, Set, Woah!",
+        "type": "physical",
+        "desc": "Players hold down buttons until \"go\" appears, then race to hit one of the remaining buttons. The last to hit one is eliminated."
       }
     },
     "7": {
       "hoh": {
         "name": "Harsh Hashtags",
-        "type": "mental",
-        "desc": ""
+        "type": "endurance",
+        "desc": "Players balance on spinning discs. Falling off eliminates you; it lasted nearly two hours."
       },
       "pov": {
         "name": "Hide and Go Veto",
-        "type": "luck",
-        "desc": ""
+        "type": "mental",
+        "desc": "Players hide Veto cards, then search for each other's. The best hider, whose card is found last, wins."
       }
     },
     "7de": {
       "hoh": {
         "name": "Statcathlon",
         "type": "mental",
-        "desc": ""
+        "desc": "Players decide whether real numbers are more or less than the numbers given. A wrong answer eliminates you."
       },
       "pov": {
         "name": "Veto Time",
-        "type": "mental",
-        "desc": ""
+        "type": "physical",
+        "desc": "Players find three clocks in a ball pit, bring them back and hit the button. The fastest wins."
       }
     },
     "8": {
       "hoh": {
         "name": "Hollywood Squirrels",
         "type": "mental",
-        "desc": ""
+        "desc": "Players face off one on one in buzz-in matches played on a squirrel-themed grid."
+      },
+      "pov": {
+        "name": "Zingbot For President",
+        "type": "physical",
+        "desc": "Players toss bean bags at a map to win \"votes\". The fewest votes each round is eliminated."
       }
     },
     "9": {
       "hoh": {
         "name": "Black Box",
+        "type": "endurance",
+        "desc": "Players search a black box for discs while holding down a button. The most discs after two hours wins.",
+        "type2": "physical"
+      },
+      "pov": {
+        "name": "BB Storm Watch",
         "type": "mental",
-        "desc": ""
+        "type2": "endurance",
+        "desc": "Standing in a simulated storm, players fill in blanks with the names of evicted houseguests. The most blanks filled wins."
       }
     },
     "11": {
       "hoh": {
         "name": "Poached Eggs",
         "type": "physical",
-        "desc": ""
+        "desc": "Players roll eggs down a ramp to knock down the letters H-O-H. The first to knock them all down wins."
+      },
+      "pov": {
+        "name": "Take A Crack At Being Mac",
+        "type": "mental",
+        "type2": "physical",
+        "desc": "Each player escapes three rooms on their own. The fastest escape wins."
       }
     },
     "12": {
       "hoh": {
         "name": "BB Slide in Theatre",
-        "type": "mental",
-        "desc": ""
+        "type": "physical",
+        "desc": "Players push butter down slippery lanes into bowls. The first to fill the big bowl and grab the ball wins."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Players look over a wall of sixteen comic covers, then recreate it. The fastest accurate copy wins.",
+        "type2": "physical"
       }
     },
     "F4": {
       "hoh": {
-        "name": "What the Bleep?",
+        "name": "What The Bleep?",
         "type": "mental",
-        "desc": ""
+        "desc": "Players judge whether Julie's guesses for the bleeped-out words are true or false. The most correct after seven questions wins."
       },
       "pov": {
         "name": "Cover Your Bases",
         "type": "mental",
-        "desc": ""
+        "desc": "Players show the right day for each event on their bases. Three strikes eliminate you."
+      }
+    },
+    "10": {
+      "hoh": {
+        "name": "Welcome to Loch Mess",
+        "type": "endurance",
+        "desc": "Played alongside the jury re-entry: players balance on a platform against a wall, and the last houseguest standing becomes Head of Household."
+      },
+      "pov": {
+        "name": "Santa's Little Counters",
+        "type": "mental",
+        "desc": "Players count items on display and choose each round to stay in or fold. The first to collect three candy canes wins."
+      }
+    },
+    "12de": {
+      "hoh": {
+        "name": "Extra Round Head of Household",
+        "type": "mental",
+        "desc": "This round only exists in the simulation, so there is no matching real competition. The label is internal, not a real competition name."
+      },
+      "pov": {
+        "name": "Extra Round Power of Veto",
+        "type": "mental",
+        "desc": "This round only exists in the simulation, so there is no matching real competition. The label is internal, not a real competition name."
+      }
+    },
+    "13": {
+      "hoh": {
+        "name": "Extra Round Head of Household",
+        "type": "mental",
+        "desc": "This round only exists in the simulation, so there is no matching real competition. The label is internal, not a real competition name."
+      },
+      "pov": {
+        "name": "Extra Round Power of Veto",
+        "type": "mental",
+        "desc": "This round only exists in the simulation, so there is no matching real competition. The label is internal, not a real competition name."
       }
     }
   },
@@ -328,12 +407,13 @@ RealitySim.registerSeason("big-brother", "bb18", {
         "desc": "The final three follow a laser to one of three endurance stations and have 15 seconds to climb on. Falling off, or failing to get on in time, knocks you out."
       },
       {
-        "name": "Snap Shot",
+        "name": "Snapshot",
         "type": "mental",
-        "desc": "The two players who lost Part 1 read a clue, put three houseguests in a roller-coaster car, push it down the track and snap a photo with them in frame."
+        "desc": "The two players who lost Part 1 read a clue, put three houseguests in a roller-coaster car, push it down the track and snap a photo with them in frame.",
+        "type2": "physical"
       },
       {
-        "name": "Scales of Just-Us",
+        "name": "The Scales Of Just Us",
         "type": "mental",
         "desc": "The finalists guess how the jurors completed statements. The most points after eight questions wins the Final Head of Household."
       }
