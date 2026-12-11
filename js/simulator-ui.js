@@ -201,6 +201,7 @@
       return html;
     }
     if (ev.subtitle && ev.type !== 'houseStatus' && ev.subtitle !== evHeading(ev)) html += '<div class="group-label">' + esc(ev.subtitle) + '</div>';
+    if (ev.compType) html += '<div class="comp-type">' + esc(ev.compType) + '</div>';
     if (ev.desc) html += '<div class="comp-desc">' + esc(ev.desc) + '</div>';
     ev.groups.forEach(function (g) {
       if (g.label) html += '<div class="group-label">' + esc(g.label) + '</div>';
