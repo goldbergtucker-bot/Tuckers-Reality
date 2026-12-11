@@ -42,7 +42,37 @@ RealitySim.registerSeason("big-brother", "bb2", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week.",
+        "name": "Wk 1: All Stuffed Up; Wk 2: Pound of Flesh; Wk 3: Catch of the Day; Wk 4: Food Pyramid; Wk 5: The Perfect Meal; Wk 6: A Is For Apple; Wk 7: An Offer Almost Too Good to Refuse; Wk 8: Big Brother Jenga; Wk 9: Shop 'til You Drop",
+        "names": {
+          "1": {
+            "name": "All Stuffed Up"
+          },
+          "2": {
+            "name": "Pound of Flesh"
+          },
+          "3": {
+            "name": "Catch of the Day"
+          },
+          "4": {
+            "name": "Food Pyramid"
+          },
+          "5": {
+            "name": "The Perfect Meal"
+          },
+          "6": {
+            "name": "A Is For Apple"
+          },
+          "7": {
+            "name": "An Offer Almost Too Good to Refuse"
+          },
+          "8": {
+            "name": "Big Brother Jenga"
+          },
+          "9": {
+            "name": "Shop 'til You Drop"
+          }
+        }
       }
     }
   },
@@ -53,16 +83,16 @@ RealitySim.registerSeason("big-brother", "bb2", {
   weeks: {
     "1": {
       "hoh": {
-        "name": "Wheel of First Impressions",
+        "name": "Wheel Of First Impressions",
         "type": "luck",
-        "desc": "A spin of the wheel matches two houseguests to a description, and the rest of the house votes on which one fits it. Each round, the houseguest with the fewest votes is out, until the last one standing wins."
+        "desc": "A wheel picks two adjectives, and the spinner names the two housemates who fit them best. The rest of the house votes on which of the two stays in. Players are voted out one by one until the last houseguest left becomes Head of Household."
       }
     },
     "2": {
       "hoh": {
         "name": "To the Mat",
         "type": "mental",
-        "desc": "Blindfolded houseguests answer questions about their housemates by stepping off their mat. Wrong answers are eliminated."
+        "desc": "Blindfolded houseguests answer questions about their housemates by stepping off their mat or staying on it. A wrong answer eliminates you; the last houseguest left wins."
       }
     },
     "3": {
@@ -74,37 +104,45 @@ RealitySim.registerSeason("big-brother", "bb2", {
     },
     "4": {
       "hoh": {
-        "name": "Higher or Lower",
+        "name": "Higher/Lower",
         "type": "mental",
-        "desc": "Houseguests stand on a staircase and step up or down to guess whether the answer to each question is higher or lower."
+        "desc": "Houseguests stand on a three-step staircase. For each question they step up or down to show whether the real answer is higher or lower than the number given. Wrong answers are eliminated."
       }
     },
     "5": {
       "hoh": {
         "name": "Face the Facts",
         "type": "mental",
-        "desc": "Houseguests answer questions by turning a cube printed with their housemates' faces."
+        "desc": "Houseguests turn a cube printed with their housemates' faces to answer questions about the evicted houseguests and the outgoing Head of Household. Wrong answers are eliminated."
       }
     },
     "6": {
       "hoh": {
         "name": "Pushing It to the Limit",
         "type": "physical",
-        "desc": "Houseguests slide keys down a long board, trying to stop them on the markers for each room of the house."
+        "desc": "A shuffleboard-style game: houseguests slide a key down a long two-lane board toward markers for each room. The key that stops closest to the Head of Household room wins."
       }
     },
     "7": {
       "hoh": {
         "name": "Big Brother Road Trip",
         "type": "mental",
-        "desc": "A quiz played with remote-control cars, followed by an obstacle course for the survivors."
+        "desc": "Played in two rounds. First, houseguests answer questions with state names by steering remote-control cars into poles. The survivors then drive the cars through an obstacle course with one obstacle for each evicted houseguest's home state.",
+        "type2": "physical"
       }
     },
     "F4": {
       "hoh": {
         "name": "Strange Bedfellows",
         "type": "endurance",
-        "desc": "The final four lie on a waterbed holding a key. The last houseguest still holding on becomes Head of Household."
+        "desc": "The final four lie on a water bed holding their key. The last houseguest still holding on becomes Head of Household."
+      }
+    },
+    "8": {
+      "hoh": {
+        "name": "Extra Week Head of Household",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
       }
     }
   },
@@ -112,19 +150,19 @@ RealitySim.registerSeason("big-brother", "bb2", {
   competitions: {
     "finalHoh": [
       {
-        "name": "Final HoH Round 1",
+        "name": "Final HoH Part 1",
         "type": "mental",
-        "desc": "The final three hear an adjective and say which housemate it describes. Correct answers score points."
+        "desc": "The final three hear an adjective a former houseguest used and pick which housemate it describes. Each right answer scores a point."
       },
       {
-        "name": "Final HoH Round 2",
+        "name": "Final HoH Part 2",
         "type": "physical",
-        "desc": "A timed obstacle course of household chores, scored on how many tasks each player finishes."
+        "desc": "A six-minute obstacle course of household chores. Each finished task scores a point, and the two highest combined scores after Parts 1 and 2 go to the final round."
       },
       {
-        "name": "Final HoH Round 3",
+        "name": "Final HoH Part 3",
         "type": "mental",
-        "desc": "Questions about the experiences of the evicted houseguests. The winner becomes the Final Head of Household."
+        "desc": "The two finalists answer seven questions about the evicted houseguests' experiences in the house. The winner becomes the Final Head of Household."
       }
     ]
   },
