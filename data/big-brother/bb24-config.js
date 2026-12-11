@@ -122,60 +122,64 @@ RealitySim.registerSeason("big-brother", "bb24", {
       "hoh": {
         "name": "Drumming for Power",
         "type": "mental",
-        "desc": "A multi-part challenge that ends with a puzzle. The Backstage Boss and the backstage houseguests sit out."
+        "desc": "Three groups each play a different ticket challenge (counting numbers, placing jewelry and holding on to shirts). The three group winners then race to finish a puzzle, and the first to finish becomes Head of Household.",
+        "type2": "physical"
       },
       "pov": {
         "name": "Ren Fest",
         "type": "physical",
-        "desc": "Houseguests collect rings from artificial horses."
+        "desc": "How this competition was played is not documented in the sources reviewed."
       }
     },
     "2": {
       "hoh": {
-        "name": "BB Pie Eating Contest",
+        "name": "The BB Pie Fest",
         "type": "mental",
-        "desc": "Answer true or false by searching a pie with your mouth for the right answer."
+        "desc": "Played in two parts. First, pairs race an obstacle course out of the backstage area, and the first seven to finish move on. Then players search pies with only their mouths for \"T\" or \"F\" answers to questions; the first correct answer each round moves on.",
+        "type2": "physical"
       },
       "pov": {
         "name": "Mermaid Fest",
         "type": "physical",
-        "desc": "Houseguests push pearls into holes."
+        "desc": "Players use their heads to push pearls up ramps into the holes of a bowling lane. The first to fill all three holes wins."
       }
     },
     "3": {
       "hoh": {
         "name": "Get Lit",
         "type": "physical",
-        "desc": "A musical-chairs contest: be the first to press a lit button."
+        "desc": "A musical-chairs game: players hold buttons until the music stops, then race to sit in a chair. Letting go early or sitting last eliminates you."
       },
       "pov": {
         "name": "Woodstack",
-        "type": "mental",
-        "desc": "A Co-Power of Veto: sets of Festie Besties build a puzzle on a pole, and the winning set shares the Veto."
+        "type": "physical",
+        "desc": "A Co-Power of Veto for the Festie Bestie groups: one partner runs for puzzle pieces while the other is lifted up a pole to build the puzzle on top. The first group to finish shares the Veto.",
+        "type2": "mental"
       }
     },
     "4": {
       "hoh": {
         "name": "The Invitation",
-        "type": "mental",
-        "desc": "Search envelopes for the right invitation, then play table shuffleboard with glasses of fake blood."
+        "type": "physical",
+        "desc": "Played in two parts. First, players search 1,500 falling envelopes for invitations, and the first eight to find one move on. Then they play table shuffleboard with glasses of fake blood, and the most points wins."
       },
       "pov": {
         "name": "Trippy Watch Party",
         "type": "mental",
-        "desc": ""
+        "desc": "A Co-Power of Veto: one bestie watches a story while the other eats a messy dish, then answers questions about it. The winning group shares the Veto."
       }
     },
     "5": {
       "hoh": {
         "name": "Mind Your Step",
         "type": "physical",
-        "desc": "A balance-beam course."
+        "desc": "Players run a balance-beam obstacle course. The fastest finish wins."
       },
       "pov": {
-        "name": "Get My Sauce",
-        "type": "physical",
-        "desc": ""
+        "name": "OTEV the Singing Stageroach",
+        "type": "mental",
+        "desc": "How this competition was played is not documented in the sources reviewed.",
+        "type2": "physical"
       }
     },
     "6": {
@@ -187,7 +191,7 @@ RealitySim.registerSeason("big-brother", "bb24", {
       "pov": {
         "name": "Punkaroo",
         "type": "physical",
-        "desc": "An elimination challenge where houseguests score balls."
+        "desc": "Players score points with a ball. The lowest score each round is eliminated."
       }
     },
     "7": {
@@ -200,7 +204,7 @@ RealitySim.registerSeason("big-brother", "bb24", {
         {
           "name": "One, Two, Three, VIP",
           "type": "mental",
-          "desc": "Big BroChella's Power of Veto competition."
+          "desc": "A variation of \"Stay or Fold\" played inside the house: players estimate answers and choose each round to stay in or fold."
         },
         {
           "name": "Lunch Is Served",
@@ -213,60 +217,63 @@ RealitySim.registerSeason("big-brother", "bb24", {
       "hoh": {
         "name": "Carni-Small",
         "type": "physical",
-        "desc": "Stack 21 mini energy drinks."
+        "desc": "Players stack 21 mini energy drinks in a set order. The fastest finish wins."
       },
       "pov": {
-        "name": "BB Rom Com Fest",
+        "name": "Pride Slide",
         "type": "physical",
-        "desc": "Fill a container with wine while sliding."
+        "desc": "Players slide across a slippery slope to fill a large container with wine. The first to fill it wins."
       }
     },
     "9": {
       "hoh": {
-        "name": "Burner Bot",
+        "name": "Burning Bot",
         "type": "physical",
-        "desc": "Carry puzzle pieces across the yard."
+        "desc": "Players carry puzzle pieces across the yard and assemble them on a platform. The first to finish wins.",
+        "type2": "mental"
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Players zip-line past comic covers, then recreate them while ignoring decoys. The fastest wins.",
+        "type2": "physical"
       }
     },
     "9de": {
       "hoh": {
         "name": "Laser Focus",
         "type": "mental",
-        "desc": "A color-sequence memory game."
+        "desc": "Players memorize and repeat sequences of colors. The best performer wins."
       },
       "pov": {
-        "name": "Amp it Up",
+        "name": "Amp It Up",
         "type": "physical",
-        "desc": "Untangle a cable and plug it into an amp."
+        "desc": "Players untangle their cables by climbing through a turntable and plug them into an amp. The first to plug in wins."
       }
     },
     "10": {
       "hoh": {
         "name": "Horror Fest Lockdown",
         "type": "physical",
-        "desc": "Block six doors in the dark."
+        "desc": "In complete darkness, players block six doors. The fastest time wins."
       },
       "pov": {
         "name": "Snooze Fest",
         "type": "mental",
-        "desc": "Assemble a cuckoo clock."
+        "desc": "Players assemble 27 gears to make a cuckoo clock work. The fastest finish wins.",
+        "type2": "physical"
       }
     },
     "F4": {
       "hoh": {
         "name": "Fashion Fest",
         "type": "mental",
-        "desc": ""
+        "desc": "How this competition was played is not documented in the sources reviewed."
       },
       "pov": {
-        "name": "Math Fest",
+        "name": "Mathletes",
         "type": "mental",
-        "desc": "Work out the dates of events from photos and add up the days."
+        "desc": "Players work out the dates of events from photos and add them up. The highest correct total wins."
       }
     }
   },
@@ -281,7 +288,7 @@ RealitySim.registerSeason("big-brother", "bb24", {
       {
         "name": "Festival Lineup",
         "type": "mental",
-        "desc": "The two players who lost Part 1 face off."
+        "desc": "The two players who lost Part 1 face off head to head. The full format is not documented in the sources reviewed."
       },
       {
         "name": "Jury Fest",
