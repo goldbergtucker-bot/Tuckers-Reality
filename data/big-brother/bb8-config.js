@@ -45,7 +45,28 @@ RealitySim.registerSeason("big-brother", "bb8", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week."
+        "desc": "The houseguests play for their groceries. The losers eat Big Brother Slop for the week.",
+        "name": "Wk 1: Butter Me Up; Wk 2: Name That Pie; Wk 3: Mission InPastaBowl; Wk 4: Humpty Scramble; Wk 6: For Those About to Slop; Wk 7: Slop Pong",
+        "names": {
+          "1": {
+            "name": "Butter Me Up"
+          },
+          "2": {
+            "name": "Name That Pie"
+          },
+          "3": {
+            "name": "Mission InPastaBowl"
+          },
+          "4": {
+            "name": "Humpty Scramble"
+          },
+          "6": {
+            "name": "For Those About to Slop"
+          },
+          "7": {
+            "name": "Slop Pong"
+          }
+        }
       }
     },
     "americasPlayer": {
@@ -61,25 +82,26 @@ RealitySim.registerSeason("big-brother", "bb8", {
     "1": {
       "hoh": {
         "name": "Mushroom Madness",
-        "type": "endurance",
-        "desc": "Houseguests compete in pairs. One partner answers questions while the other spins on a giant mushroom, and wrong answers make it spin faster."
+        "type": "mental",
+        "desc": "Pairs compete together: one partner answers questions while the other spins on a giant mushroom that speeds up after every wrong answer. The last pair left decides the Head of Household.",
+        "type2": "endurance"
       },
       "pov": {
         "name": "Hide and Seek Veto",
         "type": "mental",
-        "desc": "Houseguests hide a box, then hunt for everyone else's. The last box left unfound wins."
+        "desc": "Each houseguest hides a box somewhere in the house, then everyone searches for the others' boxes. The player whose box is never found wins."
       }
     },
     "2": {
       "hoh": {
         "name": "Majority Rules",
         "type": "mental",
-        "desc": "Pick which of two houseguests the majority will choose. The minority is out each round."
+        "desc": "Houseguests pick which of two housemates the majority will choose for each scenario. Anyone in the minority is eliminated each round."
       },
       "pov": {
         "name": "Cutthroat Christmas",
         "type": "physical",
-        "desc": "A curling-style game with a giant stone."
+        "desc": "A curling-style game: houseguests slide stones toward the center of a target, and the farthest stone each round is eliminated."
       }
     },
     "3": {
@@ -90,87 +112,89 @@ RealitySim.registerSeason("big-brother", "bb8", {
       },
       "pov": {
         "name": "Mad Hatter",
-        "type": "physical",
-        "desc": "Houseguests balance a martini glass on their head while standing on a pedestal."
+        "type": "endurance",
+        "desc": "Houseguests stand on pedestals balancing martini glasses on their heads. The last one who hasn't dropped their glass wins."
       }
     },
     "4": {
       "hoh": {
         "name": "Eliminator",
         "type": "mental",
-        "desc": "A quiz about the evicted houseguests. Correct answers let you eliminate others."
+        "desc": "Questions about the evicted houseguests. A right answer lets you eliminate a rival; a wrong answer eliminates you."
       },
       "pov": {
         "name": "Vincent Van Veto",
         "type": "mental",
-        "desc": "Houseguests solve picture puzzles."
+        "desc": "Houseguests solve picture puzzles of Big Brother phrases. Right answers earn \"Van Veto Bucks\", wrong answers eliminate you, and the most Bucks wins."
       }
     },
     "5": {
       "hoh": {
         "name": "Times Up",
         "type": "endurance",
-        "desc": "Houseguests hang upside down on pendulums. Falling or lifting your torso knocks you out."
+        "desc": "Houseguests hang upside down on rocking pendulums. Falling or raising your torso above the bar eliminates you; the last one left wins."
       },
       "pov": {
         "name": "The Numbers Don't Lie",
         "type": "mental",
-        "desc": "Houseguests bid hours of their time for the Veto."
+        "desc": "Houseguests bid how many hours they would spend doing an unpleasant task. Each round the highest and lowest bids are eliminated."
       }
     },
     "6": {
       "hoh": {
         "name": "Let's Make a Duel",
         "type": "mental",
-        "desc": "Two at a time, houseguests guess which evicted houseguest said something."
+        "desc": "Two at a time, houseguests guess which evicted houseguest made a Diary Room statement. Each round's winner picks the next pair to duel."
       },
       "pov": {
         "name": "Shot For Shot",
         "type": "physical",
-        "desc": "Houseguests down drinks, then play croquet."
+        "desc": "Houseguests drink unpleasant mixtures to earn croquet shots, then play croquet with the shots they earned. The highest score wins.",
+        "type2": "endurance"
       }
     },
     "7": {
       "hoh": {
         "name": "Strange Visitors",
         "type": "mental",
-        "desc": "True-or-false questions about the strangers who visited the house."
+        "desc": "True-or-false questions about the strangers who visited the house. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Big Brother Speedway",
         "type": "mental",
-        "desc": "Houseguests guess percentages to race their cars forward."
+        "desc": "Houseguests guess the percentages from a viewer poll to move their cars around a track. The farthest guess each round is eliminated."
       }
     },
     "8": {
       "hoh": {
         "name": "Tanks For the Memories",
         "type": "mental",
-        "desc": "A memory quiz. A wrong answer drops you into a tank of water."
+        "desc": "Questions about what the first five evictees said. A wrong answer drops you into a tank of water and out of the game."
       },
       "pov": {
         "name": "Catscratch Veto",
-        "type": "physical",
-        "desc": "Houseguests claw through a cat-themed challenge."
+        "type": "mental",
+        "desc": "Houseguests solve riddles by finding the matching rubber rat in the backyard. The last to bring back the right answer each round is eliminated.",
+        "type2": "physical"
       }
     },
     "9": {
       "hoh": {
         "name": "Big Brother Tea Party",
         "type": "physical",
-        "desc": "Houseguests carry cups of tea across the yard to fill their jar."
+        "desc": "Houseguests carry cups of tea across the backyard to fill a jar. The first to fill it and grab the ball inside wins."
       },
       "pov": {
         "name": "Janelle-O-Vision",
         "type": "mental",
-        "desc": "Houseguests identify the faces swirled into each picture."
+        "desc": "Houseguests work out which two houseguests' faces are swirled together in each picture. The most correct answers wins."
       }
     },
     "9de": {
       "hoh": {
         "name": "Before or After",
         "type": "mental",
-        "desc": "Did one event happen before or after another?"
+        "desc": "Houseguests decide whether one house event happened before or after another. The most points wins."
       },
       "pov": {
         "name": "Niagara Balls",
@@ -182,12 +206,12 @@ RealitySim.registerSeason("big-brother", "bb8", {
       "hoh": {
         "name": "Picture This",
         "type": "mental",
-        "desc": "Questions about photos from past competitions."
+        "desc": "Questions about photos from earlier competitions shown on the Memory Wall. The most correct answers wins."
       },
       "pov": {
         "name": "Big Brother Decoder",
         "type": "mental",
-        "desc": "The final four decode a series of clues."
+        "desc": "The final four match clues to faces, then turn a knob to show how many seconds they have spent in the house. The first to finish correctly wins."
       }
     }
   },
