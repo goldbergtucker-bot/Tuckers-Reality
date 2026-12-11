@@ -146,17 +146,18 @@ RealitySim.registerSeason("big-brother", "bb20", {
         {
           "name": "The Trash Folder",
           "type": "physical",
-          "desc": "Half the house races to grab one of the hidden folders. The player who finds the one labeled \"escape and play\" moves on to the final, and the last player without a folder is punished."
+          "desc": "One group races to grab one of seven hidden folders. Whoever finds the \"escape and play\" folder advances to the final round."
         },
         {
           "name": "HouseGuest CAPTCHA",
-          "type": "mental",
-          "desc": "The other half of the house collects block letters from a rising and falling pit to spell \"HouseGuest\". The first to finish moves on to the final, and the last is punished."
+          "type": "physical",
+          "desc": "The other group collects falling block letters. The first to spell \"HouseGuest\" advances to the final round.",
+          "type2": "mental"
         },
         {
           "name": "Surfing the BB Web",
           "type": "physical",
-          "desc": "The two winners face off. The winner must give immunity to two of the four move-in groups for the first week."
+          "desc": "The two round winners face off in a web-surfing challenge. The winner decides who stays safe from the first eviction."
         }
       ],
       "punishments": [
@@ -184,9 +185,9 @@ RealitySim.registerSeason("big-brother", "bb20", {
       "compSidebar": "Jury Battle Back",
       "sidebar": "Jury Battle Back",
       "comp": {
-        "name": "Jury Battle Back",
+        "name": "Big Top Drop",
         "type": "physical",
-        "desc": "The first four jurors compete for one spot back in the house."
+        "desc": "The evicted jurors race to fill tubes with colored balls. The first to finish returns to the game."
       },
       "text": "The first four jurors fight for a chance to get back into the game."
     },
@@ -210,179 +211,202 @@ RealitySim.registerSeason("big-brother", "bb20", {
     "1": {
       "hoh": {
         "name": "Microchip Mayhem",
-        "type": "physical",
-        "desc": "Collect the deletion dots."
+        "type": "mental",
+        "desc": "Players move \"deletion dots\" into rivals' tubes. Anyone whose tube reaches 10 dots is eliminated.",
+        "type2": "physical"
       },
       "pov": {
         "name": "Going Viral",
         "type": "physical",
-        "desc": ""
+        "desc": "Six players go through five elimination stages, ending in a race to put the \"Sloda\" flavors in the right order."
       }
     },
     "2": {
       "hoh": {
         "name": "Land a Job",
         "type": "physical",
-        "desc": "Land a ball on the highest salary."
+        "desc": "Players launch balls into the town of San Brosé to \"land a job\". The highest salary wins."
       },
       "pov": {
-        "name": "HouseGuestsOnly.com",
+        "name": "HouseguestsOnly.com",
         "type": "mental",
-        "desc": ""
+        "desc": "Players place former houseguests' dating profiles at their ideal date locations. The fastest correct time wins.",
+        "type2": "physical"
       }
     },
     "3": {
       "hoh": {
         "name": "Product Launch",
         "type": "mental",
-        "desc": "A true-or-false elimination quiz."
+        "desc": "True-or-false questions eliminate players, and a number tiebreaker decides the last two."
       },
       "pov": {
-        "name": "Mamma Mia! Madness",
-        "type": "mental",
-        "desc": ""
+        "name": "Mamma Mia Mayhem",
+        "type": "physical",
+        "desc": "Players spin a disco ball to earn time, then race to build a tower of champagne glasses. The first to finish wins.",
+        "type2": "endurance"
       }
     },
     "4": {
       "hoh": {
         "name": "Out On A Limb",
         "type": "endurance",
-        "desc": "Hang on to the tree. The last one on wins."
+        "desc": "Players hold on to pegs on swaying trees while being sprayed. The last one holding on wins."
       },
       "pov": {
         "name": "Chop, Bonk, Spank",
-        "type": "physical",
-        "desc": ""
+        "type": "mental",
+        "desc": "Players answer questions about the sequences of things that hit them. The most points after seven rounds wins.",
+        "type2": "endurance"
       }
     },
     "5": {
       "hoh": {
-        "name": "Perfect Timing",
+        "name": "Information Highway",
         "type": "mental",
-        "desc": "Stop the clock closest to eight seconds."
+        "desc": "Players slide from one inbox to another, aiming to take exactly eight seconds. The closest time wins.",
+        "type2": "physical"
       },
       "pov": {
         "name": "Goober Driver",
         "type": "physical",
-        "desc": ""
+        "desc": "Players pave a road to give the evicted houseguests a ride. The fastest finish wins.",
+        "type2": "mental"
       }
     },
     "6": {
       "hoh": {
-        "name": "GIF That Keeps on Giving",
+        "name": "GIF That Keeps On Giving",
         "type": "mental",
-        "desc": "A true-or-false quiz about GIFs."
+        "desc": "True-or-false questions about GIFs of house events. Wrong answers are eliminated."
       },
       "pov": {
         "name": "Boom Power Trip",
         "type": "physical",
-        "desc": ""
+        "desc": "Players roll a ball back and forth; eliminated players take swappable prizes or punishments until one is left."
       },
       "hacker": {
         "name": "Crack The Code",
         "type": "mental",
-        "desc": "Everyone competes at once in separate rooms, unscrambling Big Brother words over seven rounds. The winner is the anonymous H@cker, who can replace one of the HoH's nominees, pick one of the Veto players and nullify one vote at the live eviction."
+        "desc": "Players unscramble Big Brother words over seven rounds. The most points wins the Hacker power."
       }
     },
     "7": {
       "hoh": {
-        "name": "#HashtagTooLong",
+        "name": "#HashtagTooLong!",
         "type": "mental",
-        "desc": "A knockout quiz."
+        "desc": "Head-to-head knockout rounds of multiple-choice questions. The last player left wins."
       },
       "pov": {
         "name": "OTEV the Sneezy Skunk",
         "type": "mental",
-        "desc": ""
+        "desc": "Players search medicine bottles for the names of evicted houseguests. The last to find one each round is eliminated.",
+        "type2": "physical"
       },
       "hacker": {
         "name": "Hack the House",
         "type": "mental",
-        "desc": "Everyone competes at once in separate rooms, naming rooms of the house from camera fragments over seven rounds. The winner is the anonymous H@cker, who can replace one of the HoH's nominees, pick one of the Veto players and nullify one vote at the live eviction."
+        "desc": "Players identify rooms of the house from camera fragments over seven rounds. The most points wins the Hacker power."
       }
     },
     "8": {
       "hoh": {
         "name": "Glow & Flow",
         "type": "physical",
-        "desc": "The first to fill their bucket wins."
+        "desc": "Players slide along a glowing path to fill buckets. The first to fill the first bucket wins."
       },
       "pov": {
         "name": "Zing Force",
         "type": "mental",
-        "desc": ""
+        "desc": "Players hide Veto cards around the house, then search for each other's. The last card left unfound wins."
       }
     },
     "9": {
       "hoh": {
         "name": "Sweet Shot",
         "type": "physical",
-        "desc": "Score exactly 39 points."
+        "desc": "Players dig through candy pits for tickets, then roll balls for a perfect shot. The highest score after an hour wins."
       },
       "pov": {
         "name": "Mission to Planet Veto",
-        "type": "mental",
-        "desc": ""
+        "type": "physical",
+        "desc": "Players catch \"vetonium\", worth more points in later rounds. The most points wins."
       }
     },
     "10": {
       "hoh": {
-        "name": "High in the Sky",
+        "name": "Pie in the Sky",
         "type": "endurance",
-        "desc": "Stay on the disk. The last one standing wins."
+        "desc": "Players balance on spinning discs while being hit with pies and condiments. The last one on wins."
       },
       "pov": {
-        "name": "Control Your Emojis",
-        "type": "mental",
-        "desc": ""
+        "name": "Control Your Emoji",
+        "type": "physical",
+        "desc": "Players carry emojis across a seesaw into a message bubble. The first to finish without dropping any wins."
       }
     },
     "11": {
       "hoh": {
         "name": "Shell or Highwater",
         "type": "physical",
-        "desc": "Collect the pearls."
+        "desc": "Players move pearls through seaweed into oysters within three minutes. The first to sink all three, or the most pearls, wins."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Players zip-line past comic covers, then recreate them while avoiding fakes. The first correct copy wins.",
+        "type2": "physical"
       }
     },
     "11de": {
       "hoh": {
         "name": "Buffering",
         "type": "mental",
-        "desc": "A fast quiz."
+        "desc": "Clips of past competitions pause, and players answer multiple-choice questions. The most points after seven rounds wins."
       },
       "pov": {
         "name": "Block and Roll",
-        "type": "physical",
-        "desc": ""
+        "type": "mental",
+        "desc": "Players place blocks so a ball rolls down a tube into a hole. The first to succeed wins.",
+        "type2": "physical"
       }
     },
     "12": {
       "hoh": {
-        "name": "BBFlix & Chill",
+        "name": "BB Flix & Chill",
         "type": "mental",
-        "desc": ""
+        "desc": "Players work out a movie from clues and posters. The first to five points wins."
       },
       "pov": {
-        "name": "Your Mazes are Numbered",
-        "type": "mental",
-        "desc": ""
+        "name": "Your Maze are Numbered",
+        "type": "physical",
+        "desc": "Players search a labyrinth for a wizard, two wolves and three witches in order. The fastest time wins.",
+        "type2": "mental"
       }
     },
     "F4": {
       "hoh": {
-        "name": "What the Bleep",
+        "name": "What The Bleep?",
         "type": "mental",
-        "desc": "Guess the censored words in each clip."
+        "desc": "Players choose the right word for bleeped clips of past speeches. The most points wins."
       },
       "pov": {
         "name": "Down to the Wires",
         "type": "mental",
-        "desc": ""
+        "desc": "Players use wires to raise balls that answer questions about the summer. Two strikes eliminate you.",
+        "type2": "physical"
+      }
+    },
+    "13": {
+      "hoh": {
+        "name": "Extra Round Head of Household",
+        "type": "mental",
+        "desc": "This round only exists in the simulation, so there is no matching real competition. The label is internal, not a real competition name."
+      },
+      "pov": {
+        "name": "Extra Round Power of Veto",
+        "type": "mental",
+        "desc": "This round only exists in the simulation, so there is no matching real competition. The label is internal, not a real competition name."
       }
     }
   },
@@ -397,7 +421,7 @@ RealitySim.registerSeason("big-brother", "bb20", {
       {
         "name": "Mount Evictus",
         "type": "mental",
-        "desc": "The two players who lost Part 1 solve four rounds of clues about the evicted houseguests and place the right names. The fastest time wins."
+        "desc": "The two players who lost Part 1 place evicted houseguests' names on their board by category. The fastest correct finish wins."
       },
       {
         "name": "Jury Oddcasts",
