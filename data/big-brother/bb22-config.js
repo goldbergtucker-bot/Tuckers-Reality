@@ -59,7 +59,8 @@ RealitySim.registerSeason("big-brother", "bb22", {
         "comp": {
           "name": "The Basement of Power",
           "type": "physical",
-          "desc": "Houseguests compete in the BB Basement for one of three powers."
+          "desc": "Players search a dark basement for power icons and match them to podiums. Each match wins a hidden power.",
+          "type2": "mental"
         },
         "text": "{name} wins the Disruptor in the BB Basement. For the next three weeks, {name} can use it to come off the block once."
       }
@@ -86,17 +87,18 @@ RealitySim.registerSeason("big-brother", "bb22", {
       "hoh": {
         "name": "Star Steppin'",
         "type": "physical",
-        "desc": "A race across unsteady pedestals."
+        "desc": "Move-in groups race a ball through a maze to find items, then the fastest runners cross unsteady pedestals in a timed final."
       },
       "pov": {
         "name": "It's Bananas",
         "type": "physical",
-        "desc": "Stack the bananas."
+        "desc": "Players rock on a giant banana to earn time, then stack fruit cutouts. The best stack wins."
       },
       "safety": {
         "name": "Don't Miss A Beat",
-        "type": "physical",
-        "desc": "Houseguests who scan their VIP Pass compete for the Safety Suite. The winner is safe and picks a +1 who is also safe, but takes a punishment."
+        "type": "mental",
+        "desc": "Players rebuild a song remix by pressing seven buttons in the right order. The fastest wins safety and gives a +1 safety.",
+        "type2": "physical"
       }
     },
     "2": {
@@ -107,150 +109,159 @@ RealitySim.registerSeason("big-brother", "bb22", {
       },
       "pov": {
         "name": "All-Starry Night",
-        "type": "physical",
-        "desc": "Balance a ball on a slanted surface."
+        "type": "endurance",
+        "desc": "Players hold a ball steady on a slanted surface. The last to let it fall wins."
       },
       "safety": {
         "name": "Gettin' Tipsy",
         "type": "physical",
-        "desc": "Houseguests who scan their VIP Pass compete for the Safety Suite. The winner is safe and picks a +1 who is also safe, but takes a punishment."
+        "desc": "Players set drinks on colored tables so the tables balance. The fastest wins safety and gives a +1 safety."
       }
     },
     "3": {
       "hoh": {
         "name": "Mug Shots",
         "type": "physical",
-        "desc": "Push mugs onto the targets."
+        "desc": "Players push mugs toward targets. The most points in the fastest time wins."
       },
       "pov": {
         "name": "Cupcake Clash",
         "type": "mental",
-        "desc": "A Tower of Hanoi made of cupcakes."
+        "desc": "A head-to-head bracket: players sort cupcakes in a Tower of Hanoi pattern.",
+        "type2": "physical"
       },
       "safety": {
         "name": "Stealing Safety",
         "type": "physical",
-        "desc": "Houseguests who scan their VIP Pass compete for the Safety Suite. The winner is safe and picks a +1 who is also safe, but takes a punishment."
+        "desc": "Players move a large ball past lasers and back to the start without setting off the alarm. The fastest wins safety and gives a +1 safety."
       }
     },
     "4": {
       "hoh": {
         "name": "Carnival Quick Shot",
         "type": "physical",
-        "desc": "Sink three balls, then win the final round."
+        "desc": "Players race to sink three balls into holes. The top finishers in each group play a final round, and the first to finish wins."
       },
       "pov": {
         "name": "Face the Puppetmaster",
-        "type": "physical",
-        "desc": "Pull the ropes."
+        "type": "endurance",
+        "desc": "Players hold on to ropes tied to their limbs while the ropes are pulled. The last one holding on wins."
       }
     },
     "5": {
       "hoh": {
         "name": "Filter Face-Off",
         "type": "mental",
-        "desc": "Questions about photo categories."
+        "desc": "Head to head, players compare how many photos are in categories on the Memory Wall. A wrong answer eliminates you."
       },
       "pov": {
         "name": "Mathcathalon",
         "type": "mental",
-        "desc": ""
+        "desc": "Players hold two buttons and let go depending on whether each equation equals 13. The last one left wins.",
+        "type2": "endurance"
       }
     },
     "6": {
       "hoh": {
         "name": "Power Trip",
         "type": "endurance",
-        "desc": "Hang on to the billboard. The first three to fall become Have-Nots."
+        "desc": "Players hold on to a billboard. The last one standing wins."
       },
       "pov": {
         "name": "Microbrews",
         "type": "physical",
-        "desc": "Stack micro beer cans."
+        "desc": "Players use tweezers to stack 15 tiny beer cans into a five-level pyramid. The first to finish wins."
       }
     },
     "7": {
       "hoh": {
         "name": "Hydrant Hustle",
-        "type": "mental",
-        "desc": "A puzzle race."
+        "type": "physical",
+        "desc": "Players collect puzzle pieces and build a fire hydrant. The first to finish wins.",
+        "type2": "mental"
       },
       "pov": {
         "name": "Tiger Zing",
         "type": "physical",
-        "desc": "A maze with cages."
+        "desc": "Players navigate a maze to find alien tigers and put them in cages. The fastest wins."
       }
     },
     "8": {
       "hoh": {
         "name": "Going for the Green",
         "type": "physical",
-        "desc": "A putting competition."
+        "desc": "Players putt for points. The lowest score on one side splits $10,000, and the lowest on the other side wins HoH."
       },
       "pov": {
         "name": "OTEV the Psychedelic Salamander",
         "type": "mental",
-        "desc": ""
+        "desc": "Players dig through a pile of clothes for the shirt with the right evicted houseguests' names. The last to find it each round is eliminated.",
+        "type2": "physical"
       }
     },
     "8de": {
       "hoh": {
         "name": "It's All About Will",
         "type": "mental",
-        "desc": ""
+        "desc": "True-or-false questions narrated by Will Kirby. A wrong answer eliminates you."
       },
       "pov": {
         "name": "Ice in Your Veins",
         "type": "physical",
-        "desc": ""
+        "desc": "Players cross a balance beam turning an ice puzzle into a fire picture. Falling off eliminates you.",
+        "type2": "mental"
       }
     },
     "8te": {
       "hoh": {
         "name": "It's All About You",
         "type": "mental",
-        "desc": ""
+        "desc": "True-or-false questions about the previous competition. A wrong answer eliminates you."
       },
       "pov": {
         "name": "Feet to the Fire",
         "type": "physical",
-        "desc": ""
+        "desc": "Players carry puzzle pieces one at a time across a balance beam to build a fire picture. Falling off eliminates you.",
+        "type2": "mental"
       }
     },
     "9": {
       "hoh": {
         "name": "Namaste Off the Block",
         "type": "endurance",
-        "desc": "Yoga poses while holding buttons."
+        "desc": "Players hold three buttons while doing yoga poses; letting go speeds up the clock. The lowest time wins."
       },
       "pov": {
         "name": "Snapshot Shuffle",
         "type": "mental",
-        "desc": ""
+        "desc": "Players collect six photos of evicted houseguests at a baseball game and put them in order. The fastest wins.",
+        "type2": "physical"
       }
     },
     "10": {
       "hoh": {
         "name": "Stashing Pumpkins",
         "type": "physical",
-        "desc": "A teeter-totter race."
+        "desc": "Players carry pumpkins across a teeter-totter in a basket; dropping one means starting over."
       },
       "pov": {
         "name": "BB Comics",
         "type": "mental",
-        "desc": ""
+        "desc": "Players zip-line past comic covers, then recreate them while ignoring decoys. The fastest wins.",
+        "type2": "physical"
       }
     },
     "F4": {
       "hoh": {
         "name": "Knight Moves",
         "type": "mental",
-        "desc": "A chess-style strategy game."
+        "desc": "A chess-style game: players move in knight patterns, and anyone without a legal move is eliminated."
       },
       "pov": {
         "name": "The Fast and the Furriest",
-        "type": "physical",
-        "desc": "A hamster wheel race."
+        "type": "mental",
+        "desc": "Players run in a hamster wheel while answering questions. Three strikes eliminate you.",
+        "type2": "endurance"
       }
     }
   },
@@ -264,8 +275,9 @@ RealitySim.registerSeason("big-brother", "bb22", {
       },
       {
         "name": "Camera Hogs",
-        "type": "mental",
-        "desc": "The two players who lost Part 1 recreate photos with the evicted houseguests while avoiding the pigs. The fastest time wins."
+        "type": "physical",
+        "desc": "The two players who lost Part 1 take three clean photos with cutouts of evicted houseguests while avoiding pigs.",
+        "type2": "mental"
       },
       {
         "name": "Vinyl Exam",
