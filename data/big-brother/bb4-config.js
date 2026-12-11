@@ -41,7 +41,34 @@ RealitySim.registerSeason("big-brother", "bb4", {
         "title": "Food Competition",
         "count": 3,
         "untilFinal": 6,
-        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week."
+        "desc": "The houseguests play for their groceries. The losers eat only peanut butter and jelly for the week.",
+        "name": "Wk 1: X Marks The Spot; Wk 2: Clash Of The Casseroles; Wk 3: Paratroopers; Wk 4: Laying Pipe; Wk 5: 50 Ways To Cook A Houseguest; Wk 6: Clambake From Hell; Wk 8: Big Brother Ball Room; Wk 9: Mexotic Dinner",
+        "names": {
+          "1": {
+            "name": "X Marks The Spot"
+          },
+          "2": {
+            "name": "Clash Of The Casseroles"
+          },
+          "3": {
+            "name": "Paratroopers"
+          },
+          "4": {
+            "name": "Laying Pipe"
+          },
+          "5": {
+            "name": "50 Ways To Cook A Houseguest"
+          },
+          "6": {
+            "name": "Clambake From Hell"
+          },
+          "8": {
+            "name": "Big Brother Ball Room"
+          },
+          "9": {
+            "name": "Mexotic Dinner"
+          }
+        }
       }
     }
   },
@@ -54,7 +81,7 @@ RealitySim.registerSeason("big-brother", "bb4", {
       "hoh": {
         "name": "Who's Ya Chum?",
         "type": "endurance",
-        "desc": "Houseguests compete in pairs in an endurance challenge."
+        "desc": "Houseguests compete with a partner in an endurance challenge. The last pair standing wins, and the Head of Household is chosen from that pair."
       },
       "pov": {
         "name": "Feeling Knotty",
@@ -66,7 +93,7 @@ RealitySim.registerSeason("big-brother", "bb4", {
       "hoh": {
         "name": "Majority Rules",
         "type": "mental",
-        "desc": "Houseguests predict how the majority of the house will answer. Anyone in the minority is out."
+        "desc": "Houseguests predict how the majority of the house will answer each question. Anyone in the minority is eliminated."
       },
       "pov": {
         "name": "Duck Ball",
@@ -76,9 +103,9 @@ RealitySim.registerSeason("big-brother", "bb4", {
     },
     "3": {
       "hoh": {
-        "name": "Everything in Threes",
+        "name": "Everything In 3's",
         "type": "mental",
-        "desc": "Houseguests answer questions three at a time."
+        "desc": "Houseguests face off three at a time in rounds of questions. The player who answers best in each group moves on."
       },
       "pov": {
         "name": "Niagara Balls",
@@ -88,12 +115,12 @@ RealitySim.registerSeason("big-brother", "bb4", {
     },
     "4": {
       "hoh": {
-        "name": "Around the Water Cooler",
+        "name": "Around The Water Cooler",
         "type": "physical",
-        "desc": "Houseguests stack cans into a tube against a one-minute clock."
+        "desc": "Houseguests have one minute to stack as many cans as they can by dropping them into a tube. The tallest stack wins."
       },
       "pov": {
-        "name": "Snake in the Grass",
+        "name": "Snake In The Grass",
         "type": "luck",
         "desc": "Houseguests search the backyard for hidden snakes."
       }
@@ -129,7 +156,7 @@ RealitySim.registerSeason("big-brother", "bb4", {
         "desc": "A quiz played in the dark."
       },
       "pov": {
-        "name": "An Offer You Must Refuse",
+        "name": "An Offer You Can't Refuse",
         "type": "luck",
         "desc": "Houseguests turn down prizes for a shot at the Veto. Choices along the way can put the whole house on peanut butter and jelly."
       }
@@ -141,9 +168,9 @@ RealitySim.registerSeason("big-brother", "bb4", {
         "desc": "One houseguest leaves the house, and the rest must work out where they went."
       },
       "pov": {
-        "name": "Where's Jun?",
+        "name": "Where in the World is Jun?",
         "type": "mental",
-        "desc": "Houseguests answer questions about a housemate's trip out of the house."
+        "desc": "Houseguests have to work out where Jun went during his trip out of the house."
       }
     },
     "F4": {
@@ -153,9 +180,21 @@ RealitySim.registerSeason("big-brother", "bb4", {
         "desc": "Questions about the evicted houseguests."
       },
       "pov": {
-        "name": "Diamond Power of Veto",
+        "name": "Final Veto",
         "type": "mental",
-        "desc": "The final Power of Veto of the season."
+        "desc": "The season's last veto competition. The winner holds the Diamond Power of Veto, which lets them save a nominee and name the replacement themselves."
+      }
+    },
+    "9": {
+      "hoh": {
+        "name": "Extra Week Head of Household",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
+      },
+      "pov": {
+        "name": "Extra Week Power of Veto",
+        "type": "mental",
+        "desc": "This week only exists in the simulation. On the real show one houseguest left without a normal eviction, so there was no matching competition. The label is internal, not a real competition name."
       }
     }
   },
@@ -163,19 +202,19 @@ RealitySim.registerSeason("big-brother", "bb4", {
   competitions: {
     "finalHoh": [
       {
-        "name": "On the House",
+        "name": "On The House",
         "type": "endurance",
         "desc": "The final three hold on to their keys on the roof of the house. The last one holding on wins Part 1."
       },
       {
         "name": "Unexpected Relations",
         "type": "mental",
-        "desc": "The two players who lost Part 1 place the right faces on the X's that mark events in the house."
+        "desc": "The two players who lost Part 1 face off in a challenge about events that happened in the house."
       },
       {
         "name": "Exact Match",
         "type": "mental",
-        "desc": "The finalists predict how the exes answered yes-or-no questions. The most correct answers wins the Final Head of Household."
+        "desc": "The finalists answer questions about the exes in the house. The most correct answers wins, with a tiebreaker if needed. The winner becomes the Final Head of Household."
       }
     ]
   },
