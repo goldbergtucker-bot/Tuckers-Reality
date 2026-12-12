@@ -87,9 +87,14 @@ RealitySim.registerSeason("big-brother", "bb11", {
       "text": "At either of the next two evictions, the Coup d'État lets its holder overthrow the Head of Household and name two new nominees. The current HoH and the Veto holder can't be nominated, and the overthrown HoH can't vote."
     },
     "pandora": {
-      "F4": {
-        "text": "{hoh} opens Pandora's Box, and what happened inside stays a secret from the rest of the house.",
-        "houseCost": 0.05
+      "8": {
+        "text": "{hoh} opens Pandora's Box and is locked inside with a TV to watch the house while money falls from the sky. {hoh} stays locked in until the houseguests let them out.",
+        "houseCost": 0.03
+      },
+      "9": {
+        "kind": "forfeitPov",
+        "text": "{hoh} opens Pandora's Box and spends time with someone special from home, but must give up a spot in this week's Power of Veto competition. The house is tormented by costumed guests.",
+        "houseCost": 0.04
       }
     },
     "haveNots": {
