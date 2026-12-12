@@ -264,6 +264,17 @@ test('BD6. Without a backdoor plan the HoH keeps nominations the same most of th
   st.info = { held, used, rate: (used / held).toFixed(3) }; ok(st, used > 0 && used / held < 0.35, 'rate ' + used / held);
 });
 
+test('B8. BB24 Co-Power of Veto: the winner\'s whole Festie Bestie group shares the Veto', st => {
+  let shared = 0;
+  for (let i = 0; i < RUNS; i++) { const r = sim(24, i); r.rounds.filter(rd => rd.besties && !rd.de).forEach(rd => {
+    const grp = rd.besties.find(g => g.includes(rd.pov));
+    if (!grp || grp.length < 2) return; shared++;
+    ok(st, (rd.coVeto || []).length === grp.length - 1, 'co-veto not shared');
+    ok(st, !(rd.replList || []).some(x => grp.includes(x)), 'co-veto holder named as replacement');
+    if (rd.vetoNoms.some(n => grp.includes(n))) ok(st, !rd.finalNoms.some(n => grp.includes(n)), 'nominated co-veto group not saved');
+  }); }
+  st.info = { coVetoWeeks: shared }; ok(st, shared > 0, 'never');
+});
 let bad = 0;
 results.forEach(([name, st]) => {
   bad += st.fail;
