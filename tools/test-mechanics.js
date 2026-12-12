@@ -292,6 +292,38 @@ test('R1. One-way starting relationships, crushes, mutual family, and chart snap
   }
 });
 
+// Veto player count and third-nominee replacement rules
+test('V1. Six Veto players in every season (also with three nominees), except the seasons that say otherwise', st => {
+  let three = 0;
+  [5, 8, 12, 15, 16, 18, 19, 20, 21, 22, 23].forEach(n => { for (let i = 0; i < RUNS / 3; i++) sim(n, i).rounds.forEach(rd => {
+    if (!rd.povPlayers || !rd.vetoNoms) return;
+    ok(st, rd.povPlayers.length <= 6, 'bb' + n + ' ' + rd.label + ' has ' + rd.povPlayers.length + ' Veto players');
+    if (rd.vetoNoms.length === 3) { three++; ok(st, rd.povPlayers.length === 6, 'bb' + n + ' three nominees but ' + rd.povPlayers.length + ' players'); }
+  }); });
+  st.info = { threeNomineeWeeks: three };
+});
+test('V2. BB18 Roadkill: if the Roadkill nominee is vetoed, the Roadkill winner (not the HoH) names the replacement', st => {
+  let rkSaved = 0, hohSaved = 0;
+  for (let i = 0; i < RUNS * 2; i++) sim(18, i).rounds.forEach(rd => {
+    if (!rd.roadkill || !rd.replNamers) return;
+    rd.replNamers.forEach(x => {
+      if (x.saved === rd.roadkill.nom) { rkSaved++; ok(st, x.by === rd.roadkill.by || !rd.roadkill.by.active, 'HoH named the Roadkill replacement'); ok(st, x.repl !== rd.roadkill.by, 'Roadkill winner named themselves'); }
+      else { hohSaved++; ok(st, x.by === rd.hoh, 'Roadkill winner replaced the HoH\'s nominee'); }
+    });
+  });
+  st.info = { roadkillNomineeVetoed: rkSaved, hohNomineeVetoed: hohSaved }; ok(st, rkSaved > 0, 'never saw the Roadkill nominee vetoed');
+});
+test('V3. Third nominees from a competition or the curse (BB19 Temptation & curse, BB21 Field Trip) are not replaced when vetoed', st => {
+  let seen = 0;
+  [19, 21].forEach(n => { for (let i = 0; i < RUNS * 2; i++) sim(n, i).rounds.forEach(rd => {
+    const t = rd.thirdNominee; if (!t || !rd.savedList || !rd.savedList.includes(t)) return;
+    seen++;
+    ok(st, !(rd.replNamers || []).some(x => x.saved === t), 'bb' + n + ' ' + rd.label + ' third nominee was replaced');
+    ok(st, rd.finalNoms.length === rd.vetoNoms.length - 1, 'bb' + n + ' ' + rd.label + ' block not reduced to two');
+  }); });
+  st.info = { thirdNomineesVetoed: seen }; ok(st, seen > 0, 'never');
+});
+
 let bad = 0;
 results.forEach(([name, st]) => {
   bad += st.fail;
