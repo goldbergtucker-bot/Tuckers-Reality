@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36247772/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36248935/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -202,6 +202,37 @@ Tests: `node tools/test-mechanics.js [runs]` (randomized simulations; results at
 | The twist ends after Week 5 | Verified | B7 |
 
 Backstage Boss, Split House (Big BroChella / Dyre Fest, two HoHs, two evictions): **Verified** (earlier session; the season sweep and test-seasons).
+
+## HoH strategy: backdoors (follow-up)
+
+**Problem:** the HoH never planned a backdoor. The fix also had to avoid the opposite extreme, where every HoH backdoors with no strategy behind it.
+
+**Fix** (`js/simulator-engine.js`: `hohWant`, `planNoms`, veto ceremony, eviction vote). Each week the HoH (when the Logic setting is on) picks a **target** (dislike + threat, weighted by the HoH's strategy stat) and decides on a plan:
+
+- **Direct:** nominate the target. This is the most common plan.
+- **Backdoor:** nominate a trusted **pawn** plus a secondary target, hoping the Veto gets used so the real target can be named as the replacement. The chance of trying this rises with:
+  - the HoH's *strategy* stat;
+  - the target's Veto threat (skill stats plus HoH/Veto wins);
+  - how much more the HoH wants the target out than the next choice.
+
+  It falls with the chance the target gets drawn to play in the Veto anyway. A backdoor is only possible with 7+ houseguests, a trusted pawn and a normal Veto. It's capped at 55% for any single week, so it's never automatic.
+
+**How a backdoor plays out:**
+- An HoH who wins the Veto during a backdoor week usually (not always) pulls the pawn off.
+- The HoH's close allies who hold the Veto may do the same, unless they're friends with the target.
+- Any other Veto holder now thinks about who the HoH would put up next, and is less likely to use the Veto if that would expose a close friend.
+- The HoH names the target as the replacement (92%).
+- The HoH's allies lean toward voting out the target and keeping the pawn.
+- If the target wins the Veto, or the Veto isn't used, the Veto Ceremony page says the backdoor fell through.
+- If a twist (Co-HoH, Coin of Destiny, Roulette…) puts the target on the block directly, the plan becomes a direct one.
+
+**Results** (`test-mechanics.js` BD1–BD6, 150 runs):
+- Backdoor attempts: 14.3% of eligible weeks.
+- By HoH strategy: low-strategy HoHs 8.0%, high-strategy HoHs 20.8%.
+- The target reached the block in 448 of 735 attempts.
+- An HoH holding the Veto during a backdoor pulled the pawn 143 of 159 times.
+- When a replacement was named, it was the target 451 of 479 times.
+- Without a backdoor plan, an HoH holding the Veto used it 17.5% of the time (not never, not always).
 
 ---
 
