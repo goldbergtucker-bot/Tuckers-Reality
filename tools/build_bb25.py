@@ -67,8 +67,10 @@ spec = dict(
     special={
         # Premiere: four Nomination Competitions (one per universe) before any HoH is crowned
         "nomComps": {"week": 1, "exclude": ["Cirie Fields"],
-                     "comps": [cc("Puzzling Headlines", "mental", "Scramble-verse. Pass puzzle pieces through a barrier and solve the puzzle. The last finisher is nominated.") | {"verse": "Scramble-verse"},
-                               cc("Kicking Butt", "physical", "Humili-verse. Do a set of reps against the clock. The last finisher is nominated.") | {"verse": "Humili-verse"},
+                     # Groups by gender, as on premiere night: the women played Kicking Butt and Goo-Pocalypse, the men Puzzling Headlines and Hold On Fright
+                     "genders": ["f", "m", "f", "m"],
+                     "comps": [cc("Kicking Butt", "physical", "Humili-verse. Do a set of reps against the clock. The last finisher is nominated.") | {"verse": "Humili-verse"},
+                               cc("Puzzling Headlines", "mental", "Scramble-verse. Pass puzzle pieces through a barrier and solve the puzzle. The last finisher is nominated.") | {"verse": "Scramble-verse"},
                                cc("Goo-Pocalypse", "mental", "Comic-verse. Watch a sequence of patterns and repeat it. The last finisher is nominated.") | {"verse": "Comic-verse"},
                                cc("Hold On Fright", "endurance", "Scary-verse. Hang on to a sideways moving wall. The first to fall is nominated.") | {"verse": "Scary-verse",
                                    "loserText": "{name} is also dragged into the Nether Region for a few hours."}],
