@@ -114,7 +114,7 @@ spec = dict(
         {"week": 11, "after": "start", "title": "BB Comic-Week", "sidebar": "Comic-Week",
          "text": "BB Comic-Week unleashes superpowers all week long: the Power of Invisibility (the HoH is secret) and the Power of Multiplicity (two Powers of Veto)."}
     ],
-    social={"relationships": {"Cirie Fields|Jared Fields": 3}})
+    social={"relationships": {"Cirie Fields|Jared Fields": 6}})
 
 if __name__ == '__main__':
     build(25, spec)
