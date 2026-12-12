@@ -429,7 +429,7 @@ RealitySim.registerSeason("big-brother", "bb25", {
 
   social: {
     "relationships": {
-      "Cirie Fields|Jared Fields": 3
+      "Cirie Fields|Jared Fields": 6
     }
   }
 });
