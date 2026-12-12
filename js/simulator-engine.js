@@ -51,7 +51,8 @@
     { v: 0, label: 'Neutral', w: 0 },
     { v: 1, label: 'Friendly', w: 0.18 }, { v: 2, label: 'Friends', w: 0.38 },
     { v: 3, label: 'Close Friends', w: 0.55 }, { v: 4, label: 'Best Friends', w: 0.7 },
-    { v: 5, label: 'Showmance', w: 0.75, bond: true }, { v: 6, label: 'Family', w: 0.8, bond: true }
+    { v: 5, label: 'Showmance', w: 0.75, bond: true }, { v: 6, label: 'Family', w: 0.8, bond: true },
+    { v: 7, label: 'Crush', w: 0.62, bond: true, oneWay: true }   // one-sided only
   ];
   RS.relLevel = function (v) {
     v = Number(v) || 0;
@@ -69,6 +70,15 @@
     return out;
   };
   RS.relKey = function (a, b) { return a < b ? a + '|' + b : b + '|' + a; };
+  /* One-way relationship key: how A feels about B (overrides the mutual "A|B" entry in that direction). */
+  RS.relDirKey = function (a, b) { return a + '>' + b; };
+  /* Level of how `a` feels about `b` from a social.relationships table (mutual or one-way entries). */
+  RS.relLevelFor = function (table, a, b) {
+    table = table || {};
+    var d = table[RS.relDirKey(a, b)];
+    if (d != null) return Number(d) || 0;
+    return Number(table[RS.relKey(a, b)]) || 0;
+  };
 
   /* ---------------- config merging ---------------- */
   function merge(base, over) {
@@ -166,10 +176,18 @@
     hgs.forEach(function (a) { hgs.forEach(function (b) {
       if (a.id >= b.id) return;
       var m = (rel[a.id][b.id] + rel[b.id][a.id]) / 2;
-      var lvl = RS.relLevel(relLevels[RS.relKey(a.name, b.name)]);
-      rel[a.id][b.id] = rel[a.id][b.id] * 0.4 + m * 0.6 + lvl.w;
-      rel[b.id][a.id] = rel[b.id][a.id] * 0.4 + m * 0.6 + lvl.w;
-      if (lvl.bond) { bonds[a.id + '|' + b.id] = bonds[b.id + '|' + a.id] = lvl.label; }
+      // each direction can be set on its own ("A>B" entries); otherwise the mutual "A|B" entry applies both ways
+      var vab = RS.relLevelFor(relLevels, a.name, b.name), vba = RS.relLevelFor(relLevels, b.name, a.name);
+      if (vab === 6 || vba === 6) vab = vba = 6;   // family is always mutual
+      if (vab === 5 && vba !== 5) vab = 7;         // a one-sided showmance is a crush
+      if (vba === 5 && vab !== 5) vba = 7;
+      var lab = RS.relLevel(vab), lba = RS.relLevel(vba);
+      // first impressions are not always mutual; a relationship set in the editor stays close to what was set
+      var own = (vab || vba) ? 0.4 : 0.6;
+      rel[a.id][b.id] = rel[a.id][b.id] * own + m * (1 - own) + lab.w;
+      rel[b.id][a.id] = rel[b.id][a.id] * own + m * (1 - own) + lba.w;
+      if (lab.bond) bonds[a.id + '|' + b.id] = lab.label;
+      if (lba.bond) bonds[b.id + '|' + a.id] = lba.label;
     }); });
     function clamp(v) { return Math.max(-1, Math.min(1, v)); }
     function bump(a, b, d) { if (a && b && a !== b) rel[a.id][b.id] = clamp(rel[a.id][b.id] + d * (logic ? 1 : 0.5)); }
@@ -224,7 +242,34 @@
       ev.heading = curGroup.label;
       events.push(ev);
       curGroup.events.push(events.length - 1);
+      snapRelationships(events.length - 1);
       return ev;
+    }
+    /* Relationship chart snapshots: how every houseguest in the game feels about every other one,
+       saved whenever something changes, so the in-game chart can show any point of the season. */
+    var relSnaps = [], lastSnapKey = '';
+    var SNAP_LEVELS = RS.REL_LEVELS.filter(function (l) { return !l.bond; });
+    function levelOf(v) {
+      var best = SNAP_LEVELS[0], bd = 9;
+      SNAP_LEVELS.forEach(function (l) { var d = Math.abs(l.w - v); if (d < bd) { bd = d; best = l; } });
+      return best.v;
+    }
+    function snapRelationships(evIdx) {
+      var ids = hgs.filter(function (h) { return h.active; }).map(function (h) { return h.id; });
+      if (ids.length < 2) return;   // after the finale the chart keeps showing the final houseguests
+      var m = {};
+      ids.forEach(function (a) {
+        m[a] = {};
+        ids.forEach(function (b) {
+          if (a === b) return;
+          var bd = bonds[a + '|' + b];
+          m[a][b] = bd === 'Family' ? 6 : bd === 'Showmance' ? 5 : bd === 'Crush' ? 7 : levelOf(rel[a][b]);
+        });
+      });
+      var k = JSON.stringify(m);
+      if (k === lastSnapKey) return;
+      lastSnapKey = k;
+      relSnaps.push({ ev: evIdx, m: m });
     }
     function statLines(h) {
       var out = [];
@@ -3228,7 +3273,9 @@
       events: events,
       rounds: rounds,
       winner: winner,
-      runnerUp: runnerUp
+      runnerUp: runnerUp,
+      relSnaps: relSnaps,
+      logic: logic
     };
   };
 
