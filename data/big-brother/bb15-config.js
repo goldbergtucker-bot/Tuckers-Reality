@@ -54,11 +54,18 @@ RealitySim.registerSeason("big-brother", "bb15", {
     },
     "returnTwist": {
       "week": 9,
-      "method": "america",
+      "method": "comp",
       "pool": "jurors",
       "first": 4,
+      "title": "Jury Re-Entry",
+      "compSidebar": "Jury Re-Entry",
       "sidebar": "Returning Juror",
-      "text": "One of the first four jurors has a chance to get back into the game, and America decides who."
+      "comp": {
+        "name": "Jury Re-Entry Competition",
+        "type": "endurance",
+        "desc": "The first four jurors face off in an endurance competition. The winner re-enters the game."
+      },
+      "text": "For the first time, evicted jurors get a chance to return. The first four members of the jury face off in an endurance competition."
     },
     "haveNots": {
       "weekly": {
