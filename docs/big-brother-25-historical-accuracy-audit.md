@@ -1,4 +1,4 @@
-[big-brother-25-historical-accuracy-audit.md](https://github.com/user-attachments/files/36250473/big-brother-25-historical-accuracy-audit.md)
+[big-brother-25-historical-accuracy-audit.md](https://github.com/user-attachments/files/36251122/big-brother-25-historical-accuracy-audit.md)
 # Big Brother 25 (2023) — Historical Accuracy Audit
 
 **Primary source:** [Big Brother 25 (US) — Big Brother Wiki](https://bigbrother.fandom.com/wiki/Big_Brother_25_(US)). Sections used: Twists, Have/Have-Not History, Competition History, Voting History.
@@ -36,7 +36,7 @@ Nothing below was invented. Anything the sources don't settle is listed under **
 ## Cast (17)
 Jag Bains, Matt Klotz, Bowie Jane Ball, Felicia Cannon, Cirie Fields, America Lopez, Blue Kim, Cory Wurtenberger, Cameron Hardin, Mecole Hayes, Jared Fields, Izzy Gleicher, Red Utley, Hisam Goueli, Reilly Smedley, Kirsten Elwin and Luke Valentine.
 
-- **The 17th houseguest:** Cirie, the surprise houseguest revealed after the premiere's Nomination Competitions.
+- **The 17th houseguest:** Cirie, the surprise houseguest revealed after the premiere's Nomination Competitions. She is marked with * in Edit Cast (`special`), and the twist follows her slot if the cast is edited.
 - **Starting relationship:** Cirie and her son Jared start as Family (`social.relationships`).
 - **Format:**
   - prize $750,000; America's Favorite Houseguest $50,000;
@@ -49,7 +49,7 @@ Jag Bains, Matt Klotz, Bowie Jane Ball, Felicia Cannon, Cirie Fields, America Lo
 | Twist | Verified rule | How it's simulated | Test |
 |---|---|---|---|
 | **BB Multiverse** (break-in by Danielle, Britney and Frankie) | Four universes (Scramble-, Humili-, Comic-, Scary-verse) bring twists through the season | Week 1 twist page. Each competition's description names its universe | — |
-| **Nomination Competitions** (Scramble-verse, premiere) | 4 groups of 4. The last-place finisher in each is nominated before an HoH exists. The HoH then saves two of the four | `special.nomComps`: 16 players (Cirie excluded). The losers are nominated, and the HoH saves houseguests until 2 remain, keeping the two they most want out | 4 comps, 16 players, final 2 drawn from the losers |
+| **Nomination Competitions** (Scramble-verse, premiere) | 4 groups of 4. The last-place finisher in each is nominated before an HoH exists. The HoH then saves two of the four | `special.nomComps`: 16 players (Cirie excluded), split into two all-women groups (comps 1 and 3) and two all-men groups (comps 2 and 4) with `genders: ["f","m","f","m"]`. A custom cast whose genders don't fit gets evenly mixed groups instead. The losers are nominated, and the HoH saves houseguests until 2 remain, keeping the two they most want out | 4 comps, 16 players, final 2 drawn from the losers |
 | **17th Houseguest** | Cirie revealed after the Nomination Competitions | Twist page after those competitions; Cirie never plays them | ✓ |
 | **Nether Region** (Scary-verse) | Premiere: the Scary-verse loser vanishes for a few hours. Week 2: the HoH runner-up sends someone, who is **safe**. That person later sends someone who **can't be picked for the Veto** (the HoH and nominees can't be sent) | `special.nether`. Premiere flavor on the "Hold On Fright" result | Safe houseguest never nominated; the second houseguest never plays the Veto |
 | **Snot-a-Winner** (Humili-verse, Week 3) | The HoH is snotted for 24 hours and picks a partner each time | Twist page with the HoH's card (flavor; no game effect on the show) | — |
@@ -67,7 +67,7 @@ Name from the wiki competition table; category from the format page.
 
 | Week | HoH | Power of Veto | Other |
 |---|---|---|---|
-| 1 | Crash Course in Comics (mental) | Atomic Wedgie (physical) | Nomination comps: Puzzling Headlines (mental), Kicking Butt (physical), Goo-Pocalypse (mental), Hold On Fright (endurance) |
+| 1 | Crash Course in Comics (mental) | Atomic Wedgie (physical) | Nomination comps, played in single-gender groups: 1 Kicking Butt (women, physical), 2 Puzzling Headlines (men, mental), 3 Goo-Pocalypse (women, mental), 4 Hold On Fright (men, endurance). The losers match the gender of each group (Kirsten, Jared, Felicia, Cory). |
 | 2 | Escape The Nether Region (luck/mental) | Twisted Tasks (mental*) | Nether Region |
 | 3 | Snot-a-Winner (physical) | Cock-a-Doodle Zoom (physical) | — |
 | 4 | Revenge of the Pressure Cooker (endurance) | Artifact Stack (physical*) | Power of Invincibility: Power Path (physical) |
@@ -170,3 +170,15 @@ test-seasons 8 1-25: fails 0
 ```
 
 Every page of all 25 seasons was clicked through in a browser (Playwright, 2 runs each): no script errors and no bad text. The only console messages are the 404s for missing season logos and missing photos, which fall back to placeholders.
+
+### Follow-up fixes (BB25 review)
+- **Nomination Competition groups:** comps 1 and 3 are now all women and comps 2 and 4 all men. They were reordered so every comp keeps its real loser's gender.
+- **17th Houseguest marker:** Cirie's cast slot is marked with * and a note in Edit Cast.
+- **Comic-Week Veto selection page:** a "Houseguest's Choice" line used to appear even though everyone plays. Removed.
+- **Invisible HoH:** alliances no longer "feel betrayed" by an HoH whose identity is secret.
+- **Have-Not text:** grammar fixed ("volunteer to be Have-Nots", used by every season).
+- **Checks:**
+  - `tools/test-bb25.js`: adds the gender check for each Nomination Competition and the Cirie marker check;
+  - 400 games, 0 failures;
+  - every repeat HoH explained (Invisible HoH 57, zombie week 50, Invincibility 11 in 300 games);
+  - browser walk of every BB25 page: no errors.
