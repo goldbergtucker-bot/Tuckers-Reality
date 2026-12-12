@@ -597,7 +597,7 @@
         picked.forEach(function (h) { if (picker && vols.indexOf(h) < 0) bump(h, picker, -0.08); });
         lastHaveNots = picked;
         var txt = [];
-        if (vols.length) txt.push(RS.esc(list(vols)) + (vols.length === 1 ? ' volunteers' : ' volunteer') + ' to be a Have-Not.');
+        if (vols.length) txt.push(RS.esc(list(vols)) + (vols.length === 1 ? ' volunteers to be a Have-Not.' : ' volunteer to be Have-Nots.'));
         txt.push((picker ? 'As Head of Household, ' + RS.esc(dn(picker)) + ' names ' : 'The Have-Nots this week are ') + RS.esc(list(picked)) + (picker ? ' as this week\'s Have-Nots.' : '.'));
         push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots',
           groups: [{ hgs: picked.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
@@ -1559,9 +1559,24 @@
         var ncfg = sp.nomComps, ncEx = (ncfg.exclude || []).map(who).filter(Boolean);
         var ncPool = rng.shuffle(act.filter(function (h) { return ncEx.indexOf(h) < 0; }));
         var nG = (ncfg.comps || []).length || 4;
+        // split into groups; `genders` gives each competition's group (e.g. ["f", "m", "f", "m"]).
+        // Anyone who doesn't fit a gendered group (or a custom cast with other genders) fills the smallest group.
+        var ncGroups = []; for (var gk = 0; gk < nG; gk++) ncGroups.push([]);
+        var smallest = function (list) { return list.slice().sort(function (a, b) { return ncGroups[a].length - ncGroups[b].length; })[0]; };
+        var allG = ncGroups.map(function (x, i) { return i; });
+        ncPool.forEach(function (h) {
+          var gs = (ncfg.genders || []).map(function (g, i) { return g === h.gender ? i : -1; }).filter(function (i) { return i >= 0; });
+          ncGroups[smallest(gs.length ? gs : allG)].push(h);
+        });
+        // a custom cast whose genders don't fit the split: mix the groups evenly instead
+        var even = ncPool.length / nG;
+        if (ncGroups.some(function (g) { return Math.abs(g.length - even) > 1; })) {
+          ncGroups = ncGroups.map(function () { return []; });
+          ncPool.forEach(function (h, i) { ncGroups[i % nG].push(h); });
+        }
         ncNoms = [];
         for (var gi = 0; gi < nG; gi++) {
-          var gm = ncPool.filter(function (h, i) { return i % nG === gi; });
+          var gm = ncGroups[gi];
           if (gm.length < 2) continue;
           var gc = compFrom(ncfg.comps[gi], 'hoh');
           var gr = compete(gm, gc), gl = gr[gr.length - 1];
@@ -1860,7 +1875,7 @@
       round.thirdNominee = third;
       var betrayal = [];
       noms.forEach(function (n) {
-        if (n === third) return;
+        if (n === third || invisibleHoh) return;   // nobody knows who the Invisible HoH is, so no one feels betrayed
         alliances.forEach(function (al) {
           if (al.broken || al.members.indexOf(hoh) < 0 || al.members.indexOf(n) < 0) return;
           bump(n, hoh, -0.4); al.loyalty -= 3;
@@ -2081,6 +2096,7 @@
       var multiVeto = !!(comicWk && comicWk.multiplicity);
       if (multiVeto) {
         players = act.filter(function (h) { return !benched(h); });
+        selNotes0.length = 0; drawn = {}; pickedBy = {};   // no draw: everyone plays
         selNotes0.push('There are two Powers of Veto this week. Everyone plays in the first Veto competition; its winner sits out the second one.');
       }
       if (pandoraFlags.forfeitPov === hoh) selNotes.push(RS.esc(dn(hoh)) + ' gave up a spot in the Veto competition by opening Pandora\'s Box.');
