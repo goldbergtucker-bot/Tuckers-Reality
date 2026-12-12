@@ -125,8 +125,8 @@ RealitySim.registerSeason("big-brother", "bb18", {
       }
     ],
     "roundTrip": {
-      "week": 6,
-      "lastWeek": 9,
+      "week": 5,
+      "lastWeek": 8,
       "text": "{name} solves the clues to the secret room and finds the Round Trip Ticket. If evicted while it's valid, {name} goes straight back into the house."
     },
     "gifts": {
