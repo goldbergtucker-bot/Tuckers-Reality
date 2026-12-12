@@ -32,7 +32,8 @@ RealitySim.registerSeason("big-brother", "bb6", {
     "doubleEvictions": [
       7,
       9
-    ]
+    ],
+    "vetoDraw": "choose"
   },
 
   /* ---------------- Season twists ---------------- */
