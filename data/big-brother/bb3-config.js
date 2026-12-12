@@ -27,7 +27,8 @@ RealitySim.registerSeason("big-brother", "bb3", {
   format: {
     "jurySize": 10,
     "finalHohParts": 3,
-    "vetoSelf": false
+    "vetoSelf": false,
+    "vetoPlayers": 99
   },
 
   /* ---------------- Season twists ---------------- */
@@ -77,7 +78,7 @@ RealitySim.registerSeason("big-brother", "bb3", {
     "returnTwist": {
       "week": 6,
       "first": 4,
-      "method": "comp",
+      "method": "compVote",
       "title": "Return Competition",
       "compSidebar": "Return Competition",
       "comp": {
@@ -85,7 +86,7 @@ RealitySim.registerSeason("big-brother", "bb3", {
         "type": "endurance",
         "desc": "The first four evictees each say how much they would give up to get back in the house. The two who agree to give up the most go to a house vote, and the winner re-enters the game."
       },
-      "text": "Four evicted houseguests have one chance to get back into the game."
+      "text": "The first four evicted houseguests battle in competitions for a chance to re-enter. The last two standing face a house vote to decide who comes back."
     }
   },
 
