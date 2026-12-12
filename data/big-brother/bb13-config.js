@@ -91,7 +91,8 @@ RealitySim.registerSeason("big-brother", "bb13", {
     },
     "pandora": {
       "8": {
-        "text": "{hoh} opens Pandora's Box and wins $10,000 to split with a houseguest of their choice, but the box also brings back the duos for a week.",
+        "kind": "duoWeek",
+        "text": "{hoh} opens Pandora's Box and wins $5,000 for themselves and a houseguest of their choice, who becomes their partner. The box also brings back the duos for one week.",
         "houseCost": 0.04
       }
     },
