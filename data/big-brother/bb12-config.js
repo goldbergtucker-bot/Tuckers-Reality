@@ -40,7 +40,8 @@ RealitySim.registerSeason("big-brother", "bb12", {
   special: {
     "saboteur": {
       "name": "Annie Whittington",
-      "weeks": 99,
+      "weeks": 4,
+      "prize": "$50,000",
       "text": "{name} is secretly the Saboteur. Each week, the Saboteur stirs up chaos in the house without being caught.",
       "acts": [
         "The Saboteur sends the house a message claiming {a} and {b} are working together.",
