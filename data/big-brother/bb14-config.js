@@ -109,7 +109,8 @@ RealitySim.registerSeason("big-brother", "bb14", {
     },
     "pandora": {
       "F8": {
-        "text": "{hoh} opens Pandora's Box and releases a crane game hiding the Golden Ball of Veto.",
+        "kind": "goldenBall",
+        "text": "{hoh} opens Pandora's Box and wins cubes of cash, but is locked in the box for an hour. Quarters rain on the house for a crane game hiding the Golden Ball of Veto.",
         "houseCost": 0.03
       },
       "F7": {
