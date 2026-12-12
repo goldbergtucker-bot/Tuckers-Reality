@@ -275,6 +275,23 @@ test('B8. BB24 Co-Power of Veto: the winner\'s whole Festie Bestie group shares 
   }); }
   st.info = { coVetoWeeks: shared }; ok(st, shared > 0, 'never');
 });
+// One-way relationships and the in-game Relationships chart
+test('R1. One-way starting relationships, crushes, mutual family, and chart snapshots', st => {
+  const soc = { relationships: { 'Matt Klotz>Jag Bains': 4, 'Jag Bains>Matt Klotz': -2, 'Cory Wurtenberger>America Lopez': 7, 'America Lopez>Cory Wurtenberger': 1,
+    'Blue Kim|Felicia Cannon': 3, 'Cirie Fields>Jared Fields': 6 } };
+  const c25 = RS.seasonConfigs['big-brother/bb25'] || (load('data/big-brother/bb25-config.js'), RS.seasonConfigs['big-brother/bb25']);
+  for (let i = 0; i < RUNS / 3; i++) {
+    const r = RS.simulateBigBrother({ config: c25, title: 'BB25' }, c25.cast, { seed: 'rel' + i, social: soc });
+    const id = n => r.houseguests.find(h => h.name === n).id, s0 = r.relSnaps[0].m;
+    ok(st, s0[id('Matt Klotz')][id('Jag Bains')] >= 3 && s0[id('Jag Bains')][id('Matt Klotz')] <= -1, 'one-way levels not applied');
+    ok(st, s0[id('Cory Wurtenberger')][id('America Lopez')] === 7 && s0[id('America Lopez')][id('Cory Wurtenberger')] !== 7, 'crush should be one-sided');
+    ok(st, s0[id('Cirie Fields')][id('Jared Fields')] === 6 && s0[id('Jared Fields')][id('Cirie Fields')] === 6, 'family must be mutual');
+    ok(st, Math.abs(s0[id('Blue Kim')][id('Felicia Cannon')] - s0[id('Felicia Cannon')][id('Blue Kim')]) <= 2 && s0[id('Blue Kim')][id('Felicia Cannon')] > 0 && s0[id('Felicia Cannon')][id('Blue Kim')] > 0, 'mutual entry drifted');
+    r.relSnaps.forEach(sn => { const ids = Object.keys(sn.m); ok(st, ids.length >= 2 && ids.every(x => r.byId[x]), 'bad snapshot'); });
+    ok(st, r.relSnaps.every((sn, k) => k === 0 || sn.ev >= r.relSnaps[k - 1].ev), 'snapshots out of order');
+  }
+});
+
 let bad = 0;
 results.forEach(([name, st]) => {
   bad += st.fail;
