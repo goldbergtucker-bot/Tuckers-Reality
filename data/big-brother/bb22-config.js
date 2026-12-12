@@ -49,32 +49,70 @@ RealitySim.registerSeason("big-brother", "bb22", {
       ]
     },
     "gifts": {
-      "5": {
-        "name": "Disruptor",
-        "kind": "selfSave",
-        "weeks": 3,
-        "pick": "comp",
-        "sidebar": "BB Basement",
-        "title": "BB Basement",
-        "comp": {
-          "name": "The Basement of Power",
-          "type": "physical",
-          "desc": "Players search a dark basement for power icons and match them to podiums. Each match wins a hidden power.",
-          "type2": "mental"
+      "5": [
+        {
+          "name": "Disruptor",
+          "kind": "selfSave",
+          "anyNominee": true,
+          "weeks": 3,
+          "pick": "comp",
+          "sidebar": "BB Basement",
+          "title": "BB Basement: Disruptor",
+          "comp": {
+            "name": "The Basement of Power",
+            "type": "physical",
+            "desc": "Players search a dark basement for power icons and match them to podiums. Each match wins a hidden power.",
+            "type2": "mental"
+          },
+          "text": "{name} wins the Disruptor in the BB Basement. After any of the next three nomination ceremonies, {name} can secretly save a nominee, and the HoH names a replacement. Unless {name} saves themselves, {name} stays vulnerable."
         },
-        "text": "{name} wins the Disruptor in the BB Basement. For the next three weeks, {name} can use it to come off the block once."
-      }
+        {
+          "name": "Replay",
+          "kind": "replay",
+          "untilWeek": 8,
+          "pick": "nextPlace",
+          "sidebar": "Replay",
+          "title": "BB Basement: Replay",
+          "text": "{name} also wins in the BB Basement and takes the Replay: in one of the next three HoH competitions, {name} can let the outgoing Head of Household play."
+        },
+        {
+          "name": "Blocker",
+          "kind": "blocker",
+          "untilWeek": 7,
+          "pick": "nextPlace",
+          "sidebar": "Blocker",
+          "title": "BB Basement: Blocker",
+          "text": "{name} also wins in the BB Basement and takes the Blocker: at one of the next three Veto meetings, after the Veto is used, {name} can block themselves or someone else from being named the replacement nominee."
+        }
+      ]
     },
     "haveNots": {
       "weekly": {
-        "method": "hohPicks",
+        "method": "outgoingPick",
         "count": 4,
         "label": "Have-Not",
         "sidebar": "Have-Nots",
         "title": "Have-Nots",
         "untilFinal": 6,
         "punishmentText": "The Have-Nots eat slop, take cold showers and sleep in the Have-Not room for the week.",
-        "noRepeat": true
+        "compWeeks": [
+          6
+        ],
+        "compName": "Have-Not Competition",
+        "desc": "The houseguests compete, and the losers become the Have-Nots for the week.",
+        "weeks": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
       }
     }
   },
