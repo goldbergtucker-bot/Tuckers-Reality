@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36068151/README.md)
+[README.md](https://github.com/user-attachments/files/36249615/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -123,6 +123,26 @@ A season config can describe its real format without any changes to the engine:
 - `special.haveNots.weekly`: a weekly food competition whose losers become Have-Nots (or eat slop / PB&J).
 - `special.juryVoid: true`: each finalist voids one juror's vote (Big Brother 2).
 - `americasFavorite: { prize, title, jurorsOnly }` — e.g. America's Favorite Juror.
+- `special.duos`: `{ weeks, pairs, keyUntil: 10 }` — Dynamic Duos and the Golden Key (Big Brother 13).
+- `special.coaches`: `{ list: [{ coach, players }], resetWeek, comp }` — coaches sit out until the reset (Big Brother 14).
+- `special.mvp`: `{ weeks: { "1": "houseguest", "4": "america" } }` — a third nominee each week (Big Brother 15).
+- `special.botb`: `{ weeks }` — two HoHs and the Battle of the Block; a week's `botb` sets the competition (Big Brother 16–17).
+- `special.teamAmerica`: `{ names, weeks, prize }` (Big Brother 16).
+- `special.returnTwist` also takes `pool: "jurors"` and `method: "americaComp"` (America's pick battles the latest evictee).
+- `special.returnTwist` can be a list for seasons with more than one return (Big Brother 18).
+- `special.mvp.weeks` modes also include `"roadkill"`, `"temptation"`, `"fieldTrip"` (no replacement if vetoed) and `"prankster"` (America's Prankster names one nominee).
+- `special.gifts`: `{ "6": { name, kind: "safety" | "coHoh" | "selfSave" | "coup" | "flavor", pick: "popular" | "least" | "comp" } }` — care packages, app store powers, BB Basement powers, Whacktivities.
+- `special.roundTrip`: `{ week, lastWeek }`; `special.bracelets`: `{ name, count }`; `special.pendant`: `{ week, weeks }`.
+- `special.hacker`: `{ weeks: [6, 7, 8] }`; `special.safetySuite`: `{ weeks: [1, 2, 3] }` with a week's `safety` competition.
+- `special.campDirector`: `{ banish: 4 }` — one banished houseguest is out before Week 1 (Big Brother 21).
+- `format.tripleEvictions`: `[8]` with `"8de"` and `"8te"` week keys (Big Brother 22).
+- `special.haveNots.weekly.weeks`: limit the weekly Have-Nots to certain weeks.
+- Cast entries can have `special: "Returning Houseguest (Big Brother 18)"`. Edit Cast shows these slots with a *, and twists that name a houseguest follow the slot even if the name is changed.
+- `special.garden`: `{ prize }` — the taker must throw the first HoH (Big Brother 19).
+- `special.den`: `{ "2": { kind: "pendant", evictions: 3 }, "3": { kind: "ring" }, "4": { kind: "hex", evictions: 4 } }` — Den of Temptation powers and curses.
+- Gift kinds `bonusLife`, `cloud`, `identityTheft`, `nightmare`, `chaos` and `panic` are held powers that the holder may or may not use. Limits: `untilWeek`, `minActive` (usable while more than this many remain), `left` (number of ceremonies), `evictions`. `players: 5` plays the gift's competition (a week's `whack` competition) with five random houseguests.
+- The H@cker can replace a nominee, pick a Veto player and nullify one eviction vote; a week's `hacker` sets the competition.
+- `special.campDirector.noFirstHoh`: the Camp Director can't play in the first HoH.
 - `special.wildcard`: `{ weeks: [1,2,3,4], offers: { 1: "wheel", 2: "swap", 3: "chance", 4: "juryOrTeam" } }`.
 - `special.highRollers`: BB Bucks by popularity, with weekly games `vetoDerby`, `choppingBlock` and `coinOfDestiny`.
 - `special.haveNots`: `{ 1: "losingTeam", 9: "firstThreeOut" }`.
@@ -143,3 +163,29 @@ Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 
 ## Testing
 `node tools/test-engine.js` runs 3,000+ simulated seasons. They cover casts of 4–24 and every format option, and the test checks placements, HoH/PoV tallies, jury size, determinism and voting rules.
+
+### BB19 additions
+- `returnTwist.method: "showdown"` — playoff Battle Back: `rounds[]` (each with `advance`), then the house votes a challenger (no self-votes) and the surviving evictee picks one of `finalChoices`. If the challenger wins, nobody returns.
+- `special.tree` — Tree of Temptation: `weeks`, `apples` (saveFriend, elimVotes, secondVeto, bounty, noHoh), `bounty` prize. At most one apple per week, and some weeks no one takes one.
+
+### Competition audit additions
+- Competitions accept an optional secondary category `type2` (primary skill weighted 65%, secondary 35%); pages show the category under the competition name.
+- `weeks.N.hohGroups: [compA, compB]` — premiere with two groups, each winner a Head of Household (BB16, BB17; Battle of the Block seasons only).
+- `special.coaches.compsByWeek` — a named Coaches Competition per week.
+- `special.haveNots.weekly.names` — the real food / Have-Not competition for each week.
+- Corrections live in `tools/comp-audit/data_*.py`; the build scripts apply them and `tools/comp-audit/make_doc.py` writes `docs/big-brother-competition-audit.md`.
+
+### Historical accuracy audit additions (see `docs/big-brother-historical-accuracy-audit.md`)
+- `format.vetoFirst: [weeks]` (Veto played before nominations), `format.diamondVeto: ["F4" | week]` (holder names the replacement), `format.vetoDraw: "choose"` (HoH and nominees pick the Veto players; otherwise a random draw with a Houseguest's Choice chip).
+- `returnTwist.method: "compVote"`, Pandora's Box `kind`: `forfeitPov`, `goldenBall`, `duoWeek`; gift kinds `replay`, `blocker`, `pick: "nextPlace"`, `anyNominee`; Have-Not method `outgoingPick`.
+- `node tools/test-mechanics.js [runs]` tests these rules, HoH backdoor planning and the Festie Besties rules.
+
+### Big Brother 25 additions (see `docs/big-brother-25-historical-accuracy-audit.md`)
+- `special.nomComps` — premiere Nomination Competitions (`comps[]`, each with an optional `verse` and `loserText`; `exclude` names a late entrant). The losers are nominated, and the HoH saves houseguests until two are left.
+- `special.nether` — the HoH runner-up sends someone to the Nether Region (that houseguest is safe), who later sends someone who can't be picked for the Veto.
+- Gift `pick: "americaTop"` (America's most popular houseguests play) and gift `kind: "invincibility"` (`evictions`: the holder can save one of the next N evictees and bring them straight back; the outgoing HoH can then play in the next HoH).
+- `special.zombies` — the `week` whose Double Eviction creates two Big Brother Zombies; the following week has no competitions or eviction, just the `rumble` and the `doOrDie` competition.
+- `special.comicWeek` — `invisible` (secret HoH, who may play in the next HoH) and `multiplicity` (two Vetoes; `pov2` is the second competition).
+- Have-Nots: `weekly.counts` (count per week) and `weekly.allWeeks` (everyone but the HoH).
+- Twist text can use `{hoh}` / `{pov}`, and `feature: "hoh" | "pov"` shows that houseguest's card.
+- `node tools/test-bb25.js [runs]` runs the BB25 regression tests.
