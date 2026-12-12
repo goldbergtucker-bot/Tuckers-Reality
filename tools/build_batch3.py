@@ -59,18 +59,31 @@ S[18] = dict(
                             {"name": "Team Unicorn", "members": ["Bronte D'Acquisto", "James Huling", "Natalie Negrotti", "Victor Arroyo"]},
                             {"name": "Freakazoids", "members": ["Corey Brooks", "Glenn Garcia", "Nicole Franzel", "Tiffany Rousso"]}],
                   "text": "The houseguests are split into four teams. When someone from your team is Head of Household, your whole team is safe."},
+        # Premiere night (Wikipedia/Big Brother Wiki): Ride the Rocket, then Hit The Road evicts one houseguest before any HoH exists
+        "teamPremiere": {
+            "immunity": c("Ride the Rocket", "endurance", "Each team climbs onto a rocket and holds on. Where each team lands depends on when it falls: Notburg, Mystery Land, Cash City or Safeville."),
+            "immunitySidebar": "Ride the Rocket", "immunityTitle": "Team Immunity Competition", "immunityLabel": "Safeville",
+            "outcomes": [{"kind": "haveNots", "label": "Notburg", "text": "First to fall: {team} land in Notburg and are this week's Have-Nots."},
+                         {"kind": "punishment", "label": "Mystery Land", "text": "{team} land in Mystery Land and take a punishment."},
+                         {"kind": "cash", "label": "Cash City", "text": "{team} land in Cash City and split $10,000."},
+                         {"kind": "immunity", "label": "Safeville", "text": "{team} hold on the longest and land in Safeville: safe from the next two evictions."}],
+            "hitTheRoad": [c("Welcome to the Beach", "physical", "Hit The Road, Part 1: the teams race to stack blocks. The winning team is safe from the Night 1 eviction."),
+                           c("Welcome Back to the Beach", "mental", "Hit The Road, Part 2: the remaining teams race to finish a sandcastle puzzle. The winning team is safe."),
+                           c("Hit The Road Part 3", "physical", "The last team's members race one at a time to fill holes with coconuts and spell SOS, then grab their flag. The slowest is evicted on the spot.")],
+            "hohChosenByTeam": True, "placeNote": "Lost Hit The Road"},
         "mvp": {"weeks": {"1": "roadkill", "2": "roadkill", "3": "roadkill", "4": "roadkill"}},
         "returnTwist": [
-            {"week": 6, "method": "comp", "first": 5, "title": "Battle Back", "compSidebar": "Battle Back", "sidebar": "Battle Back",
+            {"week": 6, "method": "ladder", "first": 5, "title": "Battle Back", "compSidebar": "Battle Back", "sidebar": "Battle Back", "resultSidebar": "Battle Back Winner",
              "comp": c("Battle Back", "physical", "The first five evicted houseguests face off in a series of duels. The last one standing re-enters the house."),
-             "text": "The first five evicted houseguests battle for one spot back in the house."},
+             "text": "Each week, the newest evictee duels the reigning Battle Back winner (in the format of that week's HoH competition). The winner of the final duel re-enters the house."},
             {"week": 11, "method": "comp", "pool": "jurors", "title": "Jury Re-Entry", "compSidebar": "Jury Re-Entry", "sidebar": "Jury Re-Entry",
              "comp": c("Welcome to Loch Mess", "endurance", "An endurance competition among the jurors. The winner re-enters the house."),
              "text": "The jurors compete for one spot back in the game."}],
         "roundTrip": {"week": 5, "lastWeek": 8,
                       "text": "{name} solves the clues to the secret room and finds the Round Trip Ticket. If evicted while it's valid, {name} goes straight back into the house."},
         "gifts": {
-            "6": {"name": "Never Not Pass", "kind": "flavor", "sidebar": "America's Care Package", "title": "America's Care Package", "text": "America sends {name} the Never Not Pass: {name} can't be a Have-Not for the rest of the season."},
+            "6": {"name": "Never Not Pass", "kind": "neverNot", "sidebar": "America's Care Package", "title": "America's Care Package", "text": "America sends {name} the Never Not Pass: {name} can't be a Have-Not for the rest of the season."},
+            "7": {"name": "Eliminate Two Eviction Votes", "kind": "blockVotes", "count": 2, "untilWeek": 7, "sidebar": "America's Care Package", "title": "America's Care Package", "text": "America sends {name} the power to eliminate two eviction votes at this week's eviction."},
             "8": {"name": "Super Safety", "kind": "safety", "sidebar": "America's Care Package", "title": "America's Care Package", "text": "America sends {name} Super Safety: {name} is immune this week but has to wear a costume."},
             "9": {"name": "Co-HoH", "kind": "coHoh", "sidebar": "America's Care Package", "title": "America's Care Package", "text": "America makes {name} Co-Head of Household. {name} will name one of this week's nominees."},
             "10": {"name": "BB Bribe", "kind": "flavor", "sidebar": "America's Care Package", "title": "America's Care Package", "text": "America sends {name} a $5,000 BB Bribe."}},
@@ -82,8 +95,8 @@ S[18] = dict(
         c("Scales of Just-Us", "mental", "The finalists guess how the jurors completed statements. The most points after eight questions wins the Final Head of Household.")
     ],
     twists=[
-        {"week": 1, "after": "start", "title": "Battle Back", "sidebar": "The Twist",
-         "text": "This summer, evicted houseguests will get a chance to battle their way back into the game."}
+        {"week": 1, "after": "start", "title": "Big Brother 18", "sidebar": "The Twist",
+         "text": "Twelve new houseguests and four returning players are split into four teams, each with one returnee. On Night 1, before any Head of Household is crowned, the teams compete for immunity and one houseguest is evicted in Hit The Road. This summer, evicted houseguests will also get a chance to battle their way back into the game."}
     ])
 
 # ---------------------------------------------------------------- BB19
