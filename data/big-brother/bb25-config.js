@@ -83,7 +83,7 @@ RealitySim.registerSeason("big-brother", "bb25", {
       ],
       "lateTitle": "The 17th Houseguest",
       "lateSidebar": "17th Houseguest",
-      "lateText": "After the Nomination Competitions, a surprise 17th houseguest joins the game: Survivor legend Cirie Fields. Her son, Jared Fields, is already in the house."
+      "lateText": "After the Nomination Competitions, a surprise 17th houseguest joins the game."
     },
     "nether": {
       "week": 2,
