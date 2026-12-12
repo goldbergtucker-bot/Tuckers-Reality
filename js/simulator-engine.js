@@ -1608,7 +1608,7 @@
       }
 
       /* BB4 Weeks 7-8: the Power of Veto is played before the nominations */
-      var preVeto = null, preVetoComp = null, preVetoPlayers = null;
+      var preVeto = null, preVetoComp = null, preVetoPlayers = null, hohPlan = null;
       if (!isDE && (fmt.vetoFirst || []).indexOf(weekNo) >= 0 && fmt.veto !== false && spec.pov !== false) {
         preVetoPlayers = act.length <= vetoPlayers ? act.slice() : [hoh].concat(rng.shuffle(act.filter(function (h) { return h !== hoh; })).slice(0, vetoPlayers - 1));
         preVetoComp = compFrom(spec.pov || {}, 'pov');
@@ -1632,6 +1632,37 @@
         });
         candidates.sort(function (a, b) { return nsc[a.id] - nsc[b.id]; });
         return candidates.slice(0, count);
+      }
+      /* The HoH's game plan for the week. Like BrantSteele, a backdoor is possible but never automatic:
+         it depends on the HoH's strategy stat, how dangerous the target is in a Veto competition,
+         the odds the target gets drawn to play anyway, and whether the HoH has a trusted pawn. */
+      function hohWant(byHoh, h) {
+        return -like(byHoh, h) + threat(h) * (0.3 + byHoh.strategy * 0.6) - (allied(byHoh, h) ? 1.2 : 0) - (protects(byHoh, h) ? 2 : 0);
+      }
+      function planNoms(byHoh, thirdX) {
+        var base = pickNoms(byHoh, 2, thirdX ? [thirdX] : []);
+        hohPlan = null;
+        if (!logic || isDE || base.length < 2) return base;
+        var cands = act.filter(function (h) { return h !== byHoh && !safe[h.id] && h !== thirdX && !keyActive(h); });
+        var ranked = cands.slice().sort(function (a, b) { return hohWant(byHoh, b) - hohWant(byHoh, a); });
+        var target = ranked[0];
+        hohPlan = { type: 'direct', target: base.indexOf(target) >= 0 ? target : base[0] };
+        if (act.length < 7 || cands.length < 4 || fmt.veto === false || spec.pov === false || preVeto) return base;
+        // a pawn: someone the HoH trusts, who is unlikely to be voted out over the secondary target
+        var pawn = cands.filter(function (h) { return h !== target && (allied(byHoh, h) || like(byHoh, h) > 0.15); })
+          .sort(function (a, b) { return (like(byHoh, b) + (allied(byHoh, b) ? 0.5 : 0) + b.pop * 0.3 - threat(b) * 0.4) - (like(byHoh, a) + (allied(byHoh, a) ? 0.5 : 0) + a.pop * 0.3 - threat(a) * 0.4); })[0];
+        var secondary = ranked.filter(function (h) { return h !== target && h !== pawn; })[0];
+        if (!pawn || !secondary) return base;
+        var compSkill = (target.skill.physical + target.skill.mental + target.skill.endurance) / 3 + target.stats.pov * 0.05 + target.stats.hoh * 0.03;
+        var drawRisk = Math.min(0.9, Math.max(0, vetoPlayers - 3) / Math.max(1, act.length - 3));   // chance the target is drawn to play anyway
+        var hatred = hohWant(byHoh, target) - hohWant(byHoh, secondary);   // how much more the HoH wants the target gone
+        var p = 0.14 + (byHoh.strategy - 0.4) * 0.5 + (compSkill - 0.5) * 0.9 + Math.min(0.2, hatred * 0.12) - drawRisk * 0.2;
+        p = Math.max(0, Math.min(0.55, p));
+        if (rng() < p) {
+          hohPlan = { type: 'backdoor', target: target, pawn: pawn, secondary: secondary };
+          return [pawn, secondary];
+        }
+        return base;
       }
       var third = (thirdNomPending && thirdNomPending.active && thirdNomPending !== hoh) ? thirdNomPending : null;
       thirdNomPending = null;
@@ -1663,7 +1694,7 @@
         noms = losePair.slice();
         round.initialNoms = n1.concat(n2);
       } else {
-      noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || pickNoms(hoh, 2, third ? [third] : []);
+      noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || planNoms(hoh, third);
       if (apOn() && hoh === apHg) {
         var apPool = act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third; });
         apNom = apPool.length ? leastPopular(apPool) : null;
@@ -1692,6 +1723,7 @@
             note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated' + (duoNomNote ? (bestiePhase() ? ' as a set of Festie Besties.' : ' as a duo.') : '.') +
               (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee.' : '') +
               (apNom ? ' America chose ' + RS.esc(dn(apNom)) + ' as one of the nominees.' : '') +
+              (hohPlan && hohPlan.type === 'backdoor' && noms.indexOf(hohPlan.pawn) >= 0 ? ' Behind the scenes, ' + RS.esc(dn(hoh)) + ' is hoping the Veto gets used so ' + pr(hoh, 0) + ' can backdoor ' + RS.esc(dn(hohPlan.target)) + '. ' + RS.esc(dn(hohPlan.pawn)) + ' is a pawn.' : '') +
               betrayal.map(function (b) { return ' ' + RS.esc(b); }).join('') }]
           .concat(safeList.length ? [{ label: 'Safe This Week', hgs: safeList.map(function (h) { return card(h, [{ t: safe[h.id] }]); }) }] : []),
         text: []
@@ -1854,6 +1886,8 @@
       round.pov = null; round.finalNoms = finalNoms.slice(); round.savedList = []; round.replList = [];
       if (vetoOn) {
       /* Veto player selection */
+      // twists that changed the nominations (Co-HoH, Coin of Destiny, Roulette...) can put the backdoor target on the block directly
+      if (hohPlan && hohPlan.type === 'backdoor' && (noms.indexOf(hohPlan.target) >= 0 || hoh !== round.hoh)) hohPlan = { type: 'direct', target: hohPlan.target };
       var players = [hoh].concat(noms.filter(function (n) { return n !== hoh; }));
       var drawn = {}, pickedBy = {}, selNotes0 = [];
       if (pandoraFlags.forfeitPov === hoh) players = players.filter(function (h) { return h !== hoh; });
@@ -2019,8 +2053,18 @@
           var cands = curNoms.filter(function (n) { return n !== holder; });
           var fav = cands.slice().sort(function (a, b) { return (like(holder, b) + (allied(holder, b) ? 0.5 : 0)) - (like(holder, a) + (allied(holder, a) ? 0.5 : 0)); })[0];
           var chance = 0;
+          var bd = hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 ? hohPlan : null;
+          // houseguests in on the HoH's plan: the HoH and close allies who aren't friends with the target
+          var inOnIt = bd && holder !== hoh && (allied(holder, hoh) || like(holder, hoh) > 0.55) && !(allied(holder, bd.target) || like(holder, bd.target) > 0.4);
           if (!fav) chance = 0;
           else if (!logic) chance = 0.35;
+          else if (holder === hoh && bd && curNoms.indexOf(bd.pawn) >= 0) {
+            // the backdoor plan: pull the pawn off and put the real target up
+            fav = bd.pawn; chance = 0.75 + hoh.strategy * 0.2;
+          }
+          else if (inOnIt && curNoms.indexOf(bd.pawn) >= 0 && bd.pawn !== holder) {
+            fav = bd.pawn; chance = 0.45 + like(holder, hoh) * 0.3 + holder.strategy * 0.15;
+          }
           else if (holder === hoh) {
             // The HoH weighs saving a nominee (a pawn or ally) against the best houseguest they could put up instead (a backdoor)
             var want = function (h) { return -like(hoh, h) + threat(h) * (0.6 + hoh.strategy) - (allied(hoh, h) ? 1.2 : 0); };
@@ -2029,7 +2073,12 @@
             chance = 0.1 + Math.max(0, gain) * 1.1 + (allied(hoh, fav) ? 0.3 : 0) + (like(hoh, fav) > 0.4 ? 0.15 : 0) + (hoh.strategy - 0.5) * 0.15;
             if (!best) chance = 0;
           }
-          else chance = 0.22 + like(holder, fav) * 0.6 + (allied(holder, fav) ? 0.3 : 0) + (holder.loyalty - 0.5) * 0.15 - holder.strategy * 0.1;
+          else {
+            chance = 0.22 + like(holder, fav) * 0.6 + (allied(holder, fav) ? 0.3 : 0) + (holder.loyalty - 0.5) * 0.15 - holder.strategy * 0.1;
+            // a smart holder thinks about who the HoH would put up instead: using the Veto could get a close friend backdoored
+            var hohPick = replPool.slice().sort(function (a, b) { return hohWant(hoh, b) - hohWant(hoh, a); })[0];
+            if (hohPick && hohPick !== holder && (allied(holder, hohPick) || like(holder, hohPick) > 0.55)) chance -= 0.15 + holder.strategy * 0.3;
+          }
           if (fav && rng() < Math.max(0.05, Math.min(0.9, chance))) target = fav;
         }
         var noRepl = target && target === third;
@@ -2065,6 +2114,7 @@
         }
         var rsc = {};
         replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (rng() - 0.5) * 0.2; });
+        if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && rng() < 0.92) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
         replPool.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
         // The Cloud: its holder can't be named as the replacement if they use it now
         var cl = power('cloud');
@@ -2093,9 +2143,16 @@
         replExtra.forEach(function (x) { curNoms.push(x); replList.push(x); x.stats.noms++; bump(x, hoh, -0.4); });
         var replAll = [repl].concat(replExtra);
         cerGroups.push({ hgs: replAll.map(function (x) { return card(x, [], { bare: true }); }),
-          note: RS.esc(dn(namer)) + ' names ' + RS.esc(list(replAll)) + (replAll.length > 1 ? ' as the replacement nominees.' : ' as the replacement nominee.') });
+          note: RS.esc(dn(namer)) + ' names ' + RS.esc(list(replAll)) + (replAll.length > 1 ? ' as the replacement nominees.' : ' as the replacement nominee.') +
+            (hohPlan && hohPlan.type === 'backdoor' && replAll.indexOf(hohPlan.target) >= 0 ? ' The backdoor plan worked.' : '') });
       });
       finalNoms = curNoms;
+      if (hohPlan && hohPlan.type === 'backdoor' && finalNoms.indexOf(hohPlan.target) < 0) {
+        var bdWhy = holders.some(function (x) { return x.hg === hohPlan.target; }) ? RS.esc(dn(hohPlan.target)) + ' won the Veto, which ruins ' + RS.esc(dn(hoh)) + '\'s backdoor plan.'
+          : RS.esc(dn(hoh)) + '\'s plan to backdoor ' + RS.esc(dn(hohPlan.target)) + ' falls through this week.';
+        cerGroups.push({ hgs: [], note: bdWhy });
+      }
+      round.plan = hohPlan ? { type: hohPlan.type, target: hohPlan.target, pawn: hohPlan.pawn || null } : null;
       cerGroups.push({ hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' });
       round.saved = savedList[0] || null; round.replacement = replList[0] || null;
       round.savedList = savedList; round.replList = replList; round.finalNoms = finalNoms.slice();
@@ -2189,7 +2246,9 @@
         if (apOn() && v === apHg && rng() < 0.85) { best = leastPopular(finalNoms); apVoted = best; tally[best.id].push(v); round.votes[v.id] = best; return; }
         finalNoms.forEach(function (n) {
           var sc = !logic ? rng() :
-            like(v, n) + (protects(v, n) ? 1 : 0) + (n.pop - 0.5) * 0.25 - threat(n) * 0.15 * (0.5 + v.strategy) + (rng() - 0.5) * 0.3;
+            like(v, n) + (protects(v, n) ? 1 : 0) + (n.pop - 0.5) * 0.25 - threat(n) * 0.15 * (0.5 + v.strategy) + (rng() - 0.5) * 0.3 +
+            // the HoH's allies usually vote the way the HoH wants: out with the target, keep the pawn
+            (hohPlan && (allied(v, hoh) || like(v, hoh) > 0.5) ? (n === hohPlan.target ? -0.35 : n === hohPlan.pawn ? 0.3 : 0) : 0);
           if (sc < bestScore) { bestScore = sc; best = n; }
         });
         tally[best.id].push(v);
