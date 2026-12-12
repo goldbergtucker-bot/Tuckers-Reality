@@ -27,7 +27,15 @@ RealitySim.registerSeason("big-brother", "bb4", {
 
   format: {
     "jurySize": 7,
-    "finalHohParts": 3
+    "finalHohParts": 3,
+    "vetoPlayers": 99,
+    "vetoFirst": [
+      7,
+      8
+    ],
+    "diamondVeto": [
+      "F4"
+    ]
   },
 
   /* ---------------- Season twists ---------------- */
@@ -170,7 +178,7 @@ RealitySim.registerSeason("big-brother", "bb4", {
       "pov": {
         "name": "Where in the World is Jun?",
         "type": "mental",
-        "desc": "Houseguests have to work out where Jun went during his trip out of the house."
+        "desc": "Houseguests have to work out where Jun went during her trip out of the house."
       }
     },
     "F4": {
@@ -227,6 +235,13 @@ RealitySim.registerSeason("big-brother", "bb4", {
       "title": "The X-Factor",
       "sidebar": "The Twist",
       "text": "The X-Factor: five of the houseguests are about to come face to face with an ex. Jun and Jee, Alison and Justin, Erika and Robert, David and Michelle, and Amanda and Scott all have history."
+    },
+    {
+      "week": 7,
+      "after": "start",
+      "title": "Veto Before Nominations",
+      "sidebar": "The Twist",
+      "text": "For the first time, the Power of Veto competition is held before the nomination ceremony. This happens again in Week 8, so the Head of Household knows who holds the Veto before naming nominees."
     }
   ],
 
