@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36248935/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36249588/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -192,6 +192,7 @@ Tests: `node tools/test-mechanics.js [runs]` (randomized simulations; results at
 ### BB24 — [wiki](https://bigbrother.fandom.com/wiki/Big_Brother_24_(US))
 | Rule (from the wiki) | Status | Test |
 |---|---|---|
+| **Co-Power of Veto (Weeks 3–5, per the wiki competition table): the winning group shares the Veto** | Fixed (restored after the previous update removed it by mistake) | B8 |
 | Original pairs in Week 3: Alyssa & Indy, Ameerah & Terrance, Brittany & Michael, Daniel & Kyle, Jasmine & Turner, Joseph & Monte, Nicole & Taylor | Verified | B1 (789 checks) |
 | The HoH's whole group is immune | Verified | B2–B5 |
 | The HoH nominates a whole group | Verified | B2–B5 |
