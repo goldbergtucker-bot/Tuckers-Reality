@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36249588/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36251602/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -142,14 +142,22 @@ Tests: `node tools/test-mechanics.js [runs]` (randomized simulations; results at
 - **BB Takeover, Weeks 1–3:** **Gap.** Examples: the two-part premiere, and the BB Fast Forward safety for those who sat out, each bringing someone along.
 
 ### BB18 — [wiki](https://bigbrother.fandom.com/wiki/Big_Brother_18_(US))
-- **Teams and Roadkill end on Day 37 (4 weeks):** **Verified.**
-- **Day 2 Hit The Road eviction:** **Verified.**
-- **King-of-the-hill Battle Back for the first five evictees (Week 5):** **Verified.**
-- **Round Trip Ticket** (data):
-  - **Before:** found in Week 6 and valid through Week 9.
-  - **Correct:** found in Week 5 and expires after four weeks (valid through Week 8).
-  - **Fixed** (H9).
-- **America's Care Packages:** **Verified.**
+
+**Sources:** the wiki competition table, its Twists section, and the Wikipedia season page.
+
+| Week | Issue | Before | Correct | File | Status |
+|---|---|---|---|---|---|
+| 1 | Premiere | No Night 1 eviction; a normal HoH competition | **Ride the Rocket**: the first team to fall are the Week 1 Have-Nots, the second takes a punishment, the third splits $10,000, and the last team holding on is safe for two evictions (Safeville). **Hit The Road**: Welcome to the Beach (a team stacking race) and Welcome Back to the Beach (a team sandcastle puzzle) each make the winning team safe. The last team races one at a time in Hit The Road Part 3, and the slowest is **evicted on Night 1**. The losing team's survivors then **choose** the first HoH (no competition) | engine `special.teamPremiere` + data | **Fixed** (`tools/test-bb18.js`) |
+| 1 | Safeville immunity | — | The Safeville team is also safe at the Week 1 nominations (two evictions) | engine | **Fixed** |
+| 2–5 | Battle Back | One competition among the first five evictees in Week 5 | A **ladder**: each new evictee duels the reigning Battle Back winner. The Week 2, 3 and 4 duels use that week's HoH competition (Berry Balanced, Kiss My Ace, Euro Trippin'). The final duel, Electric BB Festival in Week 5, sends its winner back into the house | engine returnTwist `method: "ladder"` + data | **Fixed** |
+| 6 | Never Not Pass | Flavor text only | The holder can't be a Have-Not for the rest of the season | engine gift `kind: "neverNot"` | **Fixed** |
+| 7 | Care Package: Eliminate Two Eviction Votes | Missing | Two voters lose their vote at the Week 7 eviction | engine gift `kind: "blockVotes"` + data | **Fixed** |
+| 1–4 | Roadkill replacement | The HoH named it | The Roadkill winner secretly names the replacement when their nominee is vetoed | engine | **Fixed** (earlier) |
+| all | Veto players | 7 when Roadkill made three nominees | 6 | engine | **Fixed** (earlier) |
+| 5 | Round Trip Ticket | — | Found in Week 5, valid through Week 8 | data | **Verified** |
+| 8–9 | Super Safety and Co-HoH care packages | — | Same | — | **Verified** |
+| 10 | Jury re-entry plus HoH (Welcome to Loch Mess) | — | The jury return and the HoH happen together in Week 10. **Partial:** the simulator plays them as two competitions with the same name | — | **Partial** |
+| 8 | Have/Have-Not competition and HoH advantage (Michelle) | Not modeled | — | — | **Gap** |
 
 ### BB19 — [wiki](https://bigbrother.fandom.com/wiki/Big_Brother_19_(US))
 **Verified** (fixed in the earlier BB19 session, tests t11/t13 plus 11/12):
