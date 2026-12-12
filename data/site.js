@@ -14,6 +14,7 @@ window.SITE_CONFIG = {
   },
   // Newest first. `href` may be a page on this site or a full URL.
   news: [
+    { date: "12/11/26", text: "Big Brother 25 Added", href: "simulator.html?show=big-brother&season=bb25" },
     { date: "12/9/26", text: "Big Brother 24 Added",  href: "simulator.html?show=big-brother&season=bb24" },
     { date: "12/8/26", text: "Big Brother Simulator", href: "show.html?show=big-brother" },
     { date: "12/8/26", text: "Seasons 1-23 Added",    href: "show.html?show=big-brother" },
