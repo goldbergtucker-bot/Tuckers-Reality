@@ -285,11 +285,13 @@
 
     /* twist hook: inserts narrative events / lets configs change the game */
     var weekNo = 0;
-    function runTwists(when) {
+    function runTwists(when, ctx) {
       twists.forEach(function (tw) {
         if (Number(tw.week) !== weekNo || (tw.after || 'start') !== when) return;
         var ev = { type: 'twist', sidebar: tw.sidebar || tw.title || 'The Twist', subtitle: tw.title || 'The Twist', groups: [], text: [] };
-        if (tw.text) ev.text.push(tw.text);
+        // {hoh} / {pov} in a twist's text name this week's Head of Household / Veto winner
+        if (tw.text) ev.text.push(RS.esc(tw.text).replace(/\{hoh\}/g, ctx && ctx.hoh ? RS.esc(dn(ctx.hoh)) : 'the Head of Household').replace(/\{pov\}/g, ctx && ctx.pov ? RS.esc(dn(ctx.pov)) : 'the Veto winner'));
+        if (ctx && (tw.feature === 'hoh' || tw.feature === 'pov') && ctx[tw.feature]) ev.groups.push({ hgs: [card(ctx[tw.feature], [], { bare: true })] });
         if (typeof tw.run === 'function') {
           try {
             var res = tw.run({
@@ -492,7 +494,15 @@
       if (w.weeks && w.weeks.indexOf(weekNo) < 0) return;
       hohs = (hohs || []).filter(Boolean);
       var pool = act.filter(function (h) { return hohs.indexOf(h) < 0; });
-      var count = Math.min(w.count || 3, pool.length - 2);
+      var count = Math.min((w.counts && w.counts[weekNo]) || w.count || 3, pool.length - 2);
+      if (w.allWeeks && w.allWeeks.indexOf(weekNo) >= 0) {
+        // BB25 Humili-week: every houseguest except the HoH is a Have-Not
+        lastHaveNots = pool.slice();
+        push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots',
+          groups: [{ hgs: pool.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
+          text: [w.allText || 'Every houseguest except the Head of Household is a Have-Not this week.'].concat(w.punishmentText ? [w.punishmentText] : []) });
+        return;
+      }
       if (count < 1) return;
       // Team seasons: the last team in the HoH competition are the Have-Nots
       if (w.teamLast && typeof teamPhase === 'function' && teamPhase() && hohRank && hohRank.length) {
@@ -1018,7 +1028,14 @@
         var pool = act.filter(function (h) { return !gifted[h.id] && h !== hoh; });
         if (!pool.length) return;
         var who, gcomp = null, gplayers = null;
-        if (gift.pick === 'comp') {
+        if (gift.pick === 'americaTop') {
+          // America votes the houseguests who get to play (the most popular ones)
+          gplayers = act.slice().sort(function (a, b) { return (b.pop + rng() * 0.2) - (a.pop + rng() * 0.2); }).slice(0, gift.players || 4);
+          gcomp = compFrom(gift.comp, 'hoh');
+          giftOrder = compete(gplayers, gcomp);
+          who = giftOrder[0];
+        }
+        else if (gift.pick === 'comp') {
           gplayers = gift.players ? rng.shuffle(act.filter(function (h) { return h !== hoh; })).slice(0, gift.players) : pool;
           gcomp = compFrom(specFor(false).whack || gift.comp, 'hoh');
           giftOrder = compete(gplayers, gcomp);
@@ -1037,10 +1054,10 @@
         if (gift.kind === 'coHoh') giftCoHoh = who;
         if (gift.kind === 'selfSave') selfSavers.push({ h: who, until: weekNo + (gift.weeks || 3) - 1, name: gift.name, anyNominee: !!gift.anyNominee });
         if (gift.kind === 'coup' && !coup) coup = { h: who, left: gift.evictions || 1, cfg: { name: gift.name } };
-        if (['bonusLife', 'cloud', 'identityTheft', 'nightmare', 'chaos', 'panic', 'replay', 'blocker'].indexOf(gift.kind) >= 0)
+        if (['bonusLife', 'cloud', 'identityTheft', 'nightmare', 'chaos', 'panic', 'replay', 'blocker', 'invincibility'].indexOf(gift.kind) >= 0)
           powers.push({ kind: gift.kind, name: gift.name, h: who, untilWeek: gift.untilWeek, minActive: gift.minActive, left: gift.left, evictions: gift.evictions, comp: gift.reentry });
         var ggroups = [{ hgs: [card(who, [], { bare: true })], note: note }];
-        if (gplayers && gift.players) ggroups.unshift({ label: 'Players', hgs: gplayers.map(function (h) { return card(h, []); }) });
+        if (gplayers && (gift.players || gift.pick === 'americaTop')) ggroups.unshift({ label: 'Players', hgs: gplayers.map(function (h) { return card(h, []); }) });
         if (gift.pick === 'nextPlace') ggroups[0].note = note;
         if (gcomp) compEvent({ type: 'twist', sidebar: gift.sidebar || gift.name, title: gift.title || gift.name, comp: gcomp, groups: ggroups, text: [] });
         else push({ type: 'twist', sidebar: gift.sidebar || gift.name, title: gift.title || gift.name, groups: ggroups, text: [] });
@@ -1208,6 +1225,32 @@
         groups: [{ hgs: [card(evicted, [], { bare: true, gray: !ok })], note: (auto ? 'Nobody used the Bonus Life during the first three evictions, so ' + RS.esc(dn(evicted)) + ' automatically gets the chance to return.' : RS.esc(dn(pw.h)) + ' uses the Bonus Life to give ' + RS.esc(dn(evicted)) + ' a chance to return.') +
           ' ' + (ok ? RS.esc(dn(evicted)) + ' completes the puzzle in time and re-enters the house!' : RS.esc(dn(evicted)) + ' doesn\'t finish the puzzle in time and stays evicted.') }], text: [] });
       return ok;
+    }
+
+    // Power of Invincibility (BB25): its holder may save one of the next N evictees (themselves included), who goes straight back into the house
+    var hohFreeNext = false;   // the outgoing HoH may play in the next HoH competition
+    function invincibilityCheck(evicted) {
+      var pw = powers.filter(function (x) { return x.kind === 'invincibility' && !x.used && !x.expired; })[0];
+      if (!pw) return false;
+      pw.count = (pw.count || 0) + 1;
+      var holderIn = pw.h.active || pw.h === evicted;
+      var chance = !holderIn ? 0 : evicted === pw.h ? 0.95 : !logic ? 0.3 :
+        (allied(pw.h, evicted) ? 0.65 : like(pw.h, evicted) > 0.45 ? 0.45 : like(pw.h, evicted) > 0.15 ? 0.12 : 0.02) + (pw.count >= (pw.evictions || 2) ? 0.15 : 0);
+      var use = rng() < chance;
+      if (!use) {
+        if (pw.count >= (pw.evictions || 2)) {
+          pw.expired = true;
+          push({ type: 'twist', sidebar: (pw.name + ' Expires'), title: pw.name, groups: [{ hgs: [card(pw.h, [], { bare: true, gray: !pw.h.active })], note: RS.esc(dn(pw.h)) + ' lets the ' + RS.esc(pw.name) + ' expire without using it.' }], text: [] });
+        }
+        return false;
+      }
+      pw.used = true;
+      hohFreeNext = true;
+      push({ type: 'twist', sidebar: pw.name + ' Used', title: pw.name,
+        groups: [{ hgs: [card(pw.h, [], { bare: true })], note: evicted === pw.h ? RS.esc(dn(pw.h)) + ' secretly uses the ' + RS.esc(pw.name) + ' on ' + pr(pw.h, 3) + '!' : RS.esc(dn(pw.h)) + ' secretly uses the ' + RS.esc(pw.name) + ' to save ' + RS.esc(dn(evicted)) + '!' },
+          { hgs: [card(evicted, [{ t: 'Saved', cls: 'status-pov' }])], note: RS.esc(dn(evicted)) + ' goes straight back into the house. Since nobody was evicted this week, the outgoing Head of Household can play in the next HoH competition.' }], text: [] });
+      if (evicted !== pw.h) bump(evicted, pw.h, 0.6);
+      return true;
     }
 
     /* ---------------- Premiere night (BB20): two safety competitions, a final, and immunity for two move-in groups ---------------- */
@@ -1464,6 +1507,27 @@
         if (bestiePhase() || (sp.besties && weekNo === sp.besties.weeks[0])) setupBesties(act);
       }
 
+      /* BB25 premiere: Nomination Competitions (the last-place finisher in each group is nominated before an HoH is crowned) */
+      var ncNoms = null;
+      if (!isDE && sp.nomComps && weekNo === sp.nomComps.week && act.length >= 8) {
+        var ncfg = sp.nomComps, ncEx = (ncfg.exclude || []).map(who).filter(Boolean);
+        var ncPool = rng.shuffle(act.filter(function (h) { return ncEx.indexOf(h) < 0; }));
+        var nG = (ncfg.comps || []).length || 4;
+        ncNoms = [];
+        for (var gi = 0; gi < nG; gi++) {
+          var gm = ncPool.filter(function (h, i) { return i % nG === gi; });
+          if (gm.length < 2) continue;
+          var gc = compFrom(ncfg.comps[gi], 'hoh');
+          var gr = compete(gm, gc), gl = gr[gr.length - 1];
+          ncNoms.push(gl); gl.stats.noms++;
+          compEvent({ type: 'nomComp', sidebar: 'Nomination Comp ' + (gi + 1), title: 'Nomination Competition' + (ncfg.comps[gi].verse ? ': ' + ncfg.comps[gi].verse : ''), comp: gc,
+            groups: [{ hgs: gr.map(function (h) { return card(h, h === gl ? [{ t: 'Nominated', cls: 'status-nom' }] : [], { gray: h === gl }); }) }],
+            text: [RS.esc(dn(gl)) + ' finishes last and is automatically nominated for eviction.' + (ncfg.comps[gi].loserText ? ' ' + RS.esc(ncfg.comps[gi].loserText.replace(/\{name\}/g, dn(gl))) : '')] });
+        }
+        if (ncEx.length) push({ type: 'twist', sidebar: ncfg.lateSidebar || 'Surprise Houseguest', title: ncfg.lateTitle || 'Surprise Houseguest',
+          groups: [{ hgs: ncEx.map(function (h) { return card(h, [], { bare: true }); }) }], text: [ncfg.lateText ? RS.esc(ncfg.lateText) : RS.esc(list(ncEx)) + ' joins the game after the Nomination Competitions.'] });
+      }
+
       /* HoH */
       var hohComp = compFrom(spec.hoh, 'hoh');
       // The Replay (BB22): lets the outgoing HoH play in this HoH competition
@@ -1472,7 +1536,8 @@
         rpw.used = true; replayed = lastHoh;
         push({ type: 'twist', sidebar: rpw.name, title: rpw.name, groups: [{ hgs: [card(rpw.h, [], { bare: true })], note: RS.esc(dn(rpw.h)) + ' uses the Replay' + (rpw.h === lastHoh ? '' : ' on ' + RS.esc(dn(lastHoh))) + ', so ' + (rpw.h === lastHoh ? pr(rpw.h, 0) : RS.esc(dn(lastHoh))) + ' can play in this Head of Household competition as the outgoing HoH.' }], text: [] });
       }
-      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || h === replayed || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)) && !(tree && tree.noHoh === h); });
+      var hohFree = hohFreeNext; hohFreeNext = false;
+      var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || hohFree || h === replayed || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)) && !(tree && tree.noHoh === h); });
       if (tree && tree.noHoh && eligible.indexOf(tree.noHoh) < 0 && tree.noHoh.active) push({ type: 'twist', sidebar: 'Sitting Out', title: 'Tree of Temptation', groups: [{ hgs: [card(tree.noHoh, [], { bare: true })], note: 'Because of the Tree of Temptation, ' + RS.esc(dn(tree.noHoh)) + ' can\'t play in this Head of Household competition.' }], text: [] });
       if (tree) tree.noHoh = null;
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
@@ -1511,7 +1576,7 @@
       else compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
         groups: [{ hgs: [card(hoh, [], { bare: true })].concat(hoh2 ? [card(hoh2, [], { bare: true })] : []) }],
         text: [hoh2 ? RS.esc(dn(hoh)) + ' and ' + RS.esc(dn(hoh2)) + ' are this week\'s Heads of Household!' : RS.esc(dn(hoh)) + ' wins the Head of Household competition!'] });
-      if (!isDE) runTwists('hoh');
+      if (!isDE) runTwists('hoh', { hoh: hoh });
       pandoraFlags = {};
       if (!isDE) pandoraBox(hoh, act);
 
@@ -1539,6 +1604,16 @@
       }
       lastHoh = hoh; lastHoh2 = hoh2;
       round.hoh = hoh;
+      // BB25 Comic-Week: Power of Invisibility (secret HoH) and Power of Multiplicity (two Vetoes)
+      var comicWk = !isDE && sp.comicWeek && sp.comicWeek.week === weekNo && act.length >= 5 ? sp.comicWeek : null;
+      var invisibleHoh = !!(comicWk && comicWk.invisible);
+      if (invisibleHoh) {
+        round.invisibleHoh = true;
+        hohFreeNext = true;   // the Invisible HoH may play in the next HoH competition, to keep the secret
+        push({ type: 'twist', sidebar: comicWk.invisibleName || 'Power of Invisibility', title: comicWk.invisibleName || 'Power of Invisibility',
+          groups: [{ hgs: [card(hoh, [{ t: 'Invisible HoH', cls: 'status-hoh' }])] }],
+          text: [RS.esc(dn(hoh)) + ' is the Invisible Head of Household. Nobody in the house knows who the HoH is, and ' + RS.esc(dn(hoh)) + ' can play in next week\'s HoH competition to keep the secret.'] });
+      }
       makeSafe(hoh, 'Head of Household');
       if (hoh2) makeSafe(hoh2, 'Head of Household');
       if (duoPhase() && duoPartner(hoh) && duoPartner(hoh).active) makeSafe(duoPartner(hoh), 'Duo Partner');
@@ -1564,6 +1639,20 @@
         push({ type: 'twist', sidebar: 'The Cloud', title: 'The Cloud', groups: [{ hgs: [card(cloud.h, [], { bare: true })], note: RS.esc(dn(cloud.h)) + ' uses The Cloud and can\'t be nominated at this week\'s nomination ceremony.' }], text: [] });
       }
       if (!isDE) { weeklyGift(act, hoh, makeSafe); safetySuite(act, hoh, makeSafe); }
+      /* BB25 Nether Region: the HoH runner-up sends someone (who is safe); later that houseguest sends someone who can't be picked for the Veto */
+      var netherSafe = null, netherOut = null;
+      if (!isDE && sp.nether && weekNo === sp.nether.week && hohRank[1] && hohRank[1] !== hoh && hohRank[1].active) {
+        var nSender = hohRank[1];
+        netherSafe = act.filter(function (h) { return h !== hoh && h !== nSender && !safe[h.id]; })
+          .sort(function (a, b) { return !logic ? rng() - 0.5 : (like(nSender, b) + (allied(nSender, b) ? 0.5 : 0)) - (like(nSender, a) + (allied(nSender, a) ? 0.5 : 0)); })[0];
+        if (netherSafe) {
+          makeSafe(netherSafe, 'Nether Region');
+          bump(netherSafe, nSender, 0.25);
+          push({ type: 'twist', sidebar: sp.nether.sidebar || 'Nether Region', title: sp.nether.title || 'The Nether Region',
+            groups: [{ hgs: [card(nSender, [{ t: 'HoH Runner-Up' }]), card(netherSafe, [{ t: 'Safe', cls: 'status-pov' }])] }],
+            text: [RS.esc(dn(nSender)) + ' finished second in the Head of Household competition and sends ' + RS.esc(dn(netherSafe)) + ' to the Nether Region. ' + RS.esc(dn(netherSafe)) + ' comes back safe for the week, but will have to send someone else in.'] });
+        }
+      }
       if (teamPhase()) teamOf(hoh).members.forEach(function (m) { makeSafe(m, 'Team Safety'); });
       if (donSafeTeam && donSafeWeek === weekNo && !isDE) donSafeTeam.members.forEach(function (m) { makeSafe(m, 'Double or Nothing Safety'); });
       act.forEach(function (h) { if (h.juryImmune && act.length > jurySize + 2) makeSafe(h, 'Immune Until Jury'); });
@@ -1693,6 +1782,24 @@
         hoh = keeper; round.hoh = hoh; round.dethroned = botbDethroned;
         noms = losePair.slice();
         round.initialNoms = n1.concat(n2);
+      } else if (ncNoms && ncNoms.length >= 2) {
+        // BB25: the HoH saves houseguests from the Nomination Competition losers until two are left on the block
+        var ncLeft = ncNoms.filter(function (h) { return h !== hoh && h.active; });
+        var ncSaved = ncNoms.filter(function (h) { return ncLeft.indexOf(h) < 0; });
+        var keepN = Math.min(2, ncLeft.length);
+        var ncRank = ncLeft.slice().sort(function (a, b) { return !logic ? rng() - 0.5 : hohWant(hoh, b) - hohWant(hoh, a); });
+        noms = ncRank.slice(0, keepN);
+        var hohPicks = ncRank.slice(keepN);
+        if (!hohPicks.length) hohPicks = [];
+        hohPicks.forEach(function (h) { h.stats.saved++; h.stats.noms--; bump(h, hoh, 0.3); });
+        noms.forEach(function (n) { bump(n, hoh, -0.3); });
+        ncSaved.forEach(function (h) { h.stats.noms--; });
+        hohPlan = { type: 'direct', target: noms[0] };
+        round.initialNoms = noms.slice();
+        push({ type: 'noms', sidebar: 'Nomination Ceremony', title: 'Nomination Ceremony',
+          groups: [{ hgs: ncNoms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(list(ncNoms)) + ' lost the Nomination Competitions. Instead of nominating, the Head of Household saves houseguests until two are left on the block.' },
+            { hgs: [card(hoh, [], { bare: true })], note: (ncSaved.length ? RS.esc(dn(hoh)) + ' won Head of Household and comes off the block. ' : '') + (hohPicks.length ? RS.esc(dn(hoh)) + ' saves ' + RS.esc(list(hohPicks)) + '.' : 'Nobody else needs to be saved.') },
+            { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(list(noms)) + ' stay nominated.' }], text: [] });
       } else {
       noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || planNoms(hoh, third);
       if (apOn() && hoh === apHg) {
@@ -1701,7 +1808,7 @@
         if (apNom && noms.indexOf(apNom) < 0) noms[1] = apNom;
       }
       if (third) noms.push(third);
-      noms.forEach(function (n) { n.stats.noms++; if (n !== third) bump(n, hoh, -0.35); });
+      noms.forEach(function (n) { n.stats.noms++; if (n !== third) bump(n, hoh, invisibleHoh ? -0.08 : -0.35); });
       round.initialNoms = noms.slice();
       var duoNomNote = (duoPhase() && noms.length === 2 && duoPartner(noms[0]) === noms[1]) || (!isDE && bestiePhase() && setOf(noms[0]) && noms.every(function (n) { return setOf(n) === setOf(noms[0]); }));
       round.thirdNominee = third;
@@ -1718,7 +1825,7 @@
       var safeList = act.filter(function (h) { return safe[h.id] && h !== hoh; });
       push({
         type: 'noms', sidebar: 'Nomination Ceremony', title: 'Nomination Ceremony',
-        groups: [{ hgs: [card(hoh, [], { bare: true })], note: RS.esc(dn(hoh)) + ' begins the nomination ceremony.' },
+        groups: [{ hgs: [card(hoh, [], { bare: true })], note: invisibleHoh ? 'The Invisible Head of Household, ' + RS.esc(dn(hoh)) + ', makes nominations in secret.' : RS.esc(dn(hoh)) + ' begins the nomination ceremony.' },
           { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }),
             note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated' + (duoNomNote ? (bestiePhase() ? ' as a set of Festie Besties.' : ' as a duo.') : '.') +
               (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee.' : '') +
@@ -1888,13 +1995,24 @@
       /* Veto player selection */
       // twists that changed the nominations (Co-HoH, Coin of Destiny, Roulette...) can put the backdoor target on the block directly
       if (hohPlan && hohPlan.type === 'backdoor' && (noms.indexOf(hohPlan.target) >= 0 || hoh !== round.hoh)) hohPlan = { type: 'direct', target: hohPlan.target };
+      if (netherSafe && netherSafe.active) {
+        // the second trip to the Nether Region: that houseguest can't be picked to play for the Veto (the HoH and nominees can't be sent)
+        netherOut = act.filter(function (h) { return h !== hoh && h !== netherSafe && noms.indexOf(h) < 0; })
+          .sort(function (a, b) { return !logic ? rng() - 0.5 : (like(netherSafe, a) - threat(a) * 0.3) - (like(netherSafe, b) - threat(b) * 0.3); })[0] || null;
+        if (netherOut) {
+          bump(netherOut, netherSafe, -0.2);
+          push({ type: 'twist', sidebar: sp.nether.sidebar2 || 'Nether Region', title: sp.nether.title || 'The Nether Region',
+            groups: [{ hgs: [card(netherSafe, []), card(netherOut, [{ t: 'Out of the Veto', cls: 'status-nom' }])] }],
+            text: [RS.esc(dn(netherSafe)) + ' sends ' + RS.esc(dn(netherOut)) + ' to the Nether Region. ' + RS.esc(dn(netherOut)) + ' can\'t be picked to play in this week\'s Power of Veto competition.'] });
+        }
+      }
       var players = [hoh].concat(noms.filter(function (n) { return n !== hoh; }));
       var drawn = {}, pickedBy = {}, selNotes0 = [];
       if (pandoraFlags.forfeitPov === hoh) players = players.filter(function (h) { return h !== hoh; });
       if (act.length <= vetoPlayers + (third || mvpNom ? 1 : 0)) {
         players = act.slice();
       } else {
-        var rest = rng.shuffle(act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h) && !(!isDE && benched(h)) && h !== pandoraFlags.goldenBall; }));
+        var rest = rng.shuffle(act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h) && !(!isDE && benched(h)) && h !== pandoraFlags.goldenBall && h !== netherOut; }));
         // BB5-BB6: the HoH and nominees each pick a player. From BB7: names are drawn from a bag that also holds a "Houseguest's Choice" chip.
         var chooseMode = fmt.vetoDraw === 'choose', chipOn = !chooseMode && fmt.vetoDraw !== 'plain', chipUsed = false, drawers = players.slice(), di = 0;
         var favOf = function (by) { return rest.slice().sort(function (a, b) { return !logic ? rng() - 0.5 : (like(by, b) + (allied(by, b) ? 0.4 : 0)) - (like(by, a) + (allied(by, a) ? 0.4 : 0)); })[0]; };
@@ -1911,6 +2029,11 @@
       }
       var selNotes = selNotes0;
       if (preVeto) players = preVetoPlayers.slice();
+      var multiVeto = !!(comicWk && comicWk.multiplicity);
+      if (multiVeto) {
+        players = act.filter(function (h) { return !benched(h); });
+        selNotes0.push('There are two Powers of Veto this week. Everyone plays in the first Veto competition; its winner sits out the second one.');
+      }
       if (pandoraFlags.forfeitPov === hoh) selNotes.push(RS.esc(dn(hoh)) + ' gave up a spot in the Veto competition by opening Pandora\'s Box.');
       if (pandoraFlags.goldenBall) players = players.filter(function (h) { return h !== pandoraFlags.goldenBall; });
       if (pandoraFlags.forfeitPov === hoh) players = players.filter(function (h) { return h !== hoh; });
@@ -2009,6 +2132,14 @@
       if (pandoraFlags.goldenBall && pandoraFlags.goldenBall.active && pandoraFlags.goldenBall !== pov) holders.push({ hg: pandoraFlags.goldenBall, src: 'Golden Ball of Veto' });
       var povGroups = [{ hgs: [card(pov, [], { bare: true })] }];
       var povText = [RS.esc(dn(pov)) + ' wins the Power of Veto!'];
+      var coVeto = [];
+      if (!isDE && bestiePhase() && setOf(pov) && liveSet(setOf(pov)).length > 1) {
+        // BB24 Co-Power of Veto: the winner's whole Festie Bestie group shares the Veto
+        coVeto = liveSet(setOf(pov)).filter(function (h) { return h !== pov; });
+        coVeto.forEach(function (h) { h.stats.pov++; });
+        povText = [RS.esc(list([pov].concat(coVeto))) + ' win the Co-Power of Veto for their Festie Bestie group!'];
+        round.coVeto = coVeto.slice();
+      }
       if (optOuts.length) povText.push(RS.esc(list(optOuts)) + (optOuts.length === 1 ? ' opts' : ' opt') + ' out of the competition and takes a prize instead.');
       if (holders.length > 1) {
         povGroups.push({ label: 'Veto Derby Winners', hgs: holders.slice(0, -1).map(function (x) { return card(x.hg, [{ t: 'Second Veto', cls: 'status-pov' }]); }) });
@@ -2034,7 +2165,19 @@
       round.povPlayers = players.slice(); round.vetoNoms = noms.slice(); round.vetoHolders = holders.map(function (x) { return x.hg; });
       if (!isDE && bestiePhase()) round.besties = bestieSets.map(liveSet).filter(function (st) { return st.length; }).map(function (st) { return st.slice(); });
       if (!preVeto) compEvent({ type: 'pov', sidebar: 'PoV Competition', title: 'Power of Veto Competition', comp: povComp, groups: povGroups, text: povText });
-      if (!isDE) runTwists('pov');
+      if (multiVeto) {
+        // the second Veto: everyone but the first winner plays; the first winner goes last at the Veto meeting
+        var pov2Players = players.filter(function (h) { return h !== pov; });
+        var pov2Comp = compFrom(comicWk.pov2 || {}, 'pov');
+        var pov2 = compete(pov2Players, pov2Comp)[0];
+        pov2.stats.pov++; pov2Players.forEach(function (pl) { pl.stats.vetoPlayed++; });
+        holders.unshift({ hg: pov2, src: 'Second Power of Veto' });
+        round.pov2 = pov2; round.vetoHolders = holders.map(function (x) { return x.hg; });
+        compEvent({ type: 'pov', sidebar: 'PoV Competition 2', title: 'Second Power of Veto Competition', comp: pov2Comp,
+          groups: [{ hgs: [card(pov2, [], { bare: true })] }],
+          text: [RS.esc(dn(pov)) + ' sits out. ' + RS.esc(dn(pov2)) + ' wins the second Power of Veto!', 'As the first Veto winner, ' + RS.esc(dn(pov)) + ' gets the final say and goes last at the Veto meeting.'] });
+      }
+      if (!isDE) runTwists('pov', { pov: pov, hoh: hoh });
 
       /* Veto ceremony (one or more Vetoes) */
       var curNoms = noms.slice(), savedList = [], replList = [];
@@ -2043,11 +2186,12 @@
       holders.forEach(function (hd) {
         var holder = hd.hg, target = null;
         var diamondStage = (fmt.diamondVeto || []).some(function (x) { return x === 'F' + act.length || x === weekNo; }) && hd.src === 'Power of Veto';
-        var vetoName = diamondStage ? 'Diamond Power of Veto' : hd.src === 'Power of Veto' ? 'Power of Veto' : hd.src === 'Golden Ball of Veto' ? 'Golden Ball of Veto' : 'Veto Derby Veto';
+        var vetoName = diamondStage ? 'Diamond Power of Veto' : hd.src === 'Power of Veto' ? 'Power of Veto' : hd.src === 'Second Power of Veto' ? 'second Power of Veto' : hd.src === 'Golden Ball of Veto' ? 'Golden Ball of Veto' : 'Veto Derby Veto';
         var replPool = act.filter(function (h) {
-          return h !== hoh && !safe[h.id] && curNoms.indexOf(h) < 0 && savedList.indexOf(h) < 0 && !holders.some(function (x) { return x.hg === h; });
+          return h !== hoh && !safe[h.id] && curNoms.indexOf(h) < 0 && savedList.indexOf(h) < 0 && !holders.some(function (x) { return x.hg === h; }) && coVeto.indexOf(h) < 0;
         });
         if (curNoms.indexOf(holder) >= 0 && selfOK) target = holder;
+        else if (hd.src === 'Power of Veto' && coVeto.some(function (h) { return curNoms.indexOf(h) >= 0; }) && selfOK) target = coVeto.filter(function (h) { return curNoms.indexOf(h) >= 0; })[0];
         else {
           // A nominee holding a Veto that can't be used on themselves (BB3's Silver Veto) may still save the other nominee
           var cands = curNoms.filter(function (n) { return n !== holder; });
@@ -2123,7 +2267,7 @@
           cerGroups.push({ hgs: [card(cl.h, [], { bare: true })], note: RS.esc(dn(cl.h)) + ' uses The Cloud and can\'t be named as the replacement nominee.' });
         }
         var repl = replPool[0];
-        curNoms.push(repl); replList.push(repl); repl.stats.noms++; bump(repl, hoh, -0.4);
+        curNoms.push(repl); replList.push(repl); repl.stats.noms++; bump(repl, hoh, invisibleHoh ? -0.1 : -0.4);
         var replExtra = [];
         if (alsoSaved && duoPhase()) {
           var rp = duoPartner(repl);
@@ -2372,6 +2516,12 @@
           { hgs: [evicted].concat(extraOut).map(function (x) { return card(x, [], { bare: true, gray: true }); }), note: verdict }],
         text: []
       });
+      if (!blBack && !rtBack && invincibilityCheck(evicted)) {
+        evicted.active = true; evicted.placement = null; evicted.juror = false; evicted.returned = (evicted.returned || 0) + 1;
+        evicted.savedFromEviction = (evicted.savedFromEviction || 0) + 1;
+        round.invincible = evicted;
+        pendingReturned.push(evicted);
+      }
       if (pendingBL) {
         blBack = bonusLifeCheck(evicted);
         if (blBack) {
@@ -2836,6 +2986,49 @@
       runTwists('eviction');
     }
 
+    /* ---------------- BB25 Big Brother Zombies: a paused week, then one zombie's game is resurrected ---------------- */
+    function zombieWeek(zs) {
+      var z = sp.zombies;
+      zs.forEach(function (h) { h.zombie = true; });
+      push({ type: 'twist', sidebar: z.sidebar || 'Big Brother Zombies', title: z.title || 'Big Brother Zombies',
+        groups: [{ hgs: zs.map(function (h) { return card(h, [{ t: 'Zombie', cls: 'status-nom' }]); }) }],
+        text: [RS.esc(list(zs)) + ' have become Big Brother Zombies and move back into the house. This week there is no Head of Household, no Power of Veto and no eviction. The zombies live in the house while they fight to have their game resurrected.'] });
+      // the zombies keep mingling: houseguests warm up to or cool on them
+      active().forEach(function (h) { zs.forEach(function (zz) { bump(zz, h, (rng() - 0.5) * 0.1); }); });
+      // Resurrection Rumble: three rounds; the winner decides which zombie plays Do or Die
+      var rc = compFrom(z.rumble, 'hoh'), wins = {}, lines = [];
+      zs.forEach(function (h) { wins[h.id] = 0; });
+      for (var r = 1; r <= 3; r++) {
+        var w = compete(zs, rc)[0]; wins[w.id]++;
+        lines.push('Round ' + r + ': ' + RS.esc(dn(w)) + ' wins.');
+        if (wins[w.id] >= 2) break;
+      }
+      var rw = zs.slice().sort(function (a, b) { return wins[b.id] - wins[a.id]; })[0], ro = zs.filter(function (h) { return h !== rw; })[0];
+      var pFor = function (h) { return 0.35 + h.skill.physical * 0.25 + h.skill.mental * 0.2; };
+      // play it yourself, or make the other zombie play (if they fail, you come back)
+      var self = !logic ? rng() < 0.6 : pFor(rw) + (rng() - 0.5) * 0.15 >= 1 - pFor(ro);
+      var player = self ? rw : ro, otherZ = self ? ro : rw;
+      compEvent({ type: 'returnComp', sidebar: z.rumbleSidebar || 'Resurrection Rumble', title: 'Resurrection Rumble', comp: rc,
+        groups: [{ hgs: zs.map(function (h) { return card(h, [{ t: wins[h.id] + (wins[h.id] === 1 ? ' round' : ' rounds') }], { gray: h !== rw }); }), note: lines },
+          { hgs: [card(rw, [], { bare: true })], note: RS.esc(dn(rw)) + ' wins the Resurrection Rumble and decides who plays the Do or Die competition. ' +
+            (self ? RS.esc(dn(rw)) + ' chooses to play it ' + pr(rw, 3) + '.' : RS.esc(dn(rw)) + ' makes ' + RS.esc(dn(ro)) + ' play it, hoping ' + pr(ro, 0) + ' fails.') }] });
+      var ok = rng() < pFor(player);
+      var back = ok ? player : otherZ, gone = back === player ? otherZ : player;
+      var dc = compFrom(z.doOrDie, 'hoh');
+      compEvent({ type: 'returnComp', sidebar: z.doOrDieSidebar || 'Do or Die', title: 'Do or Die', comp: dc,
+        groups: [{ hgs: [card(player, [], { bare: true, gray: !ok })], note: ok ? RS.esc(dn(player)) + ' finishes within the time limit!' : RS.esc(dn(player)) + ' runs out of time.' },
+          { hgs: [card(back, [{ t: 'Returns', cls: 'status-pov' }]), card(gone, [{ t: 'Eliminated', cls: 'status-out' }], { gray: true })],
+            note: RS.esc(dn(back)) + '\'s game is resurrected, and ' + pr(back, 0) + ' is back in the game. ' + RS.esc(dn(gone)) + ' is out of the game for good.' }] });
+      zs.forEach(function (h) { h.zombie = false; });
+      // the eliminated zombie takes the lower of the two finishing places
+      if (back.placement && gone.placement && back.placement > gone.placement) { gone.placement = back.placement; gone.juror = jurySize > 0 && gone.placement <= jurySize + 2; }
+      back.active = true; back.placement = null; back.juror = false; back.returned = (back.returned || 0) + 1;
+      pendingReturned.push(back);
+      zombieResult = { back: back, gone: gone, player: player, rumble: rw };
+      lastHoh = null; lastHoh2 = null;   // no HoH this week, so everyone plays in the next one
+    }
+    var zombieResult = null;
+
     /* ---------------- main loop ---------------- */
     var guard = 0;
     while (active().length > 3 && guard++ < 60) {
@@ -2856,6 +3049,10 @@
           evictionRound(true);
           deSuffix = 'de';
         }
+      }
+      if (sp.zombies && weekNo === sp.zombies.week && !zombieResult) {
+        var zs = rounds.filter(function (r) { return r.week === weekNo && r.evicted && !r.evicted.active; }).map(function (r) { return r.evicted; });
+        if (zs.length === 2 && active().length >= 4) { weekNo++; newGroup('Week ' + weekNo, 'week'); zombieWeek(zs); }
       }
     }
 
