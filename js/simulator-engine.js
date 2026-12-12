@@ -994,10 +994,10 @@
     }
 
     /* ---------------- MVP (BB15) ---------------- */
-    var mvpNoRepl = false;
+    var mvpNoRepl = false, thirdNamer = null;   // thirdNamer: { nom, by } — BB18 Roadkill: its winner names the replacement if their nominee is vetoed
     function mvpNominee(hoh, noms, safe, act, makeSafe) {
       var mode = sp.mvp && sp.mvp.weeks && sp.mvp.weeks[weekNo];
-      mvpNoRepl = false;
+      mvpNoRepl = false; thirdNamer = null;
       if (!mode) return null;
       var pool = act.filter(function (h) { return h !== hoh && !safe[h.id] && noms.indexOf(h) < 0; });
       if (!pool.length) return null;
@@ -1012,7 +1012,8 @@
         nom = rpool[0]; bump(nom, rk, -0.25);
         compEvent({ type: 'mvp', sidebar: 'BB Roadkill', title: 'BB Roadkill', comp: rkComp,
           groups: [{ hgs: [card(rk, [], { bare: true })], note: RS.esc(dn(rk)) + ' wins BB Roadkill.' },
-            { hgs: [card(nom, [], { bare: true })], note: RS.esc(dn(rk)) + ' secretly names ' + RS.esc(dn(nom)) + ' as the third nominee.' }], text: [] });
+            { hgs: [card(nom, [], { bare: true })], note: RS.esc(dn(rk)) + ' secretly names ' + RS.esc(dn(nom)) + ' as the third nominee. If the Veto is used on ' + RS.esc(dn(nom)) + ', ' + RS.esc(dn(rk)) + ' secretly names the replacement.' }], text: [] });
+        thirdNamer = { nom: nom, by: rk };
         return nom;
       }
       if (mode === 'temptation' || mode === 'fieldTrip') {
@@ -1026,10 +1027,10 @@
         nom = safe[tl.id] ? null : tl;
         var tgroups = [{ label: 'Players', hgs: tp.map(function (h) { return card(h, []); }) },
           { hgs: [card(tw, [], { bare: true })], note: RS.esc(dn(tw)) + ' wins and is safe this week.' }];
-        if (nom) tgroups.push({ hgs: [card(nom, [], { bare: true })], note: RS.esc(dn(nom)) + ' finishes last and becomes the third nominee.' + (mode === 'fieldTrip' ? ' If the Veto is used on them, there is no replacement.' : '') });
+        if (nom) tgroups.push({ hgs: [card(nom, [], { bare: true })], note: RS.esc(dn(nom)) + ' finishes last and becomes the third nominee. If the Veto is used on ' + pr(nom, 1) + ', there is no replacement.' });
         if (mode === 'fieldTrip' && tOrder.length > 2) tgroups.push({ hgs: [card(tOrder[1], [], { bare: true })], note: RS.esc(dn(tOrder[1])) + ' finishes second and takes a punishment.' });
         compEvent({ type: 'mvp', sidebar: mode === 'fieldTrip' ? 'America\'s Field Trip' : 'Temptation Competition', title: mode === 'fieldTrip' ? 'America\'s Field Trip' : 'Temptation Competition', comp: tComp, groups: tgroups, text: [] });
-        mvpNoRepl = mode === 'fieldTrip';
+        mvpNoRepl = true;   // a third nominee who lost a competition isn't replaced if they're vetoed
         return nom;
       }
       if (mode === 'america') {
@@ -1898,8 +1899,10 @@
               { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(dn(nominator2)) + ' nominates ' + RS.esc(dn(p2)) + ', so ' + RS.esc(dn(hoh)) + ' only nominates ' + RS.esc(dn(noms[0])) + '. The nominees are ' + RS.esc(list(noms)) + '.' }], text: [] });
         }
       }
+      thirdNamer = null;
       var mvpNom = mvpMode && mvpMode !== 'prankster' ? mvpNominee(hoh, noms, safe, act, makeSafe) : null;
-      if (mvpNom) { noms.push(mvpNom); mvpNom.stats.noms++; round.initialNoms = noms.slice(); if (mvpNoRepl) third = mvpNom; }
+      if (mvpNom) { noms.push(mvpNom); mvpNom.stats.noms++; round.initialNoms = noms.slice(); if (mvpNoRepl) third = mvpNom; round.compNominee = mvpNoRepl ? mvpNom : null; }
+      if (thirdNamer) round.roadkill = { nom: thirdNamer.nom, by: thirdNamer.by };
       // self-save powers (e.g. the Disruptor)
       if (!isDE) selfSavers.forEach(function (ss) {
         if (ss.used || !ss.h.active || weekNo > ss.until || ss.h === hoh) return;
@@ -2051,17 +2054,18 @@
             text: [RS.esc(dn(netherSafe)) + ' sends ' + RS.esc(dn(netherOut)) + ' to the Nether Region. ' + RS.esc(dn(netherOut)) + ' can\'t be picked to play in this week\'s Power of Veto competition.'] });
         }
       }
+      round.thirdNominee = third;
       var players = [hoh].concat(noms.filter(function (n) { return n !== hoh; }));
       var drawn = {}, pickedBy = {}, selNotes0 = [];
       if (pandoraFlags.forfeitPov === hoh) players = players.filter(function (h) { return h !== hoh; });
-      if (act.length <= vetoPlayers + (third || mvpNom ? 1 : 0)) {
+      if (act.length <= vetoPlayers) {
         players = act.slice();
       } else {
         var rest = rng.shuffle(act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h) && !(!isDE && benched(h)) && h !== pandoraFlags.goldenBall && h !== netherOut; }));
         // BB5-BB6: the HoH and nominees each pick a player. From BB7: names are drawn from a bag that also holds a "Houseguest's Choice" chip.
         var chooseMode = fmt.vetoDraw === 'choose', chipOn = !chooseMode && fmt.vetoDraw !== 'plain', chipUsed = false, drawers = players.slice(), di = 0;
         var favOf = function (by) { return rest.slice().sort(function (a, b) { return !logic ? rng() - 0.5 : (like(by, b) + (allied(by, b) ? 0.4 : 0)) - (like(by, a) + (allied(by, a) ? 0.4 : 0)); })[0]; };
-        while (players.length < vetoPlayers + (third || mvpNom ? 1 : 0) && rest.length) {
+        while (players.length < vetoPlayers && rest.length) {
           var drawer = drawers[di++ % drawers.length], p;
           if (chooseMode) { p = favOf(drawer); rest.splice(rest.indexOf(p), 1); pickedBy[p.id] = drawer; }
           else if (chipOn && !chipUsed && rng() < 1 / (rest.length + 1)) {
@@ -2114,7 +2118,7 @@
           var gone = drawnList();
           gone.forEach(function (d) { players.splice(players.indexOf(d), 1); delete drawn[d.id]; });
           var pool2 = rng.shuffle(act.filter(function (h) { return players.indexOf(h) < 0 && !keyActive(h); }));
-          while (players.length < vetoPlayers + (third || mvpNom ? 1 : 0) && pool2.length) { var p2x = pool2.shift(); drawn[p2x.id] = true; players.push(p2x); }
+          while (players.length < vetoPlayers && pool2.length) { var p2x = pool2.shift(); drawn[p2x.id] = true; players.push(p2x); }
           selNotes.push(RS.esc(dn(ch.h)) + ' unleashes Chaos and forces a redraw of the Veto players.');
         }
         // Ring of Replacement: swap places with a randomly drawn Veto player
@@ -2287,6 +2291,13 @@
         cerGroups.push({ hgs: [card(holder, [], { bare: true })], note: useNote });
         // Panic: turns this Veto into a Diamond Veto, so the Veto holder names the replacement
         var namer = diamondStage ? holder : hoh, pn = power('panic');
+        var rkNamer = thirdNamer && thirdNamer.nom === target && thirdNamer.by.active && !diamondStage ? thirdNamer.by : null;
+        if (rkNamer) {
+          namer = rkNamer;
+          replPool = replPool.filter(function (h) { return h !== rkNamer; });
+          if (!replPool.length) namer = hoh;
+          else cerGroups.push({ hgs: [], note: RS.esc(dn(target)) + ' was the Roadkill nominee, so the Roadkill winner secretly names the replacement.' });
+        }
         if (diamondStage) cerGroups.push({ hgs: [], note: 'This is the Diamond Power of Veto, so ' + RS.esc(dn(holder)) + ' names the replacement nominee.' });
         if (pn && pn.h !== hoh && rng() < (allied(pn.h, holder) || like(pn.h, holder) > 0.5 ? 0.25 : 0.03)) {
           pn.used = true; namer = holder;
@@ -2312,7 +2323,10 @@
           cerGroups.push({ hgs: [card(cl.h, [], { bare: true })], note: RS.esc(dn(cl.h)) + ' uses The Cloud and can\'t be named as the replacement nominee.' });
         }
         var repl = replPool[0];
-        curNoms.push(repl); replList.push(repl); repl.stats.noms++; bump(repl, hoh, invisibleHoh ? -0.1 : -0.4);
+        curNoms.push(repl); replList.push(repl); repl.stats.noms++;
+        (round.replNamers = round.replNamers || []).push({ saved: target, repl: repl, by: namer });
+        if (rkNamer && namer === rkNamer) bump(repl, hoh, -0.1);   // the Roadkill winner's pick is secret
+        else bump(repl, hoh, invisibleHoh ? -0.1 : -0.4);
         var replExtra = [];
         if (alsoSaved && duoPhase()) {
           var rp = duoPartner(repl);
