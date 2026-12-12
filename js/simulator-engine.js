@@ -535,10 +535,21 @@
     // The Head of Household always keeps food privileges, so HoHs are never Have-Nots
     function weeklyHaveNots(act, hohRank, hohs) {
       var w = sp.haveNots && sp.haveNots.weekly;
+      if (forcedHaveNots && forcedHaveNots.week === weekNo) {
+        var fh = forcedHaveNots.members.filter(function (h) { return h.active && (hohs || []).indexOf(h) < 0; });
+        forcedHaveNots = null;
+        if (fh.length) {
+          lastHaveNots = fh;
+          push({ type: 'haveNots', sidebar: (w && w.sidebar) || 'Have-Nots', subtitle: (w && w.title) || 'Have-Nots',
+            groups: [{ hgs: fh.map(function (h) { return card(h, [{ t: (w && w.label) || 'Have-Not' }]); }) }],
+            text: [RS.esc(list(fh)) + (fh.length === 1 ? ' is' : ' are') + ' this week\'s Have-Nots after falling first in the immunity competition.'].concat(w && w.punishmentText ? [w.punishmentText] : []) });
+          return;
+        }
+      }
       if (!w || act.length <= (w.untilFinal || 5)) return;
       if (w.weeks && w.weeks.indexOf(weekNo) < 0) return;
       hohs = (hohs || []).filter(Boolean);
-      var pool = act.filter(function (h) { return hohs.indexOf(h) < 0; });
+      var pool = act.filter(function (h) { return hohs.indexOf(h) < 0 && !neverNot[h.id]; });
       var count = Math.min((w.counts && w.counts[weekNo]) || w.count || 3, pool.length - 2);
       if (w.allWeeks && w.allWeeks.indexOf(weekNo) >= 0) {
         // BB25 Humili-week: every houseguest except the HoH is a Have-Not
@@ -552,12 +563,12 @@
       // Team seasons: the last team in the HoH competition are the Have-Nots
       if (w.teamLast && typeof teamPhase === 'function' && teamPhase() && hohRank && hohRank.length) {
         var lastTeam = teamOf(hohRank[hohRank.length - 1]);
-        var tl = lastTeam ? lastTeam.members.filter(function (m) { return m.active && hohs.indexOf(m) < 0; }) : [];
+        var tl = lastTeam ? lastTeam.members.filter(function (m) { return m.active && hohs.indexOf(m) < 0 && !neverNot[m.id]; }) : [];
         if (tl.length) {
           lastHaveNots = tl;
           push({ type: 'haveNots', sidebar: w.sidebar || 'Have-Nots', subtitle: w.title || 'Have-Nots',
             groups: [{ hgs: tl.map(function (h) { return card(h, [{ t: w.label || 'Have-Not' }]); }) }],
-            text: ['The ' + RS.esc(lastTeam.name) + ' finished last in the Head of Household competition, so ' + RS.esc(list(tl)) + (tl.length === 1 ? ' is' : ' are') + ' the Have-Nots this week.'] });
+            text: [RS.esc(lastTeam.name) + ' finished last in the Head of Household competition, so ' + RS.esc(list(tl)) + (tl.length === 1 ? ' is' : ' are') + ' the Have-Nots this week.'] });
           return;
         }
       }
@@ -615,8 +626,37 @@
 
     // A previously evicted houseguest returns to the game
     var returnDone = {};
+    /* BB18 Battle Back ladder: each new evictee (of the first N) duels the reigning Battle Back winner; the last duel's winner re-enters */
+    var ladder = null;   // { champ, next, out: [] }
+    function ladderEvictees(rt) {
+      return hgs.filter(function (h) { return h.placement != null && !h.hidden && (!h.active || h === (ladder && ladder.champ)); })
+        .sort(function (a, b) { return b.placement - a.placement; }).slice(0, rt.first || 5);   // eviction order
+    }
+    function ladderDuels(rt, finalWeek) {
+      ladder = ladder || { champ: null, next: 1, out: [] };
+      var ev = ladderEvictees(rt);
+      if (!ladder.champ && ev.length) ladder.champ = ev[0];
+      var back = null;
+      while (ladder.champ && ladder.next < ev.length) {
+        var chal = ev[ladder.next]; ladder.next++;
+        if (chal.active || chal === ladder.champ) continue;
+        var isFinal = finalWeek && ladder.next >= Math.min(rt.first || 5, ev.length);
+        var dc = isFinal ? compFrom(rt.comp, 'hoh') : compFrom(((rt.duels || {})[weekNo]) || specFor(false).hoh || rt.comp, 'hoh');
+        var res = compete([ladder.champ, chal], dc), w = res[0], l = res[1];
+        ladder.out.push(l); l.noReturn = true;
+        compEvent({ type: 'returnComp', sidebar: rt.compSidebar || 'Battle Back', title: (rt.title || 'Battle Back') + (isFinal ? ': Final Duel' : ': Duel'), comp: dc,
+          groups: [{ hgs: [card(ladder.champ, [], {}), card(chal, [], {})], note: RS.esc(dn(ladder.champ)) + ' (the reigning Battle Back winner) faces ' + RS.esc(dn(chal)) + ', the latest evictee.' },
+            { hgs: [card(w, [{ t: isFinal ? 'Returns' : 'Advances', cls: 'status-pov' }]), card(l, [{ t: 'Eliminated', cls: 'status-out' }], { gray: true })],
+              note: RS.esc(dn(w)) + ' wins the duel' + (isFinal ? ' and earns a spot back in the house!' : ' and stays alive in the Battle Back.') + ' ' + RS.esc(dn(l)) + ' is out of the game for good.' }] });
+        ladder.champ = w;
+        if (isFinal) { back = w; break; }
+      }
+      return back;
+    }
     function returnTwist() {
       var rtList = [].concat(sp.returnTwist || []);
+      // ladder duels in the weeks before its final week
+      rtList.forEach(function (x) { if (x.method === 'ladder' && weekNo < x.week && weekNo >= 2 && !returnDone[x.week]) ladderDuels(x, false); });
       var rt = rtList.filter(function (x) { return x.week === weekNo && !returnDone[x.week]; })[0];
       if (!rt) return null;
       returnDone[rt.week] = true;
@@ -627,7 +667,10 @@
       out = out.filter(function (h) { return (rt.exclude || []).indexOf(h.name) < 0; });
       if (!out.length) return null;
       var back, groups = [], text = [];
-      if (rt.method === 'america') {
+      if (rt.method === 'ladder') {
+        back = ladderDuels(rt, true);
+        if (!back) return null;
+      } else if (rt.method === 'america') {
         back = out.slice().sort(function (a, b) { return (b.pop + rng() * 0.15) - (a.pop + rng() * 0.15); })[0];
         groups.push({ label: 'Eligible to Return', hgs: out.map(function (h) { return card(h, [], { gray: h !== back }); }) });
         text.push('America voted for one of ' + RS.esc(list(out)) + ' to return to the game.');
@@ -1064,7 +1107,7 @@
     function roundTripValid() { return rtt && !rtt.used && weekNo <= sp.roundTrip.lastWeek; }
 
     // Weekly gifts from America (BB18 care packages, BB20 app store, BB22 basement powers...)
-    var gifted = {};
+    var gifted = {}, neverNot = {};
     var giftSafe = null, giftCoHoh = null, selfSavers = [], giftOrder = [];   // selfSavers: { h, until, name, anyNominee }
     function weeklyGift(act, hoh, makeSafe) {
       var g = sp.gifts && sp.gifts[weekNo];
@@ -1097,11 +1140,12 @@
         gifted[who.id] = true;
         var note = (gift.text || '{name} receives ' + gift.name + '.').replace(/\{name\}/g, RS.esc(dn(who)));
         if (gift.kind === 'safety') makeSafe(who, gift.name);
+        if (gift.kind === 'neverNot') neverNot[who.id] = true;   // can't be a Have-Not for the rest of the season
         if (gift.kind === 'coHoh') giftCoHoh = who;
         if (gift.kind === 'selfSave') selfSavers.push({ h: who, until: weekNo + (gift.weeks || 3) - 1, name: gift.name, anyNominee: !!gift.anyNominee });
         if (gift.kind === 'coup' && !coup) coup = { h: who, left: gift.evictions || 1, cfg: { name: gift.name } };
-        if (['bonusLife', 'cloud', 'identityTheft', 'nightmare', 'chaos', 'panic', 'replay', 'blocker', 'invincibility'].indexOf(gift.kind) >= 0)
-          powers.push({ kind: gift.kind, name: gift.name, h: who, untilWeek: gift.untilWeek, minActive: gift.minActive, left: gift.left, evictions: gift.evictions, comp: gift.reentry });
+        if (['bonusLife', 'cloud', 'identityTheft', 'nightmare', 'chaos', 'panic', 'replay', 'blocker', 'invincibility', 'blockVotes'].indexOf(gift.kind) >= 0)
+          powers.push({ kind: gift.kind, name: gift.name, h: who, untilWeek: gift.untilWeek, minActive: gift.minActive, left: gift.left, evictions: gift.evictions, comp: gift.reentry, count: gift.count });
         var ggroups = [{ hgs: [card(who, [], { bare: true })], note: note }];
         if (gplayers && (gift.players || gift.pick === 'americaTop')) ggroups.unshift({ label: 'Players', hgs: gplayers.map(function (h) { return card(h, []); }) });
         if (gift.pick === 'nextPlace') ggroups[0].note = note;
@@ -1183,6 +1227,64 @@
     }
 
     // Camp Director (BB21): four houseguests are banished and one is eliminated before Week 1
+    /* ---------------- BB18 premiere: team immunity, Hit The Road (Night 1 eviction) and the first HoH ---------------- */
+    var premiereHoh = null, teamImmune = null, forcedHaveNots = null;
+    function teamScoreOrder(teamList, comp) {   // teams ranked by their members' average finish (best first)
+      var order = compete(teamList.reduce(function (a, t) { return a.concat(t.members.filter(function (m) { return m.active; })); }, []), comp), idx = {};
+      order.forEach(function (h, i) { idx[h.id] = i; });
+      var score = function (t) { var ms = t.members.filter(function (m) { return m.active; }); return ms.reduce(function (s, m) { return s + idx[m.id]; }, 0) / Math.max(1, ms.length); };
+      return teamList.slice().sort(function (a, b) { return score(a) - score(b); });
+    }
+    function teamPremiere() {
+      var tp = sp.teamPremiere;
+      if (!tp || weekNo !== 1 || teams.length < 2) return false;
+      /* 1. Immunity: the team that holds on longest is safe for the next two evictions */
+      var ic = compFrom(tp.immunity, 'hoh');
+      var ranked = teamScoreOrder(teams, ic), fall = ranked.slice().reverse();   // fall[0] = first team to fall
+      var outcomes = tp.outcomes || [];
+      var igroups = fall.map(function (t, i) {
+        var o = outcomes[Math.min(i, outcomes.length - 1)] || {};
+        if (o.kind === 'haveNots') forcedHaveNots = { week: 1, members: t.members.filter(function (m) { return m.active; }), team: t };
+        if (o.kind === 'immunity') teamImmune = { team: t, until: 1 };
+        return { label: t.name + (o.label ? ' — ' + o.label : ''), hgs: t.members.filter(function (m) { return m.active; }).map(function (m) { return card(m, []); }), note: o.text ? RS.esc(o.text.replace(/\{team\}/g, t.name)) : '' };
+      });
+      if (!teamImmune) teamImmune = { team: ranked[0], until: 1 };
+      compEvent({ type: 'premiere', sidebar: tp.immunitySidebar || 'Immunity Competition', title: tp.immunityTitle || 'Team Immunity Competition', comp: ic, groups: igroups,
+        text: [RS.esc(teamImmune.team.name) + ' hold on the longest and are safe from the next two evictions.'] });
+      /* 2. Hit The Road: the other teams race; each part's winning team is safe, and the last team plays the final part */
+      var road = teams.filter(function (t) { return t !== teamImmune.team && t.members.some(function (m) { return m.active; }); });
+      var parts = tp.hitTheRoad || [];
+      for (var p = 0; road.length > 1 && p < parts.length - 1; p++) {
+        var pc = compFrom(parts[p], 'hoh'), pr0 = teamScoreOrder(road, pc), safeT = pr0[0];
+        compEvent({ type: 'premiere', sidebar: 'Hit The Road ' + (p + 1), title: 'Hit The Road: Part ' + (p + 1), comp: pc,
+          groups: road.map(function (t) { return { label: t.name, hgs: t.members.filter(function (m) { return m.active; }).map(function (m) { return card(m, t === safeT ? [{ t: 'Safe', cls: 'status-pov' }] : [], { gray: t !== safeT }); }) }; }),
+          text: [RS.esc(safeT.name) + ' win Part ' + (p + 1) + ' and are safe from the Night 1 eviction.'] });
+        road = road.filter(function (t) { return t !== safeT; });
+      }
+      var lastTeam = road[0];
+      var lc = compFrom(parts[parts.length - 1], 'hoh');
+      var racers = lastTeam.members.filter(function (m) { return m.active; });
+      var ro = compete(racers, lc), out = ro[ro.length - 1];
+      var R = remaining();
+      out.active = false; out.placement = R; out.evictedIn = 'Night 1'; out.placeNote = tp.placeNote || 'Lost Hit The Road';
+      out.voteRecord = 'Hit The Road';
+      compEvent({ type: 'premiere', sidebar: 'Night 1 Eviction', title: 'Hit The Road: Part ' + parts.length, comp: lc,
+        groups: [{ label: lastTeam.name, hgs: ro.map(function (h) { return card(h, h === out ? [{ t: 'Evicted', cls: 'status-out' }] : [{ t: 'Safe', cls: 'status-pov' }], { gray: h === out }); }) }],
+        text: [RS.esc(lastTeam.name) + ' race one at a time, and the last to finish is evicted.', RS.esc(dn(out)) + ', you have been evicted from the Big Brother house.'] });
+      rounds.push({ label: 'Night 1', week: 1, de: false, votes: {}, returned: [], hoh: null, hohLabel: '—', initialNoms: racers, finalNoms: racers.filter(function (h) { return h !== out; }).concat([out]),
+        pov: null, povLabel: '—', evicted: out, tally: [], tallyLabel: 'Hit The Road' });
+      /* 3. The first Head of Household: the losing team's survivors choose one of their own */
+      var left = racers.filter(function (h) { return h !== out; });
+      if (left.length && tp.hohChosenByTeam) {
+        premiereHoh = left.slice().sort(function (a, b) {
+          var sc = function (h) { return !logic ? rng() : left.reduce(function (s, x) { return x === h ? s : s + like(x, h); }, 0) + h.social * 0.2 + rng() * 0.25; };
+          return sc(b) - sc(a);
+        })[0];
+        premiereHoh.firstHohTeam = lastTeam.name;
+      }
+      return true;
+    }
+
     function campDirector() {
       var cd = sp.campDirector;
       if (!cd || weekNo !== 1) return null;
@@ -1530,6 +1632,7 @@
         if (eventsOn) houseEvents();
         runTwists('start');
         if (sp.teams && weekNo === 1 && !teams.length) draftTeams(act);
+        if (teamPremiere()) act = active();
         if (teams.length && weekNo === teamWeeks + 1) {
           push({ type: 'twist', sidebar: sp.teams.endSidebar || 'Teams Disbanded', subtitle: sp.teams.endTitle || 'The Teams Are Over', groups: [],
             text: [sp.teams.endText || 'The team phase has ended. From now on it is every houseguest for themselves.'] });
@@ -1604,6 +1707,8 @@
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
+      var chosenHoh = !isDE && premiereHoh && premiereHoh.active && weekNo === 1 ? premiereHoh : null;
+      if (chosenHoh) hohRank = [chosenHoh].concat(hohRank.filter(function (h) { return h !== chosenHoh; }));
       // Two groups, two Head of Household competitions (BB16/BB17 premieres): each group's winner is a Head of Household
       var hohGroupPages = null;
       if (!isDE && spec.hohGroups && spec.hohGroups.length === 2 && sp.botb && weekNo <= sp.botb.weeks && eligible.length >= 4) {
@@ -1634,6 +1739,9 @@
           groups: [{ label: 'Group ' + (gi + 1), hgs: gp[1].map(function (h) { return card(h, [], { gray: h !== gp[2] }); }) }, { hgs: [card(gp[2], [], { bare: true })] }],
           text: [RS.esc(dn(gp[2])) + ' wins and becomes one of this week\'s Heads of Household!'] });
       });
+      else if (chosenHoh) push({ type: 'hoh', sidebar: 'First HoH', title: 'The First Head of Household',
+        groups: [{ hgs: [card(chosenHoh, [{ t: 'Head of Household', cls: 'status-hoh' }])] }],
+        text: ['The remaining ' + RS.esc(chosenHoh.firstHohTeam || 'team') + ' choose one of their own to be the first Head of Household: ' + RS.esc(dn(chosenHoh)) + '!'] });
       else compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
         groups: [{ hgs: [card(hoh, [], { bare: true })].concat(hoh2 ? [card(hoh2, [], { bare: true })] : []) }],
         text: [hoh2 ? RS.esc(dn(hoh)) + ' and ' + RS.esc(dn(hoh2)) + ' are this week\'s Heads of Household!' : RS.esc(dn(hoh)) + ' wins the Head of Household competition!'] });
@@ -1715,6 +1823,7 @@
         }
       }
       if (teamPhase()) teamOf(hoh).members.forEach(function (m) { makeSafe(m, 'Team Safety'); });
+      if (!isDE && teamImmune && weekNo <= teamImmune.until) teamImmune.team.members.forEach(function (m) { if (m.active && m !== hoh) makeSafe(m, (sp.teamPremiere && sp.teamPremiere.immunityLabel) || 'Team Immunity'); });
       if (donSafeTeam && donSafeWeek === weekNo && !isDE) donSafeTeam.members.forEach(function (m) { makeSafe(m, 'Double or Nothing Safety'); });
       act.forEach(function (h) { if (h.juryImmune && act.length > jurySize + 2) makeSafe(h, 'Immune Until Jury'); });
 
@@ -2457,6 +2566,19 @@
 
       /* Eviction voting (two or more nominees) */
       var voters = act.filter(function (h) { return nonVoters.indexOf(h) < 0 && finalNoms.indexOf(h) < 0 && !(!isDE && benched(h)); });
+      // BB18 care package: eliminate two eviction votes before the vote
+      var bv = !isDE && power('blockVotes');
+      if (bv && voters.length > (bv.count || 2) + 1 && finalNoms.length >= 2) {
+        var keepN = finalNoms.indexOf(bv.h) >= 0 ? bv.h : finalNoms.slice().sort(function (a, b) { return (like(bv.h, b) + (allied(bv.h, b) ? 0.5 : 0)) - (like(bv.h, a) + (allied(bv.h, a) ? 0.5 : 0)); })[0];
+        var blocked = voters.filter(function (v) { return v !== bv.h; })
+          .sort(function (a, b) { return !logic ? rng() - 0.5 : (like(a, keepN) - like(b, keepN)); }).slice(0, bv.count || 2);
+        bv.used = true;
+        voters = voters.filter(function (v) { return blocked.indexOf(v) < 0; });
+        round.blockedVoters = blocked;
+        push({ type: 'twist', sidebar: bv.name, title: bv.name,
+          groups: [{ hgs: [card(bv.h, [], { bare: true })], note: RS.esc(dn(bv.h)) + ' uses America\'s Care Package to eliminate two eviction votes before the vote.' },
+            { hgs: blocked.map(function (h) { return card(h, [{ t: 'Can\'t Vote', cls: 'status-nom' }]); }), note: RS.esc(list(blocked)) + (blocked.length === 1 ? ' loses ' + pr(blocked[0], 2) + ' vote' : ' lose their votes') + ' this week.' }], text: [] });
+      }
       var bsVote = !isDE && backstageOn() && finalNoms.length >= 2;
       var apVoted = null;
       var tally = {}; finalNoms.forEach(function (n) { tally[n.id] = []; });
