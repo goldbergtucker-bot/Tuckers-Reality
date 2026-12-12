@@ -31,7 +31,8 @@ RealitySim.registerSeason("big-brother", "bb5", {
     "finalHohParts": 3,
     "doubleEvictions": [
       9
-    ]
+    ],
+    "vetoDraw": "choose"
   },
 
   /* ---------------- Season twists ---------------- */
