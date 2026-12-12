@@ -75,7 +75,7 @@ spec = dict(
                                cc("Hold On Fright", "endurance", "Scary-verse. Hang on to a sideways moving wall. The first to fall is nominated.") | {"verse": "Scary-verse",
                                    "loserText": "{name} is also dragged into the Nether Region for a few hours."}],
                      "lateTitle": "The 17th Houseguest", "lateSidebar": "17th Houseguest",
-                     "lateText": "After the Nomination Competitions, a surprise 17th houseguest joins the game: Survivor legend Cirie Fields. Her son, Jared Fields, is already in the house."},
+                     "lateText": "After the Nomination Competitions, a surprise 17th houseguest joins the game."},
         "nether": {"week": 2, "title": "The Nether Region", "sidebar": "Nether Region", "sidebar2": "Nether Region 2"},
         # Week 4: America votes four houseguests into a secret competition for the Power of Invincibility
         "gifts": {"4": {"name": "Power of Invincibility", "kind": "invincibility", "evictions": 2, "pick": "americaTop", "players": 4,
