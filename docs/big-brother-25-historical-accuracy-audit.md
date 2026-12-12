@@ -1,4 +1,4 @@
-[big-brother-25-historical-accuracy-audit.md](https://github.com/user-attachments/files/36249578/big-brother-25-historical-accuracy-audit.md)
+[big-brother-25-historical-accuracy-audit.md](https://github.com/user-attachments/files/36250473/big-brother-25-historical-accuracy-audit.md)
 # Big Brother 25 (2023) — Historical Accuracy Audit
 
 **Primary source:** [Big Brother 25 (US) — Big Brother Wiki](https://bigbrother.fandom.com/wiki/Big_Brother_25_(US)). Sections used: Twists, Have/Have-Not History, Competition History, Voting History.
@@ -37,7 +37,7 @@ Nothing below was invented. Anything the sources don't settle is listed under **
 Jag Bains, Matt Klotz, Bowie Jane Ball, Felicia Cannon, Cirie Fields, America Lopez, Blue Kim, Cory Wurtenberger, Cameron Hardin, Mecole Hayes, Jared Fields, Izzy Gleicher, Red Utley, Hisam Goueli, Reilly Smedley, Kirsten Elwin and Luke Valentine.
 
 - **The 17th houseguest:** Cirie, the surprise houseguest revealed after the premiere's Nomination Competitions.
-- **Starting relationship:** Cirie and her son Jared start close (`social.relationships`).
+- **Starting relationship:** Cirie and her son Jared start as Family (`social.relationships`).
 - **Format:**
   - prize $750,000; America's Favorite Houseguest $50,000;
   - **jury of 7**: the "classic jury" announced in Week 7;
