@@ -86,6 +86,57 @@ RealitySim.registerSeason("big-brother", "bb18", {
       ],
       "text": "The houseguests are split into four teams. When someone from your team is Head of Household, your whole team is safe."
     },
+    "teamPremiere": {
+      "immunity": {
+        "name": "Ride the Rocket",
+        "type": "endurance",
+        "desc": "Each team climbs onto a rocket and holds on. Where each team lands depends on when it falls: Notburg, Mystery Land, Cash City or Safeville."
+      },
+      "immunitySidebar": "Ride the Rocket",
+      "immunityTitle": "Team Immunity Competition",
+      "immunityLabel": "Safeville",
+      "outcomes": [
+        {
+          "kind": "haveNots",
+          "label": "Notburg",
+          "text": "First to fall: {team} land in Notburg and are this week's Have-Nots."
+        },
+        {
+          "kind": "punishment",
+          "label": "Mystery Land",
+          "text": "{team} land in Mystery Land and take a punishment."
+        },
+        {
+          "kind": "cash",
+          "label": "Cash City",
+          "text": "{team} land in Cash City and split $10,000."
+        },
+        {
+          "kind": "immunity",
+          "label": "Safeville",
+          "text": "{team} hold on the longest and land in Safeville: safe from the next two evictions."
+        }
+      ],
+      "hitTheRoad": [
+        {
+          "name": "Welcome to the Beach",
+          "type": "physical",
+          "desc": "Hit The Road, Part 1: the teams race to stack blocks. The winning team is safe from the Night 1 eviction."
+        },
+        {
+          "name": "Welcome Back to the Beach",
+          "type": "mental",
+          "desc": "Hit The Road, Part 2: the remaining teams race to finish a sandcastle puzzle. The winning team is safe."
+        },
+        {
+          "name": "Hit The Road Part 3",
+          "type": "physical",
+          "desc": "The last team's members race one at a time to fill holes with coconuts and spell SOS, then grab their flag. The slowest is evicted on the spot."
+        }
+      ],
+      "hohChosenByTeam": true,
+      "placeNote": "Lost Hit The Road"
+    },
     "mvp": {
       "weeks": {
         "1": "roadkill",
@@ -97,17 +148,18 @@ RealitySim.registerSeason("big-brother", "bb18", {
     "returnTwist": [
       {
         "week": 5,
-        "method": "comp",
+        "method": "ladder",
         "first": 5,
         "title": "Battle Back",
         "compSidebar": "Battle Back",
         "sidebar": "Battle Back",
+        "resultSidebar": "Battle Back Winner",
         "comp": {
           "name": "Electric BB Festival",
           "type": "physical",
           "desc": "The evictees who survived the weekly Battle Back duels face off in a final round. The winner re-enters the house."
         },
-        "text": "The first five evicted houseguests battle for one spot back in the house."
+        "text": "Each week, the newest evictee duels the reigning Battle Back winner (in the format of that week's HoH competition). The winner of the final duel re-enters the house."
       },
       {
         "week": 10,
@@ -132,10 +184,19 @@ RealitySim.registerSeason("big-brother", "bb18", {
     "gifts": {
       "6": {
         "name": "Never Not Pass",
-        "kind": "flavor",
+        "kind": "neverNot",
         "sidebar": "America's Care Package",
         "title": "America's Care Package",
         "text": "America sends {name} the Never Not Pass: {name} can't be a Have-Not for the rest of the season."
+      },
+      "7": {
+        "name": "Eliminate Two Eviction Votes",
+        "kind": "blockVotes",
+        "count": 2,
+        "untilWeek": 7,
+        "sidebar": "America's Care Package",
+        "title": "America's Care Package",
+        "text": "America sends {name} the power to eliminate two eviction votes at this week's eviction."
       },
       "8": {
         "name": "Super Safety",
@@ -425,9 +486,9 @@ RealitySim.registerSeason("big-brother", "bb18", {
     {
       "week": 1,
       "after": "start",
-      "title": "Battle Back",
+      "title": "Big Brother 18",
       "sidebar": "The Twist",
-      "text": "This summer, evicted houseguests will get a chance to battle their way back into the game."
+      "text": "Twelve new houseguests and four returning players are split into four teams, each with one returnee. On Night 1, before any Head of Household is crowned, the teams compete for immunity and one houseguest is evicted in Hit The Road. This summer, evicted houseguests will also get a chance to battle their way back into the game."
     }
   ],
 
