@@ -42,7 +42,10 @@ for (let i = 0; i < N; i++) for (const opts of [{ seed: 'b' + i }, { seed: 'n' +
   const losers = nc.map(e => r.byId[e.groups[0].hgs[e.groups[0].hgs.length - 1].id]);
   const w1 = r.rounds.find(x => x.week === 1 && !x.de);
   check(w1.initialNoms.length === 2 && w1.initialNoms.every(n => losers.includes(n)) && !w1.initialNoms.includes(w1.hoh), 'week 1 nominees are not two of the losers');
-  check(nc.map(e => e.subtitle).join('|') === 'Puzzling Headlines|Kicking Butt|Goo-Pocalypse|Hold On Fright', 'nomination competition names');
+  check(nc.map(e => e.subtitle).join('|') === 'Kicking Butt|Puzzling Headlines|Goo-Pocalypse|Hold On Fright', 'nomination competition names');
+  // comps 1 & 3 all women, comps 2 & 4 all men
+  nc.forEach((e, gi) => { const g = gi % 2 === 0 ? 'f' : 'm'; check(e.groups[0].hgs.every(c => r.byId[c.id].gender === g) && e.groups[0].hgs.length === 4, 'nomination comp ' + (gi + 1) + ' is not 4 ' + (g === 'f' ? 'women' : 'men')); });
+  check(r.byId[r.houseguests.find(h => h.name === 'Cirie Fields').id].special, 'Cirie is not marked as the 17th houseguest');
 
   // Week 2: Nether Region
   const n1 = ev('Nether Region')[0], n2 = ev('Nether Region 2')[0], w2 = r.rounds.find(x => x.week === 2 && !x.de);
