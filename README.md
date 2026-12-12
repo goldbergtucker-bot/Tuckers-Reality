@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36249615/README.md)
+[README.md](https://github.com/user-attachments/files/36250480/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -90,7 +90,8 @@ A twist entry can include `run(api)`, which runs at that point of the week:
 These are on each season's cast page (Week 1 → House Status):
 - **Profiles:** each houseguest has six stats, all 1–10. Physical, Mental and Endurance decide competitions; Social drives house events and jury appeal; Strategy makes them target threats; Loyalty makes them stick to alliances. The defaults come from each name, so they're the same every time.
 - **Popularity (1–10):** unpopular houseguests are nominated more and do worse with the jury. House events raise and lower it, and very low popularity triggers its own events.
-- **Relationships:** each pair can be Enemies, Rivals, Dislike, Wary, Neutral, Friendly, Friends, Close Friends, Best Friends, Showmance or Family (values -4 to 6). Showmances and family almost always protect each other. Relationships drive nominations, Veto use, votes and jury votes, and they shift every week through house events.
+- **Relationships:** each pair can be Enemies, Rivals, Dislike, Wary, Neutral, Friendly, Friends, Close Friends, Best Friends, Showmance or Family (values -4 to 6). Like BrantSteele, relationships can be **one-sided**: untick "Mutual" to set how the other houseguest feels back, and a one-sided Showmance becomes a **Crush** (7). Family is always mutual. Showmances and family almost always protect each other, and a crush protects only one way. Relationships drive nominations, Veto use, votes and jury votes. Each houseguest's feelings change on their own every week (a nominee resents the HoH, someone saved warms to the Veto holder), so they drift apart.
+- **In-game Relationships chart:** during a season, click **Relationships** in the right-hand menu. It shows how every houseguest in the game feels about everyone else at the point you're viewing, with one-sided pairs outlined and listed. Click a houseguest for their "Feels" / "Back" view.
 - **Alliances:** each has a name, members and a loyalty from 1–10. Members protect each other. Nominating an ally lowers loyalty, and an alliance can fall apart. New alliances form during the season.
 - **Logic: Included/Excluded:** when Excluded, all decisions are random. **House Events: Included/Excluded** turns the weekly events on or off.
 
@@ -98,7 +99,9 @@ Player edits are saved per season in the browser. To give a season preset settin
 ```js
 social: {
   alliances: [{ name: "The Committee", members: ["Cody Calafiore", "Enzo Palumbo"], loyalty: 8 }],
-  relationships: { "Cody Calafiore|Enzo Palumbo": 4 },   // -4 Enemies .. 4 Best Friends, 5 Showmance, 6 Family
+  relationships: { "Cody Calafiore|Enzo Palumbo": 4,     // mutual: -4 Enemies .. 4 Best Friends, 5 Showmance, 6 Family
+                   "Kevin Campbell>Janelle Pierzina": 7, // one-way: how Kevin feels about Janelle (7 = Crush)
+                   "Janelle Pierzina>Kevin Campbell": 1 },
   popularity: { "Janelle Pierzina": 9 },
   profiles: { "Cody Calafiore": { physical: 9, mental: 7, endurance: 8, social: 7, strategy: 8, loyalty: 8 } }
 }
