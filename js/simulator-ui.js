@@ -247,6 +247,7 @@
       '<a data-sim-action="save">Save Season</a>' +
       '<a data-sim-action="load">Load Season</a>' +
       '<a data-sim-action="saves">Your Seasons</a>' +
+      '<a data-sim-action="relchart">Relationships</a>' +
       '<a data-sim-action="advanced">Advanced Options</a></div>';
   }
   function matchingSave() {
@@ -260,6 +261,64 @@
     var yes = !!(m && m.view === S.view);
     el.textContent = yes ? 'Yes' : 'No';
     el.className = yes ? 'saved-yes' : 'saved-no';
+  }
+
+  /* ---------------- in-game Relationships chart (BrantSteele-style) ---------------- */
+  var REL_CODE = { '-4': 'E', '-3': 'R', '-2': 'D', '-1': 'W', '0': '', '1': 'Fr', '2': 'F', '3': 'CF', '4': 'BF', '5': 'SM', '6': 'Fam', '7': 'Cr' };
+  function relCls(v) {
+    v = Number(v);
+    return v === 5 ? 'rc-sm' : v === 6 ? 'rc-fam' : v === 7 ? 'rc-crush' : v <= -3 ? 'rc-bad2' : v < 0 ? 'rc-bad' : v >= 3 ? 'rc-good2' : v > 0 ? 'rc-good' : 'rc-neutral';
+  }
+  function relLabel(v) { return RS.relLevel(v).label; }
+  function oneSided(a, b) {   // how a feels about b vs. how b feels about a
+    if (a === 7 || b === 7) return true;
+    if (a === 5 || a === 6 || b === 5 || b === 6) return false;
+    return (a > 0 && b < 0) || (a < 0 && b > 0) || Math.abs(a - b) >= 2;
+  }
+  function relChartHtml() {
+    var R = S.result, at = Math.min(S.view, S.revealed), snap = null;
+    (R.relSnaps || []).forEach(function (s) { if (s.ev <= at) snap = s; });
+    if (!snap) snap = (R.relSnaps || [])[0];
+    if (!snap) return '<p class="event-text">No relationship data for this season.</p>';
+    var ev = R.events[at], when = R.groups[ev.group].label + (at === 0 ? '' : ' — ' + (ev.sidebar || ''));
+    var ids = R.houseguests.filter(function (h) { return snap.m[h.id]; }).map(function (h) { return h.id; });
+    var nm = function (id) { return R.byId[id].name; };
+    var thumb = function (id) {
+      var h = R.byId[id], fb = RS.placeholderPhoto(h.first, h.last), src = RS.CastEditor.cleanPhoto(h.photo) || fb;
+      return '<img class="thumb" src="' + esc(src) + '" data-fallback="' + esc(fb) + '" alt="' + esc(h.name) + '" title="' + esc(h.name) + '">';
+    };
+    var html = '<p class="help rel-when">How each houseguest feels about everyone else as of <b>' + esc(when) + '</b>. Relationships can be one-sided: a row shows how that houseguest feels about each person in the columns.' +
+      (R.logic === false ? ' Logic is Excluded this season, so relationships don\'t affect any decisions.' : '') + '</p>';
+    var pairs = [];
+    ids.forEach(function (a, i) { ids.slice(i + 1).forEach(function (b) { if (oneSided(snap.m[a][b], snap.m[b][a])) pairs.push([a, b]); }); });
+    var focus = S.relFocus && snap.m[S.relFocus] ? S.relFocus : '';
+    html += '<div class="se-pickrow rel-pick"><a class="se-pick' + (focus ? '' : ' selected') + '" data-sim-action="relfocus" data-focus-id="" title="Whole house"><span class="rel-all">All</span></a>' +
+      ids.map(function (id) { return '<a class="se-pick' + (id === focus ? ' selected' : '') + '" data-sim-action="relfocus" data-focus-id="' + esc(id) + '">' + thumb(id) + '</a>'; }).join('') + '</div>';
+    if (focus) {
+      var cards = ids.filter(function (id) { return id !== focus; }).map(function (id) {
+        var out = snap.m[focus][id], back = snap.m[id][focus], os = oneSided(out, back);
+        return { id: id, lines: [{ t: 'Feels: ' + relLabel(out), cls: 'rel-line ' + relCls(out) }, { t: 'Back: ' + relLabel(back), cls: 'rel-line ' + relCls(back) }].concat(os ? [{ t: 'One-sided', cls: 'rel-line rc-onesided' }] : []) };
+      });
+      html += '<div class="group-label">' + esc(nm(focus)) + '\'s Relationships</div>' + rowsHtml(cards);
+      html += '<p class="help">"Feels" is how ' + esc(R.byId[focus].first) + ' feels about them. "Back" is how they feel about ' + esc(R.byId[focus].first) + '.</p>';
+    } else {
+      html += '<div class="rel-chart-wrap"><table class="rel-chart"><tr><th class="rc-corner">Feels &darr; about &rarr;</th>' + ids.map(function (id) { return '<th>' + thumb(id) + '</th>'; }).join('') + '</tr>' +
+        ids.map(function (a) {
+          return '<tr><th class="rc-row"><a data-sim-action="relfocus" data-focus-id="' + esc(a) + '">' + thumb(a) + '<span>' + esc(R.byId[a].first) + '</span></a></th>' + ids.map(function (b) {
+            if (a === b) return '<td class="rc rc-self"></td>';
+            var v = snap.m[a][b], os = oneSided(v, snap.m[b][a]);
+            return '<td class="rc ' + relCls(v) + (os ? ' rc-one' : '') + '" title="' + esc(nm(a) + ' → ' + nm(b) + ': ' + relLabel(v) + (os ? ' (one-sided: ' + nm(b) + ' → ' + nm(a) + ': ' + relLabel(snap.m[b][a]) + ')' : '')) + '">' + REL_CODE[String(v)] + '</td>';
+          }).join('') + '</tr>';
+        }).join('') + '</table></div>';
+      html += '<p class="help rel-legend">' + RS.REL_LEVELS.map(function (l) { return '<span class="rc ' + relCls(l.v) + '">' + (REL_CODE[String(l.v)] || '&nbsp;') + '</span> ' + esc(l.label); }).join(' &nbsp; ') +
+        ' &nbsp; <span class="rc rc-neutral rc-one">&nbsp;</span> One-sided</p>';
+    }
+    html += '<div class="group-label">One-Sided Relationships</div>';
+    html += pairs.length ? '<div class="event-text rel-list">' + pairs.map(function (p) {
+      return '<p>' + esc(nm(p[0])) + ' → ' + esc(nm(p[1])) + ': <span class="' + relCls(snap.m[p[0]][p[1]]) + '-t">' + esc(relLabel(snap.m[p[0]][p[1]])) + '</span> &nbsp;·&nbsp; ' +
+        esc(nm(p[1])) + ' → ' + esc(nm(p[0])) + ': <span class="' + relCls(snap.m[p[1]][p[0]]) + '-t">' + esc(relLabel(snap.m[p[1]][p[0]])) + '</span></p>';
+    }).join('') + '</div>' : '<p class="help">Right now every relationship in the house is mutual.</p>';
+    return html + '<div class="sim-links"><a data-sim-action="back">Back to the Season</a></div>';
   }
 
   /* ---------------- other centre views ---------------- */
@@ -304,6 +363,8 @@
       heading = 'Advanced Options'; body = advancedHtml();
     } else if (S.mode === 'saves') {
       heading = 'Your Seasons'; body = savesHtml();
+    } else if (S.mode === 'relchart') {
+      heading = 'Relationships'; body = relChartHtml();
     } else if (S.mode === 'social') {
       heading = { alliances: 'Alliances', relationships: 'Relationships', popularity: 'Popularity', profiles: 'Profiles' }[S.socialMode];
     } else {
@@ -455,6 +516,8 @@
       case 'advapply': return applyAdvanced();
       case 'advreset': Store().remove(key('options')); return restart(false, 'Season rules restored.');
       case 'saves': S.mode = 'saves'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'relchart': if (!S.result) return; S.mode = 'relchart'; S.relFocus = ''; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'relfocus': S.mode = 'relchart'; S.relFocus = t.getAttribute('data-focus-id') || ''; render(); return;
       case 'back': S.mode = 'event'; S.flash = ''; render(); return;
       case 'save': if (S.result) saveSeason(); return;
       case 'load': {
