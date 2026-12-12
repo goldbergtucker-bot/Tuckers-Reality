@@ -17,7 +17,7 @@ RealitySim.registerSeason("big-brother", "bb25", {
     { gender: "m", first: "Matt", last: "Klotz", photo: "assets/big-brother/seasons/bb25/matt-klotz.jpg" },
     { gender: "f", first: "Bowie Jane", last: "Ball", photo: "assets/big-brother/seasons/bb25/bowie-jane-ball.jpg" },
     { gender: "f", first: "Felicia", last: "Cannon", photo: "assets/big-brother/seasons/bb25/felicia-cannon.jpg" },
-    { gender: "f", first: "Cirie", last: "Fields", photo: "assets/big-brother/seasons/bb25/cirie-fields.jpg" },
+    { gender: "f", first: "Cirie", last: "Fields", photo: "assets/big-brother/seasons/bb25/cirie-fields.jpg", special: "17th Houseguest (secret entry after the Nomination Competitions)" },
     { gender: "f", first: "America", last: "Lopez", photo: "assets/big-brother/seasons/bb25/america-lopez.jpg" },
     { gender: "f", first: "Blue", last: "Kim", photo: "assets/big-brother/seasons/bb25/blue-kim.jpg" },
     { gender: "m", first: "Cory", last: "Wurtenberger", photo: "assets/big-brother/seasons/bb25/cory-wurtenberger.jpg" },
@@ -48,18 +48,24 @@ RealitySim.registerSeason("big-brother", "bb25", {
       "exclude": [
         "Cirie Fields"
       ],
+      "genders": [
+        "f",
+        "m",
+        "f",
+        "m"
+      ],
       "comps": [
-        {
-          "name": "Puzzling Headlines",
-          "type": "mental",
-          "desc": "Scramble-verse. Pass puzzle pieces through a barrier and solve the puzzle. The last finisher is nominated.",
-          "verse": "Scramble-verse"
-        },
         {
           "name": "Kicking Butt",
           "type": "physical",
           "desc": "Humili-verse. Do a set of reps against the clock. The last finisher is nominated.",
           "verse": "Humili-verse"
+        },
+        {
+          "name": "Puzzling Headlines",
+          "type": "mental",
+          "desc": "Scramble-verse. Pass puzzle pieces through a barrier and solve the puzzle. The last finisher is nominated.",
+          "verse": "Scramble-verse"
         },
         {
           "name": "Goo-Pocalypse",
