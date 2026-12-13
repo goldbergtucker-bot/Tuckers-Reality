@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36250480/README.md)
+[README.md](https://github.com/user-attachments/files/36275569/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -192,3 +192,12 @@ Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 - Have-Nots: `weekly.counts` (count per week) and `weekly.allWeeks` (everyone but the HoH).
 - Twist text can use `{hoh}` / `{pov}`, and `feature: "hoh" | "pov"` shows that houseguest's card.
 - `node tools/test-bb25.js [runs]` runs the BB25 regression tests.
+
+### Big Brother 26 additions (see `docs/big-brother-26-historical-accuracy-audit.md`)
+- `special.ainsley` — the premiere vote on AINSLEY. The first half of the cast list is move-in group 1, the second half group 2. In each group, the yes-voters play for an Upgrade (`upgrades[i]`, `kind: "americasVeto"` or `"deepfake"`) and the no-voters play a Downgrade (`downgrades[i]`). Its loser is a BB Mascot for the week: no HoH, Veto or vote, but they can be nominated. Both powers last `powerWeeks` weeks.
+- America's Power of Veto: after the Veto meeting the holder can take one nominee down, and America names the replacement (never the HoH, a Veto holder or anyone saved that week).
+- Deepfake HOH: before nominations the holder can dethrone the HoH and run the week (nominations, replacement nominee, tie-break). The dethroned HoH is immune, still plays in the Veto and doesn't vote. Both of them can play in the next HoH competition.
+- `special.aiArena` — `weeks`: the HoH names three nominees, and on eviction night the final nominees play the AI Arena (`comps` by week). The winner is safe.
+- `special.instigator` — America picks the AI Instigator at the start of `week`; after that week's eviction America pays them one of `prizes`.
+- `special.jankie` — in `week` the Veto runner-up wins the JANKIE Power of Veto, which only works if they complete the `task` at the Veto meeting.
+- `node tools/test-bb26.js [runs]` runs the BB26 regression tests.
