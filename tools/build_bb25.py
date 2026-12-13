@@ -108,7 +108,7 @@ spec = dict(
         {"week": 3, "after": "pov", "title": "Cock-a-Doodle Zoom", "sidebar": "Chicken Costume", "feature": "pov",
          "text": "Comic-verse punishment: {pov} has to wear a superhero chicken costume for a week."},
         {"week": 4, "after": "start", "title": "BB Power of Invincibility", "sidebar": "Invincibility Vote",
-         "text": "America votes for a Comic-verse superpower. The four houseguests with the most votes will play a secret competition for the Power of Invincibility."},
+         "text": "Viewers at home vote for a Comic-verse superpower. The four houseguests with the most fan votes will play a secret competition for the Power of Invincibility."},
         {"week": 6, "after": "start", "title": "Humili-week", "sidebar": "Humili-week",
          "text": "Week 6 is Humili-week. Everyone except the new HoH is a Have-Not, the houseguests have to announce every trip to the bathroom, and at the nomination ceremony the HoH names who is safe by hitting them in the face with a pie."},
         {"week": 7, "after": "start", "title": "Scary Week", "sidebar": "Scary Week",
