@@ -42,6 +42,10 @@ for (let i = 0; i < N; i++) for (const opts of [{ seed: 'b' + i }, { seed: 'n' +
   const losers = nc.map(e => r.byId[e.groups[0].hgs[e.groups[0].hgs.length - 1].id]);
   const w1 = r.rounds.find(x => x.week === 1 && !x.de);
   check(w1.initialNoms.length === 2 && w1.initialNoms.every(n => losers.includes(n)) && !w1.initialNoms.includes(w1.hoh), 'week 1 nominees are not two of the losers');
+  check(!losers.includes(w1.hoh), 'a Nomination Competition loser won HoH');
+  const hohEv1 = r.events.find(e => e.type === 'hoh');
+  check(hohEv1 && JSON.stringify(hohEv1).indexOf('"saves') < 0, 'first HoH page');
+  const nc1 = r.events.find(e => e.type === 'noms'); check(nc1 && /saves .* and /.test(JSON.stringify(nc1)), 'HoH did not save two nominees');
   check(nc.map(e => e.subtitle).join('|') === 'Kicking Butt|Puzzling Headlines|Goo-Pocalypse|Hold On Fright', 'nomination competition names');
   // comps 1 & 3 all women, comps 2 & 4 all men
   nc.forEach((e, gi) => { const g = gi % 2 === 0 ? 'f' : 'm'; check(e.groups[0].hgs.every(c => r.byId[c.id].gender === g) && e.groups[0].hgs.length === 4, 'nomination comp ' + (gi + 1) + ' is not 4 ' + (g === 'f' ? 'women' : 'men')); });
