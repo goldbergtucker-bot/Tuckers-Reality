@@ -1,4 +1,4 @@
-[big-brother-25-historical-accuracy-audit.md](https://github.com/user-attachments/files/36251122/big-brother-25-historical-accuracy-audit.md)
+[big-brother-25-historical-accuracy-audit.md](https://github.com/user-attachments/files/36274122/big-brother-25-historical-accuracy-audit.md)
 # Big Brother 25 (2023) — Historical Accuracy Audit
 
 **Primary source:** [Big Brother 25 (US) — Big Brother Wiki](https://bigbrother.fandom.com/wiki/Big_Brother_25_(US)). Sections used: Twists, Have/Have-Not History, Competition History, Voting History.
@@ -88,7 +88,7 @@ Name from the wiki competition table; category from the format page.
 \* No format page is linked on the wiki; see Uncertain details. The two luxury competitions ("Time to Take Flight" cash and "Trick or Treat") give money only, so only the Week 11 second Veto is simulated.
 
 ## Uncertain or undocumented details
-1. **Who played the first HoH competition.** The sources don't say whether the four premiere nominees, or Cirie, played "Crash Course in Comics". The simulator lets everyone play. If a nominee wins, they come off the block and the HoH saves houseguests until two are left (a simulator edge rule).
+1. **Who played the first HoH competition.** The sources don't say whether the four premiere nominees, or Cirie, played "Crash Course in Comics". The four Nomination Competition losers are already on the block, so the simulator keeps them out of the HoH competition. Everyone else plays, Cirie included. (Earlier versions let the losers play, which was wrong.)
 2. **How Have-Nots were picked** in Weeks 1, 3 and 4 isn't documented. Only the counts come from the wiki; the simulator uses its usual HoH-picks method.
 3. **Twisted Tasks** (Week 2 Veto) and **Artifact Stack** (Week 4 Veto) have no format page. Categories are best guesses and the descriptions are kept short.
 4. **Resurrection Rumble length.** The wiki says "three rounds", while Wikipedia describes Cameron winning two parts. The simulator plays up to 3 rounds and stops once a zombie wins 2.
