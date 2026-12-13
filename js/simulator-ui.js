@@ -136,7 +136,8 @@
         var cls = '', txt = '';
         if ((r.returned || []).indexOf(h) >= 0) out = false;
         if (out) { cls = 'out'; }
-        else if (r.hoh === h || (r.hohs || []).indexOf(h) >= 0) { cls = 'hoh'; txt = r.final3 ? esc(shortName(r.evicted)) : (r.tallyLabel || 'Head of Household'); }
+        else if (r.deepfake && r.dethroned === h) { cls = 'hoh'; txt = 'Dethroned HoH'; }
+        else if (r.hoh === h || (r.hohs || []).indexOf(h) >= 0) { cls = 'hoh'; txt = r.final3 ? esc(shortName(r.evicted)) : r.deepfake === h ? 'Deepfake HOH' : (r.tallyLabel || 'Head of Household'); }
         else if (r.bb1 && r.voteLabels && r.voteLabels[h.id]) { txt = esc(r.voteLabels[h.id]); if (r.finalNoms.indexOf(h) >= 0) cls = 'nom'; }
         else if (r.finalNoms.indexOf(h) >= 0) { cls = 'nom'; txt = 'Nominated'; }
         else if (r.voteLabels && r.voteLabels[h.id]) txt = esc(r.voteLabels[h.id]);
@@ -161,7 +162,7 @@
           '</td><td>' + esc(r.evicted.name) + ' (1-0)</td></tr>';
         return;
       }
-      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + esc(r.hohLabel || r.hoh.name) + (r.dethroned ? ' (dethroned ' + esc(r.dethroned.name) + ')' : '') + (r.coup ? ' (Coup d\'État: ' + esc(r.coup.name) + ')' : '') + '</td><td>' +
+      html += '<tr><td>' + esc(r.label === 'DE' ? 'Double Eviction' : r.label.replace('Wk', 'Week')) + '</td><td>' + (r.deepfake ? esc(r.dethroned.name) + ' (Deepfake HOH: ' + esc(r.deepfake.name) + ')' : esc(r.hohLabel || r.hoh.name) + (r.dethroned ? ' (dethroned ' + esc(r.dethroned.name) + ')' : '')) + (r.coup ? ' (Coup d\'État: ' + esc(r.coup.name) + ')' : '') + '</td><td>' +
         esc((r.initialNoms || []).map(function (x) { return x.name; }).join(', ') || '—') + '</td><td>' + esc(r.povLabel || (r.pov ? r.pov.name : 'No Veto')) + '</td><td>' +
         ((r.savedList || (r.saved ? [r.saved] : [])).length ? esc((r.savedList || [r.saved]).map(function (x) { return x.name; }).join(', ')) : 'Not used') +
         '</td><td>' + esc(r.finalNoms.map(function (x) { return x.name; }).join(', ')) +
