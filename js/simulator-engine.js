@@ -1704,6 +1704,8 @@
       var eligible = act.filter(function (h) { return (fmt.outgoingHohCanPlay || hohFree || h === replayed || (h !== lastHoh && h !== lastHoh2)) && !keyActive(h) && !(campSafe && h === campSafe && sp.campDirector.noFirstHoh) && !(weekNo === 1 && !isDE && premiereSafe.indexOf(h) >= 0) && !(!isDE && benched(h)) && !(tree && tree.noHoh === h); });
       if (tree && tree.noHoh && eligible.indexOf(tree.noHoh) < 0 && tree.noHoh.active) push({ type: 'twist', sidebar: 'Sitting Out', title: 'Tree of Temptation', groups: [{ hgs: [card(tree.noHoh, [], { bare: true })], note: 'Because of the Tree of Temptation, ' + RS.esc(dn(tree.noHoh)) + ' can\'t play in this Head of Household competition.' }], text: [] });
       if (tree) tree.noHoh = null;
+      // BB25: the Nomination Competition losers are already on the block, so they can't play for HoH
+      if (ncNoms && ncNoms.length) eligible = eligible.filter(function (h) { return ncNoms.indexOf(h) < 0; });
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
