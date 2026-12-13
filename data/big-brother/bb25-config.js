@@ -408,7 +408,7 @@ RealitySim.registerSeason("big-brother", "bb25", {
       "after": "start",
       "title": "BB Power of Invincibility",
       "sidebar": "Invincibility Vote",
-      "text": "America votes for a Comic-verse superpower. The four houseguests with the most votes will play a secret competition for the Power of Invincibility."
+      "text": "Viewers at home vote for a Comic-verse superpower. The four houseguests with the most fan votes will play a secret competition for the Power of Invincibility."
     },
     {
       "week": 6,
