@@ -32,6 +32,7 @@ RealitySim.registerSeasonIndex("big-brother", {
     { id: "bb22", number: 22, title: "Big Brother 22: All-Stars", logo: "assets/big-brother/seasons/bb22.png", logoFallback: "assets/big-brother/seasons/bb22.svg", config: "data/big-brother/bb22-config.js", note: "" },
     { id: "bb23", number: 23, title: "Big Brother 23", logo: "assets/big-brother/seasons/bb23.png", logoFallback: "assets/big-brother/seasons/bb23.svg", config: "data/big-brother/bb23-config.js", note: "" },
     { id: "bb24", number: 24, title: "Big Brother 24", logo: "assets/big-brother/seasons/bb24.png", logoFallback: "assets/big-brother/seasons/bb24.svg", config: "data/big-brother/bb24-config.js", note: "" },
-    { id: "bb25", number: 25, title: "Big Brother 25", logo: "assets/big-brother/seasons/bb25.png", logoFallback: "assets/big-brother/seasons/bb25.svg", config: "data/big-brother/bb25-config.js", note: "" }
+    { id: "bb25", number: 25, title: "Big Brother 25", logo: "assets/big-brother/seasons/bb25.png", logoFallback: "assets/big-brother/seasons/bb25.svg", config: "data/big-brother/bb25-config.js", note: "" },
+    { id: "bb26", number: 26, title: "Big Brother 26", logo: "assets/big-brother/seasons/bb26.png", logoFallback: "assets/big-brother/seasons/bb26.svg", config: "data/big-brother/bb26-config.js", note: "" }
   ]
 });
