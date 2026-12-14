@@ -219,6 +219,33 @@
       if (bonds[a.id + '|' + b.id]) return true;
       return alliances.some(function (al) { return !al.broken && al.members.indexOf(a) >= 0 && al.members.indexOf(b) >= 0; });
     }
+    /* b is one of a's closest allies: a showmance or family partner, a partner in a tight alliance (three or fewer
+       members left), or the houseguest a likes the most when that is a real friendship. Nobody nominates their
+       closest ally on purpose: as a pawn, a replacement or anything else, unless there's no one else to name. */
+    function closeAlly(a, b) {
+      if (!logic || !a || !b || a === b) return false;
+      if (bonds[a.id + '|' + b.id]) return true;
+      if (alliances.some(function (al) {
+        if (al.broken || al.members.indexOf(a) < 0 || al.members.indexOf(b) < 0) return false;
+        return al.members.filter(function (m) { return m.active; }).length <= 3;
+      })) return true;
+      var lb = like(a, b);
+      if (lb < 0.35) return false;
+      return hgs.every(function (x) { return x === a || x === b || !x.active || like(a, x) <= lb; });
+    }
+    // drop the nominator's closest allies from a pool of possible nominees (unless that leaves fewer than `need`)
+    function noClose(by, pool, need) {
+      if (!logic || !by) return pool;
+      var f = pool.filter(function (h) { return !closeAlly(by, h); });
+      return f.length >= (need || 1) ? f : pool;
+    }
+    // test hook: a close ally nominated although someone else could have been named
+    var closeNoms = [];
+    function auditNom(by, chosen, pool) {
+      if (!logic || !by) return;
+      var spare = pool.filter(function (h) { return h !== by && !closeAlly(by, h) && chosen.indexOf(h) < 0; }).length;
+      chosen.forEach(function (h) { if (closeAlly(by, h) && spare > 0) closeNoms.push({ week: weekNo, by: by.name, nominee: h.name }); });
+    }
 
     var active = function () { return hgs.filter(function (h) { return h.active; }); };
     // houseguests still in the game, including anyone not yet revealed (e.g. a twin waiting to enter)
@@ -919,7 +946,7 @@
       var chance = !logic ? 0.25 : onBlock ? 0.8 : friend ? 0.25 : 0.03;
       if (coup.left === 0) chance += 0.1;
       if (rng() >= chance) return null;
-      var pool = act.filter(function (x) { return x !== h && x !== hoh && x !== pov; });
+      var pool = noClose(h, act.filter(function (x) { return x !== h && x !== hoh && x !== pov; }), 2);
       pool.sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(h, a) + (allied(h, a) ? 1 : 0) - threat(a) * 0.3) - (like(h, b) + (allied(h, b) ? 1 : 0) - threat(b) * 0.3)); });
       if (pool.length < 2) return null;
       coup.used = true;
@@ -936,7 +963,7 @@
         if (fav && rng() < (logic ? (allied(h, fav) ? 0.35 : 0.05) : 0.2)) target = fav;
       }
       if (!target) return null;
-      var pool = act.filter(function (x) { return x !== hoh && x !== h && x !== target && finalNoms.indexOf(x) < 0 && !safe[x.id] && (savedThisWeek || []).indexOf(x) < 0; });
+      var pool = noClose(h, act.filter(function (x) { return x !== hoh && x !== h && x !== target && finalNoms.indexOf(x) < 0 && !safe[x.id] && (savedThisWeek || []).indexOf(x) < 0; }));
       if (!pool.length) return null;
       pool.sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(h, a) - threat(a) * 0.3) - (like(h, b) - threat(b) * 0.3)); });
       diamond.used = true;
@@ -973,6 +1000,8 @@
         opts.push([h, p]);
       });
       if (!opts.length) return null;
+      var okDuos = opts.filter(function (pp) { return !closeAlly(hoh, pp[0]) && !closeAlly(hoh, pp[1]); });
+      if (okDuos.length) opts = okDuos;   // never a duo with the HoH's closest ally in it, if there's another choice
       function sc(pp) { return !logic ? rng() : (like(hoh, pp[0]) + like(hoh, pp[1])) / 2 - (threat(pp[0]) + threat(pp[1])) * 0.2 + (rng() - 0.5) * 0.25; }
       opts.forEach(function (pp) { pp.s = sc(pp); });
       opts.sort(function (x, y) { return x.s - y.s; });
@@ -1049,7 +1078,7 @@
       if (mode === 'roadkill') {
         var rkComp = compFrom(spec.roadkill || sp.mvp.comp, 'hoh');
         var rk = compete(act.filter(function (h) { return h !== hoh && noms.indexOf(h) < 0; }), rkComp)[0];
-        var rpool = pool.filter(function (h) { return h !== rk; });
+        var rpool = noClose(rk, pool.filter(function (h) { return h !== rk; }));
         if (!rk || !rpool.length) return null;
         rpool.sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(rk, a) - threat(a) * 0.3) - (like(rk, b) - threat(b) * 0.3)); });
         nom = rpool[0]; bump(nom, rk, -0.25);
@@ -1081,7 +1110,7 @@
         text.push('America has nominated a third houseguest: ' + RS.esc(dn(nom)) + '.');
       } else {
         var mvp = act.filter(function (h) { return h !== hoh && noms.indexOf(h) < 0; }).sort(function (a, b) { return (b.pop + rng() * 0.15) - (a.pop + rng() * 0.15); })[0];
-        var mpool = pool.filter(function (h) { return h !== mvp; });
+        var mpool = noClose(mvp, pool.filter(function (h) { return h !== mvp; }));
         if (!mvp || !mpool.length) return null;
         mpool.sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(mvp, a) - threat(a) * 0.3) - (like(mvp, b) - threat(b) * 0.3)); });
         nom = mpool[0];
@@ -1193,7 +1222,7 @@
       }
       var repl = null;
       if (saveT) {
-        var rp = act.filter(function (h) { return h !== hoh && h !== w && noms.indexOf(h) < 0 && !safe[h.id]; });
+        var rp = noClose(w, act.filter(function (h) { return h !== hoh && h !== w && noms.indexOf(h) < 0 && !safe[h.id]; }));
         rp.sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(w, a) - threat(a) * 0.3) - (like(w, b) - threat(b) * 0.3)); });
         repl = rp[0] || null;
       }
@@ -1607,6 +1636,8 @@
     function pickSetNoms(hoh, safe) {
       var opts = bestieSets.map(liveSet).filter(function (st) { return st.length && st.indexOf(hoh) < 0 && !st.some(function (h) { return safe[h.id]; }); });
       if (!opts.length) return null;
+      var okSets = opts.filter(function (st) { return !st.some(function (h) { return closeAlly(hoh, h); }); });
+      if (okSets.length) opts = okSets;
       function sc(st) { return !logic ? rng() : st.reduce(function (t, h) { return t + like(hoh, h) - threat(h) * 0.2; }, 0) / st.length + (rng() - 0.5) * 0.25; }
       opts.forEach(function (st) { st._s = sc(st); });
       opts.sort(function (a, b) { return a._s - b._s; });
@@ -2007,6 +2038,7 @@
       function pickNoms(byHoh, count, exclude) {
         var candidates = act.filter(function (h) { return h !== byHoh && !safe[h.id] && exclude.indexOf(h) < 0; });
         if (candidates.length < count) candidates = act.filter(function (h) { return h !== byHoh && exclude.indexOf(h) < 0; });
+        candidates = noClose(byHoh, candidates, count);   // never the HoH's closest ally, if anyone else can go up
         var shielded = {}, nsc = {};
         candidates.forEach(function (h) { if (protects(byHoh, h)) shielded[h.id] = 1; });
         candidates.forEach(function (h) {
@@ -2027,14 +2059,17 @@
         var base = pickNoms(byHoh, 2, thirdX ? [thirdX] : []);
         hohPlan = null;
         if (!logic || isDE || base.length < 2) return base;
-        var cands = act.filter(function (h) { return h !== byHoh && !safe[h.id] && h !== thirdX && !keyActive(h); });
+        var cands = act.filter(function (h) { return h !== byHoh && !safe[h.id] && h !== thirdX && !keyActive(h) && !closeAlly(byHoh, h); });
         var ranked = cands.slice().sort(function (a, b) { return hohWant(byHoh, b) - hohWant(byHoh, a); });
         var target = ranked[0];
         hohPlan = { type: 'direct', target: base.indexOf(target) >= 0 ? target : base[0] };
         if (act.length < 7 || cands.length < 4 || fmt.veto === false || spec.pov === false || preVeto) return base;
-        // a pawn: someone the HoH trusts, who is unlikely to be voted out over the secondary target
+        // a pawn: someone friendly enough to go along with it and unlikely to be voted out over the secondary target,
+        // but never the HoH's closest ally (cands already leaves them out). Trust is capped so the pawn isn't simply
+        // the HoH's best friend; how safe they'd be on the block matters as much.
+        var pawnScore = function (h) { return Math.min(like(byHoh, h), 0.5) + (allied(byHoh, h) ? 0.25 : 0) + h.pop * 0.35 - threat(h) * 0.5; };
         var pawn = cands.filter(function (h) { return h !== target && (allied(byHoh, h) || like(byHoh, h) > 0.15); })
-          .sort(function (a, b) { return (like(byHoh, b) + (allied(byHoh, b) ? 0.5 : 0) + b.pop * 0.3 - threat(b) * 0.4) - (like(byHoh, a) + (allied(byHoh, a) ? 0.5 : 0) + a.pop * 0.3 - threat(a) * 0.4); })[0];
+          .sort(function (a, b) { return pawnScore(b) - pawnScore(a); })[0];
         var secondary = ranked.filter(function (h) { return h !== target && h !== pawn; })[0];
         if (!pawn || !secondary) return base;
         var compSkill = (target.skill.physical + target.skill.mental + target.skill.endurance) / 3 + target.stats.pov * 0.05 + target.stats.hoh * 0.03;
@@ -2108,6 +2143,7 @@
       noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || planNoms(hoh, third);
       // BB26 AI Arena: the HoH names a third nominee
       if (arenaOn && noms.length === 2) { var arenaThird = pickNoms(hoh, 1, noms.concat(third ? [third] : []))[0]; if (arenaThird) noms.push(arenaThird); }
+      if (!duoPhase() && !(!isDE && bestiePhase())) auditNom(hoh, noms.filter(function (n) { return n !== third; }), act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third && !keyActive(h); }));
       if (apOn() && hoh === apHg) {
         var apPool = act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third; });
         apNom = apPool.length ? leastPopular(apPool) : null;
@@ -2150,7 +2186,7 @@
       if (!isDE && !botbOn && giftCoHoh && giftCoHoh.active && noms.indexOf(giftCoHoh) < 0 && giftCoHoh !== hoh) { nominator2 = giftCoHoh; n2Label = 'As Co-Head of Household, '; }
       if (mvpMode === 'prankster') { nominator2 = act.filter(function (h) { return h !== hoh && noms.indexOf(h) < 0; }).sort(function (a, b) { return (b.pop + rng() * 0.15) - (a.pop + rng() * 0.15); })[0]; n2Label = 'As America\'s Prankster, '; }
       if (nominator2) {
-        var p2 = act.filter(function (h) { return h !== hoh && h !== nominator2 && h !== noms[0] && !safe[h.id]; })
+        var p2 = noClose(nominator2, act.filter(function (h) { return h !== hoh && h !== nominator2 && h !== noms[0] && !safe[h.id]; }))
           .sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(nominator2, a) - threat(a) * 0.3) - (like(nominator2, b) - threat(b) * 0.3)); })[0];
         if (p2 && noms.indexOf(p2) < 0) {
           var dropped = noms[1];
@@ -2175,7 +2211,7 @@
           if (fr && rng() < (logic ? 0.3 : 0.15)) tgt = fr;
         }
         if (!tgt) return;
-        var rp = act.filter(function (h) { return h !== hoh && h !== tgt && noms.indexOf(h) < 0 && !safe[h.id]; })
+        var rp = noClose(hoh, act.filter(function (h) { return h !== hoh && h !== tgt && noms.indexOf(h) < 0 && !safe[h.id]; }))
           .sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(hoh, a) - threat(a) * 0.3) - (like(hoh, b) - threat(b) * 0.3)); })[0];
         if (!rp || (logic && rng() < 0.15)) return;
         ss.used = true;
@@ -2189,7 +2225,7 @@
       var hack = !isDE && !botbOn ? hackerWeek(act, hoh, noms, safe) : null;
       var idt = !isDE && power('identityTheft');
       if (idt && idt.h !== hoh && rng() < (noms.indexOf(idt.h) >= 0 ? 0.7 : friendOn(idt.h, noms) ? 0.15 : 0.01)) {
-        var ip = act.filter(function (h) { return h !== hoh && h !== idt.h && !safe[h.id] && h !== third; })
+        var ip = noClose(idt.h, act.filter(function (h) { return h !== hoh && h !== idt.h && !safe[h.id] && h !== third; }), 2)
           .sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(idt.h, a) - threat(a) * 0.3) - (like(idt.h, b) - threat(b) * 0.3)); }).slice(0, 2);
         if (ip.length === 2) {
           idt.used = true;
@@ -2593,6 +2629,8 @@
             cerGroups.push({ hgs: [card(blk.h, [], { bare: true })], note: RS.esc(dn(blk.h)) + ' uses the Blocker, so ' + (bt === blk.h ? pr(blk.h, 0) : RS.esc(dn(bt))) + ' can\'t be named as the replacement nominee.' });
           }
         }
+        var replAll = replPool.slice();
+        replPool = noClose(namer, replPool);   // the namer never puts up their closest ally if anyone else is eligible
         var rsc = {};
         replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (rng() - 0.5) * 0.2; });
         if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && rng() < 0.92) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
@@ -2604,6 +2642,7 @@
           cerGroups.push({ hgs: [card(cl.h, [], { bare: true })], note: RS.esc(dn(cl.h)) + ' uses The Cloud and can\'t be named as the replacement nominee.' });
         }
         var repl = replPool[0];
+        auditNom(namer, [repl], replAll);
         curNoms.push(repl); replList.push(repl); repl.stats.noms++;
         (round.replNamers = round.replNamers || []).push({ saved: target, repl: repl, by: namer });
         if (rkNamer && namer === rkNamer) bump(repl, hoh, -0.1);   // the Roadkill winner's pick is secret
@@ -3311,7 +3350,7 @@
         var round = { label: 'Wk ' + weekNo + (hi ? 'b' : 'a'), week: weekNo, de: hi === 1, votes: {}, returned: [], hoh: hs.hoh, hohLabel: dn(hs.hoh) + ' (' + hs.name + ')' };
         var mem = hs.members.filter(function (h) { return h.active; });
         var cand = mem.filter(function (h) { return h !== hs.hoh; });
-        var noms = cand.slice().sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(hs.hoh, a) - threat(a) * 0.3 + (rng() - 0.5) * 0.2) - (like(hs.hoh, b) - threat(b) * 0.3 + (rng() - 0.5) * 0.2)); }).slice(0, 2);
+        var noms = noClose(hs.hoh, cand, 2).slice().sort(function (a, b) { return (!logic ? rng() - 0.5 : (like(hs.hoh, a) - threat(a) * 0.3 + (rng() - 0.5) * 0.2) - (like(hs.hoh, b) - threat(b) * 0.3 + (rng() - 0.5) * 0.2)); }).slice(0, 2);
         noms.forEach(function (n) { n.stats.noms++; bump(n, hs.hoh, -0.35); });
         round.initialNoms = noms.slice();
         push({ type: 'noms', sidebar: hs.name + ': Nominations', title: hs.name + ': Nomination Ceremony',
@@ -3615,6 +3654,7 @@
       winner: winner,
       runnerUp: runnerUp,
       relSnaps: relSnaps,
+      closeNoms: closeNoms,
       logic: logic
     };
   };
