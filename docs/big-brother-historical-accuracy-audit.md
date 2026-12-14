@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36251602/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36301977/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -242,6 +242,29 @@ Backstage Boss, Split House (Big BroChella / Dyre Fest, two HoHs, two evictions)
 - An HoH holding the Veto during a backdoor pulled the pawn 143 of 159 times.
 - When a replacement was named, it was the target 451 of 479 times.
 - Without a backdoor plan, an HoH holding the Veto used it 17.5% of the time (not never, not always).
+
+### Follow-up: nobody nominates their closest ally
+
+**Problem:** houseguests sometimes nominated their closest ally, mostly as the pawn in a backdoor plan. The pawn was the houseguest the HoH liked most, so it was usually their best friend.
+
+**Fix** (`js/simulator-engine.js`: `closeAlly`, `noClose`, `pickNoms`, `planNoms`, the Veto Ceremony replacement, and every other place someone picks a nominee). A houseguest's **closest allies** are:
+- their showmance or family partner;
+- anyone sharing an alliance with them that has three or fewer members left (a final-two or final-three deal);
+- the houseguest they like the most, when that is a real friendship.
+
+Nobody puts a closest ally on the block if anyone else is eligible. That covers:
+- initial nominations, including the AI Arena third nominee and Battle of the Block;
+- backdoor pawns and targets;
+- replacement nominees, whether named by the HoH, a Diamond Veto holder or the Roadkill winner;
+- the MVP and Roadkill nominee, a Co-HoH's nominee, the Coup d'État, Identity Theft, split-house HoHs, and Dynamic Duo and Festie Bestie pairs.
+
+The pawn is now someone friendly enough to go along with the plan and likely to survive the vote, not simply the HoH's best friend.
+
+Forced nominations are unchanged, because nobody chooses them: Nomination Competition losers, Temptation and Field Trip losers, and curses. When there is no one else to name (late in the game), the rule gives way.
+
+**Results** (`test-mechanics.js` CA1, all 26 seasons):
+- 0 close-ally nominations when someone else could have gone up. With the rule switched off, the same test finds 230.
+- Backdoor attempts are still 11% of eligible weeks: 4% for low-strategy HoHs and 17% for high-strategy ones.
 
 ---
 
