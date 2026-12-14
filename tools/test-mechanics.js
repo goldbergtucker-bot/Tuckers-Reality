@@ -9,7 +9,7 @@ load('js/app.js'); load('js/simulator-engine.js'); load('data/big-brother/defaul
 const RS = global.RealitySim;
 const RUNS = +process.argv[2] || 300;
 const cfg = {};
-for (let n = 1; n <= 24; n++) { load('data/big-brother/bb' + n + '-config.js'); cfg[n] = RS.seasonConfigs['big-brother/bb' + n]; }
+for (let n = 1; n <= 26; n++) { load('data/big-brother/bb' + n + '-config.js'); cfg[n] = RS.seasonConfigs['big-brother/bb' + n]; }
 const sim = (n, i, o) => RS.simulateBigBrother({ config: cfg[n], title: 'BB' + n }, cfg[n].cast, Object.assign({ seed: 'mech' + n + '_' + i }, o || {}));
 
 const results = [];
@@ -322,6 +322,18 @@ test('V3. Third nominees from a competition or the curse (BB19 Temptation & curs
     ok(st, rd.finalNoms.length === rd.vetoNoms.length - 1, 'bb' + n + ' ' + rd.label + ' block not reduced to two');
   }); });
   st.info = { thirdNomineesVetoed: seen }; ok(st, seen > 0, 'never');
+});
+test('CA1. Nobody nominates their closest ally (as a pawn, a replacement or any other nominee) when someone else could go up', st => {
+  let rounds = 0, pawns = 0;
+  for (let n = 1; n <= 26; n++) for (let i = 0; i < Math.max(4, Math.round(RUNS / 10)); i++) {
+    const r = sim(n, i);
+    rounds += r.rounds.length;
+    (r.closeNoms || []).forEach(x => ok(st, false, 'bb' + n + ' week ' + x.week + ': ' + x.by + ' nominated their closest ally ' + x.nominee));
+    ok(st, Array.isArray(r.closeNoms), 'bb' + n + ' closeNoms missing');
+    r.rounds.forEach(rd => { if (rd.plan && rd.plan.type === 'backdoor') pawns++; });
+  }
+  st.info = { rounds, backdoorPawns: pawns };
+  ok(st, pawns > 0, 'no backdoor plans at all');
 });
 
 let bad = 0;
