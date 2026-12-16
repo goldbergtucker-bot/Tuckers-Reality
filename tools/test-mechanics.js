@@ -239,23 +239,28 @@ test('H10. BB12 original Saboteur is paid only after surviving to Week 5', st =>
 
 // HoH strategy: planned backdoors (possible, never automatic, driven by stats)
 test('BD1-BD5. Backdoor plans happen sometimes, depend on strategy, and play out logically', st => {
-  let weeks = 0, plans = 0, hohHeld = 0, hohUsedOnPawn = 0, worked = 0, replTarget = 0, replTotal = 0; const byS = { low: [0, 0], high: [0, 0] };
+  let weeks = 0, plans = 0, hohHeld = 0, hohUsedOnPawn = 0, hohSkipped = 0, worked = 0, replTarget = 0, replTotal = 0; const byS = { low: [0, 0], high: [0, 0] };
   [8, 10, 12, 16, 18, 21, 23].forEach(n => { for (let i = 0; i < RUNS / 2; i++) { const r = sim(n, i); r.rounds.filter(rd => rd.plan).forEach(rd => {
     weeks++; const bd = rd.plan.type === 'backdoor';
     const k = rd.hoh.strategy < 0.35 ? 'low' : rd.hoh.strategy >= 0.65 ? 'high' : null; if (k) { byS[k][0]++; if (bd) byS[k][1]++; }
     if (!bd) return; plans++;
     ok(st, !rd.initialNoms.includes(rd.plan.target), 'bb' + n + ' backdoor target was nominated');
     ok(st, rd.plan.target !== rd.hoh && rd.plan.pawn !== rd.plan.target, 'bad plan');
-    if (rd.pov === rd.hoh && rd.vetoNoms.includes(rd.plan.pawn)) { hohHeld++; if ((rd.savedList || []).includes(rd.plan.pawn)) hohUsedOnPawn++; }
+    if (rd.pov === rd.hoh && rd.vetoNoms.includes(rd.plan.pawn)) {
+      hohHeld++; if ((rd.savedList || []).includes(rd.plan.pawn)) hohUsedOnPawn++;
+      // an HoH holding the Veto during their own backdoor always carries it out when the target can still be named
+      if (rd.plan.hohVeto === 'executed') ok(st, (rd.savedList || []).includes(rd.plan.pawn) && (rd.replList || []).includes(rd.plan.target), 'bb' + n + ' ' + rd.label + ': HoH held the Veto during a backdoor but did not pull the pawn and name the target');
+      else hohSkipped++;
+    }
     if (rd.replList && rd.replList.length) { replTotal++; if (rd.replList.includes(rd.plan.target)) replTarget++; }
     if (rd.finalNoms.includes(rd.plan.target)) worked++;
   }); } });
   const rate = plans / weeks;
-  st.info = { weeks, backdoorAttempts: plans, rate: rate.toFixed(3), worked: worked, hohHeldVeto: hohHeld, hohPulledPawn: hohUsedOnPawn, targetNamedWhenPossible: replTarget + '/' + replTotal,
+  st.info = { weeks, backdoorAttempts: plans, rate: rate.toFixed(3), worked: worked, hohHeldVeto: hohHeld, hohPulledPawn: hohUsedOnPawn, targetNoLongerEligible: hohSkipped, targetNamedWhenPossible: replTarget + '/' + replTotal,
     lowStrategyRate: (byS.low[1] / byS.low[0]).toFixed(3), highStrategyRate: (byS.high[1] / byS.high[0]).toFixed(3) };
   ok(st, rate > 0.05 && rate < 0.35, 'backdoor rate ' + rate.toFixed(3));
   ok(st, byS.high[1] / byS.high[0] > 2 * byS.low[1] / byS.low[0], 'strategy does not drive backdoors');
-  ok(st, hohUsedOnPawn / hohHeld > 0.6 && hohUsedOnPawn < hohHeld, 'HoH with the Veto should usually (not always) pull the pawn');
+  ok(st, hohHeld > 0 && hohUsedOnPawn >= hohHeld - hohSkipped, 'HoH with the Veto during a backdoor should always pull the pawn');
   ok(st, replTarget / replTotal > 0.6, 'target not named as replacement');
 });
 test('BD6. Without a backdoor plan the HoH keeps nominations the same most of the time', st => {
