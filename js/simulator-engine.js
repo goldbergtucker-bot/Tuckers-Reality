@@ -2038,13 +2038,13 @@
       function pickNoms(byHoh, count, exclude) {
         var candidates = act.filter(function (h) { return h !== byHoh && !safe[h.id] && exclude.indexOf(h) < 0; });
         if (candidates.length < count) candidates = act.filter(function (h) { return h !== byHoh && exclude.indexOf(h) < 0; });
-        candidates = noClose(byHoh, candidates, count);   // never the HoH's closest ally, if anyone else can go up
         var shielded = {}, nsc = {};
         candidates.forEach(function (h) { if (protects(byHoh, h)) shielded[h.id] = 1; });
         candidates.forEach(function (h) {
           nsc[h.id] = !logic ? rng() :
             like(byHoh, h) - threat(h) * (0.3 + byHoh.strategy * 0.6) + (h.pop - 0.5) * 0.35 + (shielded[h.id] ? 2 : 0) + (rng() - 0.5) * 0.25 +
-            (preVeto === h && byHoh === hoh ? 0.6 : 0);   // nominating the Veto holder is usually wasted, since they can save themselves
+            (preVeto === h && byHoh === hoh ? 0.6 : 0) +   // nominating the Veto holder is usually wasted, since they can save themselves
+            (closeAlly(byHoh, h) ? 10 : 0);   // never the HoH's closest ally, if anyone else can go up
         });
         candidates.sort(function (a, b) { return nsc[a.id] - nsc[b.id]; });
         return candidates.slice(0, count);
@@ -2321,6 +2321,7 @@
             noms.forEach(function (n) { if (n !== third) n.stats.noms--; });
             var keepThird = third ? [third] : [];
             noms = pickNoms(hoh, 2, keepThird).concat(keepThird);
+            hohPlan = { type: 'direct', target: noms[0] };   // the dethroned HoH's plan goes with them
             noms.forEach(function (n) { if (n !== third) { n.stats.noms++; bump(n, hoh, -0.2); } });
             round.initialNoms = noms.slice();
             cdGroups.push({ label: 'The Secret Head of Household', hgs: [card(hoh, [{ t: 'Secret HoH', cls: 'status-hoh' }]), card(dethroned, [{ t: 'Dethroned · Immune' }])] });
@@ -2555,14 +2556,15 @@
           var cands = curNoms.filter(function (n) { return n !== holder; });
           var fav = cands.slice().sort(function (a, b) { return (like(holder, b) + (allied(holder, b) ? 0.5 : 0)) - (like(holder, a) + (allied(holder, a) ? 0.5 : 0)); })[0];
           var chance = 0;
-          var bd = hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 ? hohPlan : null;
+          // the backdoor is still on only if the target can be named and hasn't become the HoH's closest ally during the week
+          var bd = hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && !closeAlly(hoh, hohPlan.target) ? hohPlan : null;
           // houseguests in on the HoH's plan: the HoH and close allies who aren't friends with the target
           var inOnIt = bd && holder !== hoh && (allied(holder, hoh) || like(holder, hoh) > 0.55) && !(allied(holder, bd.target) || like(holder, bd.target) > 0.4);
           if (!fav) chance = 0;
           else if (!logic) chance = 0.35;
           else if (holder === hoh && bd && curNoms.indexOf(bd.pawn) >= 0) {
-            // the backdoor plan: pull the pawn off and put the real target up
-            fav = bd.pawn; chance = 0.75 + hoh.strategy * 0.2;
+            // the backdoor plan worked out: the HoH holds the Veto and the target can be named, so the HoH always pulls the pawn
+            fav = bd.pawn; chance = 1;
           }
           else if (inOnIt && curNoms.indexOf(bd.pawn) >= 0 && bd.pawn !== holder) {
             fav = bd.pawn; chance = 0.45 + like(holder, hoh) * 0.3 + holder.strategy * 0.15;
@@ -2581,7 +2583,8 @@
             var hohPick = replPool.slice().sort(function (a, b) { return hohWant(hoh, b) - hohWant(hoh, a); })[0];
             if (hohPick && hohPick !== holder && (allied(holder, hohPick) || like(holder, hohPick) > 0.55)) chance -= 0.15 + holder.strategy * 0.3;
           }
-          if (fav && rng() < Math.max(0.05, Math.min(0.9, chance))) target = fav;
+          if (holder === hoh && hohPlan && hohPlan.type === 'backdoor' && logic && curNoms.indexOf(hohPlan.pawn) >= 0) hohPlan.hohVeto = bd ? 'executed' : 'targetUnavailable';
+          if (fav && (chance >= 1 || rng() < Math.max(0.05, Math.min(0.9, chance)))) target = fav;
         }
         if (target && hd.src === 'JANKIE Power of Veto') {
           // the carnival game decides whether the JANKIE Veto can be used at all
@@ -2633,7 +2636,8 @@
         replPool = noClose(namer, replPool);   // the namer never puts up their closest ally if anyone else is eligible
         var rsc = {};
         replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (rng() - 0.5) * 0.2; });
-        if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && rng() < 0.92) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
+        // the HoH sticks to the plan: when the target can be named, the target is the replacement
+        if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
         replPool.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
         // The Cloud: its holder can't be named as the replacement if they use it now
         var cl = power('cloud');
@@ -2675,7 +2679,7 @@
           : RS.esc(dn(hoh)) + '\'s plan to backdoor ' + RS.esc(dn(hohPlan.target)) + ' falls through this week.';
         cerGroups.push({ hgs: [], note: bdWhy });
       }
-      round.plan = hohPlan ? { type: hohPlan.type, target: hohPlan.target, pawn: hohPlan.pawn || null } : null;
+      round.plan = hohPlan ? { type: hohPlan.type, target: hohPlan.target, pawn: hohPlan.pawn || null, hohVeto: hohPlan.hohVeto || null } : null;
       cerGroups.push({ hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' });
       round.saved = savedList[0] || null; round.replacement = replList[0] || null;
       round.savedList = savedList; round.replList = replList; round.finalNoms = finalNoms.slice();
