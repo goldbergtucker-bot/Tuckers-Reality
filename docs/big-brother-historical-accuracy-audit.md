@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36301977/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36412173/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -265,6 +265,23 @@ Forced nominations are unchanged, because nobody chooses them: Nomination Compet
 **Results** (`test-mechanics.js` CA1, all 26 seasons):
 - 0 close-ally nominations when someone else could have gone up. With the rule switched off, the same test finds 230.
 - Backdoor attempts are still 11% of eligible weeks: 4% for low-strategy HoHs and 17% for high-strategy ones.
+
+### Follow-up: an HoH who holds the Veto always carries out the backdoor
+
+**Problem:** an HoH planning a backdoor sometimes won the Veto and still left the nominations the same. Pulling the pawn had a 75–95% chance (capped at 90%), and naming the target as the replacement had a 92% chance.
+
+**Fix:**
+- If the HoH holds the Veto during their own backdoor and the target can still be named, the HoH always uses the Veto on the pawn and always names the target.
+- The plan is called off only when going through with it no longer makes sense:
+  - the target became safe or can't be named;
+  - the target became the HoH's closest ally during the week, since the closest-ally rule still applies.
+- When a Coin of Destiny dethrones the HoH (BB23), the old HoH's plan goes with them, and the new HoH's nominations count as a fresh plan.
+- `pickNoms` now ranks a closest ally last rather than excluding allies all-or-nothing, so in a tight late-game spot the HoH puts up at most the one ally they have to.
+
+**Results** (`test-mechanics.js` BD1–BD5 and CA1, 150 runs):
+- When the HoH held the Veto during a backdoor with the target still eligible, they pulled the pawn and named the target every time (106 of 106).
+- Backdoor attempts still happen in 12% of eligible weeks: 4% for low-strategy HoHs and 17% for high-strategy ones.
+- There were 0 close-ally nominations.
 
 ---
 
