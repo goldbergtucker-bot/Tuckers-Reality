@@ -102,6 +102,10 @@
    * cast:    [{ first, last, photo }]
    * options: { seed, format overrides }
    */
+  /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
+     cast play out differently, so older saves and codes can warn that they may replay a little differently. */
+  RS.ENGINE_VERSION = 1;
+
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
     var config = season.config || {};
