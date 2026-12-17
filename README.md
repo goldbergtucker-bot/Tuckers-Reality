@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36480640/README.md)
+[README.md](https://github.com/user-attachments/files/36511618/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -201,6 +201,19 @@ Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 - `special.instigator` — America picks the AI Instigator at the start of `week`; after that week's eviction America pays them one of `prizes`.
 - `special.jankie` — in `week` the Veto runner-up wins the JANKIE Power of Veto, which only works if they complete the `task` at the Veto meeting.
 - `node tools/test-bb26.js [runs]` runs the BB26 regression tests.
+
+### Big Brother 27 additions (see `docs/big-brother-27-historical-accuracy-audit.md`)
+- `special.mastermind`: the premiere. Two groups (the cast list, split in half, leaving out the `mysterySlot` houseguest) play `groups[i].comp`.
+  - `kind: "relic"`: the winner chooses the four players for the first HoH.
+  - `kind: "buyOff"`: the winner can pay the HoH to come off the block once, through Week `powersUntil`.
+  - `accompliceSlot`: the Secret Accomplice, unmasked only by a majority vote.
+- `special.secretPowers`: in `week`, players go for HoH or one of `powers`. The outgoing HoH can only go for a power.
+  - `interrogation`: take over the HoH unless the HoH names you.
+  - `competitor`: a guest (`guest`) takes a random Veto spot for a nominated holder.
+  - `mysteryVeto`: a solo second Veto at the end of the Veto meeting.
+- `special.whiteLocust`: in `week`, a safety competition, then a call-out chain. The first player to run out of time is evicted, and the fastest finisher is HoH.
+- `format.deMinActive`: the smallest house a Double Eviction may start from (default 5; BB27 uses 4, so Week 11's Final 4 round counts as the second eviction).
+- `node tools/test-bb27.js [runs]` runs the BB27 regression tests.
 
 ## Saving, season codes and season files
 - **Save Season** keeps the season in Your Seasons (this browser only), then shows a **season code** and a **Download Season File** button.
