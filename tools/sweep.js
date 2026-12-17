@@ -80,7 +80,7 @@ for (let n = lo; n <= hi; n++) {
         Object.keys(rd.votes).forEach(vid => {
           const v = byId[vid], t = rd.votes[vid];
           if (!v) { bad(n, 'vote from unknown id', vid); return; }
-          if (noms.indexOf(v) >= 0) bad(n, 'nominee voted', tag + ' ' + nm(v));
+          if (noms.indexOf(v) >= 0 && rd.label !== 'Accomplice') bad(n, 'nominee voted', tag + ' ' + nm(v));   // BB27: both Accomplice suspects vote
           if (v === rd.hoh && !rd.tie && !rd.houseVoteIncludesHoh) bad(n, 'HoH cast a regular vote', tag + ' ' + nm(v));
           if (t && noms.indexOf(t) < 0 && !special) bad(n, 'vote for a non-nominee', tag + ' ' + nm(v) + '->' + nm(t));
           if (ev[0] && v.placement > ev[0].placement && !(rd.returned && rd.returned.indexOf(v) >= 0)) {
@@ -96,7 +96,7 @@ for (let n = lo; n <= hi; n++) {
         }
       }
       // outgoing HoH can't win the next HoH (BB26: after a Deepfake HOH week, both the Deepfake HOH and the dethroned HoH may play)
-      if (prev && rd.hoh && !rd.final3 && !prev.final3 && prev.hoh && rd.hoh === prev.hoh && prev.label !== 'Night 1' && !prev.deepfake && !rd.deepfake && !prev.cancelled && !prev.couple && !/Coin of Destiny/.test(blob))
+      if (prev && rd.hoh && !rd.final3 && !prev.final3 && prev.hoh && rd.hoh === prev.hoh && prev.label !== 'Night 1' && !prev.deepfake && !rd.deepfake && !(rd.interrogation && !rd.interrogation.caught) && !prev.cancelled && !prev.couple && !/Coin of Destiny/.test(blob))
         bad(n, 'outgoing HoH won again', tag + ' ' + nm(rd.hoh));
       if (prev && rd.hoh && prev.hoh2 && rd.hoh === prev.hoh2 && !rd.final3) bad(n, 'outgoing co-HoH won again', tag + ' ' + nm(rd.hoh));
       prev = rd;
@@ -107,7 +107,7 @@ for (let n = lo; n <= hi; n++) {
       const hohIds = new Set();
       evs.forEach(e => { if (e.type === 'hoh' || /HoH Competition|Head of Household/.test(e.sidebar)) (e.groups || []).forEach(gr => (gr.hgs || []).forEach(cd => { if ((cd.lines || []).some(l => /^HoH$|Head of Household/.test(l.t || ''))) hohIds.add(cd.id); })); });
       const wk = +((g.label || '').match(/^Week (\d+)$/) || [])[1];
-      r.rounds.filter(rd => rd.week === wk && !rd.de).forEach(rd => { rd.hoh && hohIds.add((rd.deepfake ? rd.dethroned : rd.hoh).id); rd.hoh2 && hohIds.add(rd.hoh2.id); });
+      r.rounds.filter(rd => rd.week === wk && !rd.de).forEach(rd => { rd.hoh && hohIds.add((rd.deepfake || (rd.interrogation && !rd.interrogation.caught) ? rd.dethroned : rd.hoh).id); rd.hoh2 && hohIds.add(rd.hoh2.id); });
       evs.filter(e => e.type === 'haveNots').forEach(e => (e.groups || []).forEach(gr => (gr.hgs || []).forEach(cd => {
         if (hohIds.has(cd.id) && !/Coin of Destiny/.test(blob) && (cd.lines || []).some(l => /Have-Not/.test(l.t || ''))) bad(n, 'HoH is a Have-Not', g.label + ' ' + nm(byId[cd.id]));
       })));
