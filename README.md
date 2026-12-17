@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36275569/README.md)
+[README.md](https://github.com/user-attachments/files/36480640/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -201,3 +201,9 @@ Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 - `special.instigator` — America picks the AI Instigator at the start of `week`; after that week's eviction America pays them one of `prizes`.
 - `special.jankie` — in `week` the Veto runner-up wins the JANKIE Power of Veto, which only works if they complete the `task` at the Veto meeting.
 - `node tools/test-bb26.js [runs]` runs the BB26 regression tests.
+
+## Saving, season codes and season files
+- **Save Season** keeps the season in Your Seasons (this browser only), then shows a **season code** and a **Download Season File** button.
+- **Load Season** takes a pasted code, a season file, or one of your saves. A code or file for another season is handed to that season's page.
+- A **code** (`TR1-…`) holds only the recipe: seed, cast, rules, relationships and settings. It is rebuilt when loaded. A **file** (`.json`) also holds the finished season and is always shown exactly as stored, even after a refresh, until the season is re-simulated.
+- `js/season-share.js` makes and reads codes and files. `RS.ENGINE_VERSION` in `js/simulator-engine.js` is stored with every save and code. **Bump it whenever a change makes the same seed and cast play out differently**, so older saves and codes warn that they may replay a little differently.
