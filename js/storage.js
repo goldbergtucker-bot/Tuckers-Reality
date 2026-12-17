@@ -35,15 +35,19 @@
 
     /* ---- saved seasons ("Save Season" / "Your Seasons") ---- */
     listSaves: function () { return Storage.get('saves', []); },
+    // returns the save, or null if the browser refused to store it (storage full or blocked).
+    // Storage.lastDropped says how many of the oldest saves were removed to stay under the limit.
     addSave: function (save) {
       var saves = Storage.listSaves();
       save.id = 's' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
       save.savedAt = new Date().toISOString();
       saves.unshift(save);
-      if (saves.length > 60) saves.length = 60;
-      Storage.set('saves', saves);
-      return save;
+      Storage.lastDropped = Math.max(0, saves.length - Storage.MAX_SAVES);
+      if (saves.length > Storage.MAX_SAVES) saves.length = Storage.MAX_SAVES;
+      return Storage.set('saves', saves) && ls ? save : null;
     },
+    MAX_SAVES: 60,
+    lastDropped: 0,
     getSave: function (id) {
       return Storage.listSaves().filter(function (s) { return s.id === id; })[0] || null;
     },
