@@ -19,8 +19,20 @@
     return RS.hashString(JSON.stringify(S.cast.map(function (c) { return [c.first, c.last, c.photo || '']; })) + '|' + JSON.stringify(S.options || {}) + '|' + JSON.stringify(S.social || {}) + '|' + JSON.stringify(S.toggles || {})).toString(36);
   }
   function saveProgress() {
-    Store().set(key('progress'), { seed: S.seed, revealed: S.revealed, view: S.view, sig: castSig() });
+    Store().set(key('progress'), { seed: S.seed, revealed: S.revealed, view: S.view, sig: castSig(), frozen: !!S.frozen });
     refreshSavedLine();
+  }
+  // A season opened from a season file is shown exactly as stored instead of being re-simulated. It stays that
+  // way after a refresh, until the season is re-simulated (new cast, settings, Re-Simulate, another save...).
+  function setFrozen(result, store, version) {
+    S.frozen = true; S.frozenVersion = version || null; S.result = result; S.error = null;
+    var last = result.events.length - 1;
+    S.revealed = last; S.view = Math.max(0, Math.min(S.view || 0, last));
+    if (store) Store().set(key('frozen'), { sig: castSig(), seed: S.seed, v: version || null, data: RS.SeasonShare.packResult(result) });
+  }
+  function unfreeze() {
+    S.frozen = false; S.frozenVersion = null;
+    Store().remove(key('frozen'));
   }
 
   /* ---------------- cast resolution ---------------- */
@@ -51,6 +63,7 @@
 
   /* ---------------- simulate ---------------- */
   function simulate() {
+    unfreeze();
     S.error = null;
     try {
       S.result = RS.simulateBigBrother({ config: S.config, title: S.entry.title }, S.cast,
@@ -343,8 +356,10 @@
     return '<div class="saves-list">' + saves.map(function (s) {
       var d = new Date(s.savedAt);
       var where = s.view >= (s.totalEvents || 1) - 1 ? 'Finished' : 'In progress';
-      return '<div class="save"><div><div>' + esc(s.title) + '</div><div class="meta">' + esc(d.toLocaleString()) + ' · ' + where + ' · ' + esc(s.cast.length) + ' houseguests</div></div>' +
-        '<div><a data-load-save="' + esc(s.id) + '">Load</a> | <a data-delete-save="' + esc(s.id) + '" style="color:var(--danger)">Delete</a></div></div>';
+      var n = s.cast && s.cast.length ? s.cast.length + ' houseguests' : '';
+      return '<div class="save"><div><div>' + esc(s.title) + '</div><div class="meta">' + esc(d.toLocaleString()) + ' · ' + where + (n ? ' · ' + esc(n) : '') +
+        (s.exact ? ' · Exact copy' : '') + '</div></div>' +
+        '<div class="save-actions"><a data-load-save="' + esc(s.id) + '">Load</a> | <a data-share-save="' + esc(s.id) + '">Code &amp; File</a> | <a data-delete-save="' + esc(s.id) + '" style="color:var(--danger)">Delete</a></div></div>';
     }).join('') + '</div><div class="sim-links"><a data-sim-action="back">Back</a></div>';
   }
 
@@ -364,6 +379,10 @@
       heading = 'Advanced Options'; body = advancedHtml();
     } else if (S.mode === 'saves') {
       heading = 'Your Seasons'; body = savesHtml();
+    } else if (S.mode === 'share') {
+      heading = S.share && S.share.justSaved ? 'Season Saved' : 'Code & File'; body = shareHtml();
+    } else if (S.mode === 'load') {
+      heading = 'Load Season'; body = loadHtml();
     } else if (S.mode === 'relchart') {
       heading = 'Relationships'; body = relChartHtml();
     } else if (S.mode === 'social') {
@@ -379,7 +398,7 @@
         : '<span class="proceed disabled">End of Season.</span><div class="sim-links"><a data-sim-action="resim">Re-Simulate</a></div>';
     }
     main.innerHTML = '<div class="title-stack"><div class="title-box">' + esc(S.entry.title) + '</div><div class="title-box">' + esc(heading) + '</div></div>' +
-      (S.flash ? '<div class="flash">' + esc(S.flash) + '</div>' : '') +
+      (S.flash ? '<div class="flash' + (S.flashError ? ' flash-error' : '') + '">' + esc(S.flash) + '</div>' : '') +
       '<div id="view">' + body + '</div>' + proceed +
       '<div class="bottom-nav">' + RS.Nav.topNavHtml('sim', { seasonsHref: seasonsHref() }) + '</div>';
     if (S.result && S.mode === 'social') {
@@ -403,7 +422,13 @@
         onDefault: function () { Store().remove(key('cast')); restart(true, 'Default cast restored.'); }
       });
     }
+    if (S.mode === 'share') fillShareCode();
+    if (S.mode === 'load') {
+      var fi = doc.getElementById('load-file');
+      if (fi) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) openFile(fi.files[0]); });
+    }
     refreshSavedLine();
+    S.flashError = false;
   }
   function seasonsHref() { return 'show.html?show=' + encodeURIComponent(S.show.id); }
 
@@ -434,35 +459,188 @@
     Store().set(key('cast'), picks);
     restart(true, 'Random cast generated from the cast pool.');
   }
+  /* ---------------- saving, codes and files ---------------- */
+  function say(msg, isError) { S.flash = msg; S.flashError = !!isError; }
   function saveSeason() {
-    var existing = matchingSave(), saves = Store().listSaves();
-    if (existing) {
-      saves.forEach(function (s) { if (s.id === existing.id) { s.revealed = S.revealed; s.totalEvents = S.result.events.length; s.view = S.view; s.savedAt = new Date().toISOString(); } });
-      Store().set('saves', saves);
-    } else {
-      Store().addSave({
-        show: S.show.id, season: S.seasonId, title: S.entry.title, seed: S.seed, sig: castSig(),
-        cast: S.cast, castSource: S.castSource, options: S.options, social: S.social, socialSource: S.socialSource, toggles: S.toggles,
-        revealed: S.revealed, view: S.view,
-        totalEvents: S.result.events.length
-      });
+    if (!Store().available) {
+      say('This browser isn\'t letting the site store anything (a private window, maybe), so the save would be lost when you close the page. Use the season code or season file below instead.', true);
+      S.share = { save: currentRecipe(), current: true, justSaved: false }; S.mode = 'share'; render(); return;
     }
-    S.flash = 'Season saved.'; render();
+    var existing = matchingSave(), saves = Store().listSaves(), rec = null, ok;
+    var exact = S.frozen ? RS.SeasonShare.packResult(S.result) : null;   // a season opened from a file is kept exactly
+    var version = S.frozen ? S.frozenVersion : RS.ENGINE_VERSION;
+    if (existing) {
+      saves.forEach(function (sv) {
+        if (sv.id !== existing.id) return;
+        sv.revealed = S.revealed; sv.totalEvents = S.result.events.length; sv.view = S.view; sv.savedAt = new Date().toISOString();
+        sv.engineVersion = version; if (exact) sv.exact = exact;
+        rec = sv;
+      });
+      ok = Store().set('saves', saves);
+      if (!ok && exact) { delete rec.exact; ok = Store().set('saves', saves); if (ok) exact = 'dropped'; }
+    } else {
+      var fields = currentRecipe();
+      fields.engineVersion = version;
+      if (exact) fields.exact = exact;
+      rec = Store().addSave(fields);
+      if (!rec && exact) { delete fields.exact; rec = Store().addSave(fields); if (rec) exact = 'dropped'; }
+      ok = !!rec;
+    }
+    if (!ok) {
+      say('The season couldn\'t be saved because this browser\'s storage for the site is full. Delete some saves in Your Seasons, or keep this one with the season code or file below.', true);
+      S.share = { save: currentRecipe(), current: true, justSaved: false };
+    } else {
+      var notes = [];
+      if (exact === 'dropped') notes.push('Browser storage is too full to keep an exact copy, so download the season file to keep it exactly.');
+      if (Store().lastDropped) notes.push('You had more than ' + Store().MAX_SAVES + ' saves, so the oldest ' + (Store().lastDropped === 1 ? 'one was' : Store().lastDropped + ' were') + ' removed.');
+      Store().lastDropped = 0;
+      say(notes.join(' '), exact === 'dropped');
+      S.share = { save: rec, current: true, justSaved: true };
+    }
+    S.mode = 'share'; render(); global.scrollTo(0, 0);
   }
-  function applySave(save) {
-    if (save.castSource === 'custom') Store().set(key('cast'), save.cast); else Store().remove(key('cast'));
+  // everything needed to rebuild the season on view right now
+  function currentRecipe() {
+    return {
+      show: S.show.id, season: S.seasonId, title: S.entry.title, seed: S.seed, sig: castSig(),
+      cast: S.cast, castSource: S.castSource, options: S.options, social: S.social, socialSource: S.socialSource, toggles: S.toggles,
+      revealed: S.revealed, view: S.view, totalEvents: S.result.events.length,
+      engineVersion: S.frozen ? S.frozenVersion : RS.ENGINE_VERSION, savedAt: new Date().toISOString()
+    };
+  }
+  function shareHtml() {
+    var sh = S.share || {}, sv = sh.save || {};
+    var where = sh.justSaved ? '<p class="event-text share-lead">This season is saved in <a data-sim-action="saves">Your Seasons</a> on this device. To open it on another device or send it to a friend, use the code or the file.</p>'
+      : '<p class="event-text share-lead">' + esc(sv.title || S.entry.title) + (sv.savedAt && !sh.current ? ', saved ' + esc(new Date(sv.savedAt).toLocaleString()) : '') + '</p>';
+    return '<div class="share-box">' + where +
+      '<h4>Season Code</h4>' +
+      '<textarea id="share-code" class="share-code" readonly rows="3">Making code…</textarea>' +
+      '<div class="sim-links"><a data-sim-action="copycode">Copy Code</a><span id="share-status" class="share-status"></span></div>' +
+      '<p class="help">Paste this code into <b>Load Season</b> on any device to rebuild the season. If the simulator gets updated, a code made before the update may play out a little differently.</p>' +
+      '<h4>Season File</h4>' +
+      '<div class="sim-links"><a data-sim-action="downloadfile">Download Season File</a></div>' +
+      '<p class="help">A season file keeps the whole season exactly as it is, even after simulator updates. Open it with <b>Load Season</b>.</p>' +
+      '</div><div class="sim-links"><a data-sim-action="back">Back to the Season</a><span class="sep">|</span><a data-sim-action="saves">Your Seasons</a></div>';
+  }
+  function fillShareCode() {
+    var sh = S.share; if (!sh || !sh.save) return;
+    RS.SeasonShare.encodeCode(sh.save).then(function (code) {
+      var ta = doc.getElementById('share-code');
+      if (ta && S.share === sh) { ta.value = code; ta.addEventListener('focus', function () { ta.select(); }); }
+    }, function () {
+      var ta = doc.getElementById('share-code');
+      if (ta) ta.value = 'A code couldn\'t be made in this browser. Use the season file instead.';
+    });
+  }
+  function copyCode() {
+    var ta = doc.getElementById('share-code'), st = doc.getElementById('share-status');
+    if (!ta || ta.value.indexOf('TR') !== 0) return;
+    RS.SeasonShare.copy(ta.value, ta).then(function (ok) {
+      if (st) st.textContent = ok ? ' Copied!' : ' Select the code and copy it.';
+      if (!ok) { ta.focus(); ta.select(); }
+    });
+  }
+  function downloadFile() {
+    var sh = S.share; if (!sh || !sh.save) return;
+    var st = doc.getElementById('share-status');
+    seasonFileFor(sh).then(function (text) {
+      RS.SeasonShare.download(RS.SeasonShare.fileName(sh.save.title, sh.save.savedAt), text);
+      if (st) st.textContent = '';
+    }, function (e) { say('The season file couldn\'t be made: ' + e.message, true); render(); });
+  }
+  // the season file for a save: the season on screen, a stored exact copy, or the save rebuilt from its recipe
+  function seasonFileFor(sh) {
+    var SS = RS.SeasonShare, sv = sh.save;
+    if (sh.current && S.result) return Promise.resolve(SS.fileText(sv, S.result));
+    if (sv.exact) return Promise.resolve(SS.fileText(sv, SS.unpackResult(sv.exact)));
+    return configFor(sv.season).then(function (cfg) {
+      var cast = sv.cast && sv.cast.length ? sv.cast : (cfg.cast || []).filter(function (x) { return x && x.first; });
+      var social = sv.socialSource === 'custom' && sv.social ? sv.social : JSON.parse(JSON.stringify(cfg.social || {}));
+      var tg = sv.toggles || { logic: true, events: true };
+      var r = RS.simulateBigBrother({ config: cfg, title: sv.title }, cast, { seed: sv.seed, format: sv.options || {}, social: social, logic: tg.logic, events: tg.events });
+      return SS.fileText(sv, r);
+    });
+  }
+  function configFor(seasonId) {
+    if (seasonId === S.seasonId) return Promise.resolve(S.config);
+    var entry = S.index.seasons.filter(function (x) { return x.id === seasonId; })[0];
+    if (!entry) return Promise.reject(new Error('that season isn\'t on this site any more.'));
+    return RS.loadScript(entry.config).then(function () { return RS.seasonConfigs[S.show.id + '/' + entry.id]; });
+  }
+  function loadHtml() {
+    var mine = Store().listSaves().filter(function (sv) { return sv.season === S.seasonId && sv.show === S.show.id; });
+    return '<div class="share-box">' +
+      '<h4>Paste a Season Code</h4>' +
+      '<textarea id="load-code" class="share-code" rows="3" placeholder="TR1-…"></textarea>' +
+      '<div class="sim-links"><a data-sim-action="loadcode">Load Code</a></div>' +
+      '<h4>Or Open a Season File</h4>' +
+      '<div class="sim-links"><label class="file-pick">Choose Season File<input type="file" id="load-file" accept=".json,application/json"></label></div>' +
+      '<h4>Or Pick a Saved Season</h4>' +
+      (mine.length ? '<div class="saves-list">' + mine.slice(0, 5).map(function (sv) {
+        return '<div class="save"><div><div>' + esc(sv.title) + '</div><div class="meta">' + esc(new Date(sv.savedAt).toLocaleString()) + (sv.exact ? ' · Exact copy' : '') + '</div></div><div><a data-load-save="' + esc(sv.id) + '">Load</a></div></div>';
+      }).join('') + '</div>' : '<p class="help">You have no saved ' + esc(S.entry.title) + ' seasons on this device yet.</p>') +
+      '<div class="sim-links"><a data-sim-action="saves">All of Your Seasons</a></div>' +
+      '</div><div class="sim-links"><a data-sim-action="back">Back to the Season</a></div>';
+  }
+  function openCode() {
+    var ta = doc.getElementById('load-code'), code = ta ? ta.value.trim() : '';
+    if (!code) { say('Paste a season code first.', true); render(); return; }
+    RS.SeasonShare.decodeCode(code).then(function (sv) {
+      if (sv.show !== S.show.id) throw new Error('That code is for a different simulator.');
+      if (sv.season !== S.seasonId) return goImport({ kind: 'code', save: sv }, sv.season);
+      applySave(sv, 'code');
+    }).catch(function (e) { say(e.message, true); render(); var t2 = doc.getElementById('load-code'); if (t2) t2.value = code; });
+  }
+  function openFile(file) {
+    var reader = new global.FileReader();
+    reader.onload = function () {
+      var f;
+      try { f = RS.SeasonShare.readFile(String(reader.result)); } catch (e) { say(e.message, true); render(); return; }
+      if (f.save.show !== S.show.id) { say('That file is for a different simulator.', true); render(); return; }
+      if (f.save.season !== S.seasonId) return goImport({ kind: 'file', text: String(reader.result) }, f.save.season);
+      applyFile(f);
+    };
+    reader.onerror = function () { say('That file couldn\'t be read.', true); render(); };
+    reader.readAsText(file);
+  }
+  // a code or file for another season: hand it to that season's page
+  function goImport(pending, seasonId) {
+    if (!S.index.seasons.some(function (x) { return x.id === seasonId; })) { say('That season isn\'t on this site.', true); render(); return; }
+    if (!Store().set('pendingImport', pending)) { say('This browser couldn\'t hand the season to its page. Open ' + seasonId.toUpperCase() + ' first, then load it there.', true); render(); return; }
+    global.location.href = 'simulator.html?show=' + encodeURIComponent(S.show.id) + '&season=' + encodeURIComponent(seasonId) + '&import=1';
+  }
+  function applyRecipe(save) {
+    if (save.castSource === 'custom' && save.cast && save.cast.length) Store().set(key('cast'), save.cast); else Store().remove(key('cast'));
     Store().set(key('options'), save.options || {});
     S.cast = currentCast();
-    if (save.castSource === 'placeholder' || save.castSource === 'default') S.cast = save.cast; // keep saved names even if defaults changed
+    if ((save.castSource === 'placeholder' || save.castSource === 'default') && save.cast && save.cast.length) S.cast = save.cast; // keep saved names even if defaults changed
     S.options = save.options || {};
-    if (save.socialSource === 'custom') Store().set(key('social'), save.social); else Store().remove(key('social'));
+    if (save.socialSource === 'custom' && save.social) Store().set(key('social'), save.social); else Store().remove(key('social'));
     Store().set(key('toggles'), save.toggles || { logic: true, events: true });
     loadSocial();
-    S.seed = save.seed; S.revealed = save.revealed; S.view = save.view; S.mode = 'event';
-    simulate(); saveProgress();
-    S.flash = 'Loaded saved season from ' + new Date(save.savedAt).toLocaleString() + '.';
-    render();
+    S.seed = save.seed; S.revealed = save.revealed || 0; S.view = save.view || 0; S.mode = 'event';
   }
+  function versionNote(save) {
+    if (save.engineVersion === RS.ENGINE_VERSION) return '';
+    return ' It was made with an older version of the simulator, so it may play out a little differently than it did before. (Season files always show a season exactly as it was.)';
+  }
+  function applySave(save, how) {
+    applyRecipe(save);
+    var exact = false;
+    if (save.exact) { try { setFrozen(RS.SeasonShare.unpackResult(save.exact), true, save.engineVersion); exact = true; } catch (e) { exact = false; } }
+    if (!exact) simulate();
+    saveProgress();
+    say((how === 'code' ? 'Season loaded from the code.' : 'Loaded saved season from ' + new Date(save.savedAt).toLocaleString() + '.') + (exact ? '' : versionNote(save)));
+    render(); global.scrollTo(0, 0);
+  }
+  function applyFile(f) {
+    applyRecipe(f.save);
+    setFrozen(f.result, true, f.save.engineVersion);
+    saveProgress();
+    say('Season opened from the file, exactly as it was saved.');
+    render(); global.scrollTo(0, 0);
+  }
+
   function parseWeeks(v) {
     return String(v || '').split(/[\s,]+/).map(Number).filter(function (n) { return n > 0 && n < 40; });
   }
@@ -487,9 +665,14 @@
   }
 
   function onClick(e) {
-    var t = e.target.closest ? e.target.closest('[data-sim-action],[data-go],[data-load-save],[data-delete-save]') : null;
+    var t = e.target.closest ? e.target.closest('[data-sim-action],[data-go],[data-load-save],[data-delete-save],[data-share-save]') : null;
     if (!t) return;
     e.preventDefault();
+    if (t.hasAttribute('data-share-save')) {
+      var shs = Store().getSave(t.getAttribute('data-share-save'));
+      if (!shs) return;
+      S.share = { save: shs, current: false, justSaved: false }; S.mode = 'share'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+    }
     if (t.hasAttribute('data-go')) return go(Number(t.getAttribute('data-go')));
     if (t.hasAttribute('data-load-save')) {
       var sv = Store().getSave(t.getAttribute('data-load-save'));
@@ -521,11 +704,10 @@
       case 'relfocus': S.mode = 'relchart'; S.relFocus = t.getAttribute('data-focus-id') || ''; render(); return;
       case 'back': S.mode = 'event'; S.flash = ''; render(); return;
       case 'save': if (S.result) saveSeason(); return;
-      case 'load': {
-        var mine = Store().listSaves().filter(function (s) { return s.season === S.seasonId && s.show === S.show.id; });
-        if (!mine.length) { S.flash = 'You have no saved ' + S.entry.title + ' seasons yet.'; render(); return; }
-        return applySave(mine[0]);
-      }
+      case 'load': S.mode = 'load'; S.flash = ''; render(); global.scrollTo(0, 0); return;
+      case 'loadcode': return openCode();
+      case 'copycode': return copyCode();
+      case 'downloadfile': return downloadFile();
     }
   }
 
@@ -566,6 +748,17 @@
           if (sv && sv.season === entry.id) return applySave(sv);
         }
 
+        // ?import=1: a season code or file loaded on another season's page
+        if (p.import) {
+          var pend = Store().get('pendingImport', null);
+          Store().remove('pendingImport');
+          if (global.history && global.history.replaceState) global.history.replaceState(null, '', 'simulator.html?show=' + encodeURIComponent(show.id) + '&season=' + encodeURIComponent(entry.id));
+          if (pend && pend.kind === 'code' && pend.save && pend.save.season === entry.id) return applySave(pend.save, 'code');
+          if (pend && pend.kind === 'file') {
+            try { var pf = RS.SeasonShare.readFile(pend.text); if (pf.save.season === entry.id) return applyFile(pf); } catch (e) { /* fall through to a normal start */ }
+          }
+        }
+
         S.cast = currentCast();
         S.options = Store().get(key('options'), {}) || {};
         loadSocial();
@@ -575,7 +768,13 @@
         } else {
           S.seed = RS.newSeed(); S.revealed = 0; S.view = 0;
         }
-        simulate();
+        // a season opened from a file stays exactly as it was across refreshes
+        var fz = prog && prog.frozen && prog.sig === castSig() ? Store().get(key('frozen'), null) : null;
+        var thawed = false;
+        if (fz && fz.seed === S.seed && fz.sig === castSig()) {
+          try { setFrozen(RS.SeasonShare.unpackResult(fz.data), false, fz.v); thawed = true; } catch (e) { thawed = false; }
+        }
+        if (!thawed) simulate();
         saveProgress();
         render();
       });
