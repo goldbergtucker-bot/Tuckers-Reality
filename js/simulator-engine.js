@@ -1601,6 +1601,241 @@
           (idx === 0 ? 'America decides ' + pr(instig.h, 0) + ' earns nothing.' : RS.esc(dn(instig.h)) + ' earns ' + RS.esc(prizes[idx]) + '!') }], text: [] });
     }
 
+    /* ---------------- BB27: The Mastermind (premiere, Accomplice, Buy-Off, secret powers, White Locust) ---------------- */
+    var mm = null;          // { four: [], powers: { buyOff|interrogation|competitor|mysteryVeto: { h, used, name } } }
+    var locustHoh = null;
+    function bySlot(i) { return hgs.filter(function (h) { return h.slot === i; })[0] || null; }
+    function mmPower(kind) {
+      var p = mm && mm.powers[kind];
+      return p && !p.used && p.h.active && weekNo <= (sp.mastermind.powersUntil || 8) ? p : null;
+    }
+    function mastermindPremiere(act) {
+      var cfg = sp.mastermind;
+      if (!cfg || mm || weekNo !== 1 || act.length < 8) return false;
+      mm = { four: null, powers: {} };
+      var mystery = bySlot(cfg.mysterySlot), accomplice = bySlot(cfg.accompliceSlot);
+      if (mystery && !mystery.active) mystery = null;
+      if (accomplice === mystery || (accomplice && !accomplice.active)) accomplice = null;
+      // the new houseguests split into two groups of eight (cast-list order); the Mystery Houseguest isn't in the house yet
+      var news = act.filter(function (h) { return h !== mystery; }).sort(function (a, b) { return a.slot - b.slot; });
+      var half = Math.ceil(news.length / 2), groups = [news.slice(0, half), news.slice(half)];
+      push({ type: 'twist', sidebar: 'The Mastermind', title: 'The Mastermind',
+        groups: groups.map(function (g, i) { return { label: (cfg.groups[i] || {}).comp ? (cfg.groups[i].comp.name) : 'Group ' + (i + 1), hgs: g.map(function (h) { return card(h, []); }) }; }),
+        text: [RS.esc(cfg.introText || 'The Mastermind strikes!')] });
+      var relicWinner = null;
+      groups.forEach(function (g, i) {
+        var gc = (cfg.groups || [])[i];
+        if (!gc || !g.length) return;
+        var comp = compFrom(gc.comp, 'hoh'), rank = g.length > 1 ? compete(g, comp) : g, w = rank[0];
+        if (gc.kind === 'buyOff') mm.powers.buyOff = { h: w, used: false, name: gc.name };
+        if (gc.kind === 'relic') relicWinner = w;
+        compEvent({ type: 'upgrade', sidebar: gc.name, title: gc.comp.name, comp: comp,
+          groups: [{ hgs: rank.map(function (h) { return card(h, h === w ? [{ t: gc.kind === 'buyOff' ? '$10,000' : 'HoH Relic', cls: 'status-pov' }] : [], { gray: h !== w }); }) }],
+          text: [RS.esc((gc.text || '{name} wins.').replace(/\{name\}/g, dn(w)))] });
+      });
+      // the Relic winner chooses the four players for the first HoH competition (themselves included or not)
+      if (relicWinner) {
+        var pool = news.filter(function (h) { return h.active; });
+        var self = !logic ? rng() < 0.6 : rng() < 0.4 + relicWinner.strategy * 0.2 + (relicWinner.skill.physical - 0.5) * 0.4;
+        var others = pool.filter(function (h) { return h !== relicWinner; }).sort(function (a, b) {
+          return !logic ? rng() - 0.5 : (like(relicWinner, b) + (allied(relicWinner, b) ? 0.5 : 0) + rng() * 0.25) - (like(relicWinner, a) + (allied(relicWinner, a) ? 0.5 : 0) + rng() * 0.25);
+        });
+        mm.four = (self ? [relicWinner] : []).concat(others.slice(0, self ? 3 : 4));
+        push({ type: 'twist', sidebar: 'First HoH Players', title: 'The First Head of Household',
+          groups: [{ hgs: [card(relicWinner, [], { bare: true })], note: RS.esc(dn(relicWinner)) + ' chooses ' + RS.esc(list(mm.four.filter(function (h) { return h !== relicWinner; }))) +
+            (self ? ', and ' + pr(relicWinner, 3) + ',' : '') + ' to play in the first Head of Household competition' + (self ? '.' : ', leaving ' + pr(relicWinner, 3) + ' out.') },
+            { hgs: mm.four.map(function (h) { return card(h, [{ t: 'HoH Player' }]); }) }], text: [] });
+      }
+      if (mystery) push({ type: 'twist', sidebar: 'Mystery Houseguest', title: 'The Mystery Houseguest',
+        groups: [{ hgs: [card(mystery, [{ t: 'Mystery Houseguest', cls: 'status-hoh' }])] }],
+        text: [RS.esc((cfg.mysteryText || '{name} joins the game!').replace(/\{name\}/g, dn(mystery)))] });
+      return accomplice ? accompliceVote(accomplice, mystery) : false;
+    }
+    // the house tries to unmask the Secret Accomplice; a correct majority evicts them on the spot
+    function accompliceVote(acc, mystery) {
+      var cfg = sp.mastermind;
+      var voters = active().filter(function (h) { return h !== acc; });
+      var suspects = active().filter(function (h) { return h !== mystery; });
+      // the house talks it over and settles on two main suspects
+      var sharp = voters.reduce(function (s, v) { return s + v.strategy; }, 0) / Math.max(1, voters.length);
+      var sus = {};
+      suspects.forEach(function (s) {
+        sus[s.id] = !logic ? rng() : voters.reduce(function (t, v) { return v === s ? t : t - like(v, s); }, 0) / Math.max(1, voters.length) + rng() * 0.6 +
+          (s === acc ? sharp * 0.5 - acc.social * 0.35 : 0);
+      });
+      var top = suspects.slice().sort(function (a, b) { return sus[b.id] - sus[a.id]; }).slice(0, 2);
+      var votes = {}, tally = {};
+      top.forEach(function (t) { tally[t.id] = 0; });
+      voters.forEach(function (v) {
+        var opts = top.filter(function (t) { return t !== v; });
+        var t = opts.length === 1 ? opts[0] : !logic ? rng.pick(opts) : opts.slice().sort(function (a, b) { return (sus[b.id] - like(v, b) * 0.5 + rng() * 0.4) - (sus[a.id] - like(v, a) * 0.5 + rng() * 0.4); })[0];
+        votes[v.id] = t; tally[t.id]++;
+      });
+      var lead = top.slice().sort(function (a, b) { return tally[b.id] - tally[a.id]; })[0];
+      var caught = lead === acc && tally[acc.id] * 2 > voters.length;
+      var rec = top.map(function (t) { return tally[t.id]; }).sort(function (a, b) { return b - a; }).join('-');
+      push({ type: 'twist', sidebar: 'The Accomplice', title: 'The Secret Accomplice', groups: [], text: [RS.esc(cfg.accompliceText || 'One houseguest is the Accomplice.')] });
+      push({ type: 'voting', sidebar: 'Accomplice Vote', title: 'Unmask the Accomplice',
+        groups: [{ hgs: voters.map(function (v) { return card(v, [{ t: 'Votes ' + dn(votes[v.id]) }]); }) },
+          { hgs: top.map(function (t) { return card(t, [{ t: tally[t.id] + ' vote' + (tally[t.id] === 1 ? '' : 's') }]); }), note: 'The house votes between ' + RS.esc(list(top)) + '.' }], text: [] });
+      if (caught) {
+        var R = remaining();
+        acc.active = false; acc.placement = R; acc.evictedIn = 'Day 1'; acc.placeNote = 'Caught as the Accomplice'; acc.voteRecord = rec;
+        acc.juror = jurySize > 0 && acc.placement <= jurySize + 2;
+        if (mm.four) mm.four = mm.four.filter(function (h) { return h !== acc; });
+        if (mm.powers.buyOff && mm.powers.buyOff.h === acc) mm.powers.buyOff.used = true;
+        push({ type: 'eviction', sidebar: 'Accomplice Caught', title: 'The Accomplice Is Caught',
+          groups: [{ hgs: [card(acc, [], { bare: true, gray: true })], note: 'The house is right: ' + RS.esc(dn(acc)) + ' is The Mastermind\'s Accomplice and is evicted on the spot.' }], text: [] });
+        rounds.push({ label: 'Accomplice', week: 1, de: false, votes: votes, returned: [], hoh: null, hohLabel: '—', initialNoms: top, finalNoms: top.filter(function (t) { return t !== acc; }).concat([acc]),
+          pov: null, povLabel: '—', evicted: acc, tally: [tally[acc.id]], tallyLabel: 'Accomplice Vote' });
+        return true;
+      }
+      push({ type: 'twist', sidebar: 'Accomplice Safe', title: 'The Accomplice Stays Hidden',
+        groups: [{ hgs: [card(acc, [{ t: 'Accomplice' }])], note: (lead === acc ? 'The house names ' + RS.esc(dn(acc)) + ', but not by a majority' : 'The house names ' + RS.esc(dn(lead)) + ', but ' + pr(lead, 0) + ' isn\'t the Accomplice') +
+          '. The Accomplice joins the game as the 17th houseguest, and only the viewers know it was ' + RS.esc(dn(acc)) + '.' }], text: [] });
+      return false;
+    }
+    // Week 2: who goes for a secret power instead of HoH (the outgoing HoH can only go for a power)
+    function secretSeekers(eligible) {
+      var cfg = sp.secretPowers;
+      if (!cfg || !mm || weekNo !== cfg.week) return null;
+      var kinds = cfg.powers.map(function (p) { return p.kind; }), seek = {};
+      eligible.forEach(function (h) { if (rng() < (logic ? 0.12 + (1 - h.skill.physical) * 0.15 + h.strategy * 0.12 : 0.3)) seek[h.id] = rng.pick(kinds); });
+      if (lastHoh && lastHoh.active) seek[lastHoh.id] = rng.pick(kinds);
+      kinds.forEach(function (k) {
+        if (Object.keys(seek).some(function (id) { return seek[id] === k; })) return;
+        var c = rng.shuffle(eligible.filter(function (h) { return !seek[h.id]; }))[0];
+        if (c) seek[c.id] = k;
+      });
+      if (eligible.filter(function (h) { return !seek[h.id]; }).length < 2) return null;
+      return seek;
+    }
+    function secretPowerComp(seek, comp) {
+      var cfg = sp.secretPowers, groups = [], text = [RS.esc(cfg.introText || '')];
+      cfg.powers.forEach(function (pw) {
+        var pl = hgs.filter(function (h) { return h.active && seek[h.id] === pw.kind; });
+        if (!pl.length) { text.push('Nobody goes for the ' + RS.esc(pw.name) + ', so it goes unclaimed.'); return; }
+        var rank = pl.length > 1 ? compete(pl, comp) : pl, w = rank[0];
+        mm.powers[pw.kind] = { h: w, used: false, name: pw.name };
+        groups.push({ label: pw.name, hgs: rank.map(function (h) { return card(h, h === w ? [{ t: 'Power', cls: 'status-pov' }] : [], { gray: h !== w }); }) });
+        text.push(RS.esc(pw.text.replace(/\{name\}/g, dn(w))));
+      });
+      push({ type: 'twist', sidebar: 'Secret Powers', title: 'Secret Power Competition', groups: groups, text: text });
+    }
+    // HOH Interrogation Power: before nominations; the HoH must name the usurper or lose the HoH
+    function interrogationCheck(hoh, act) {
+      var p = mmPower('interrogation');
+      if (!p || p.h === hoh || weekNo <= sp.secretPowers.week || act.length < 8) return null;
+      var h = p.h, last = weekNo >= (sp.mastermind.powersUntil || 8);
+      var hostile = like(hoh, h) < 0 || hohWantOf(hoh, h) > 0.3;
+      var pr0 = !logic ? (last ? 0.5 : 0.15) : last ? (allied(h, hoh) ? 0.2 : 0.6) :
+        (allied(h, hoh) || like(h, hoh) > 0.5 ? 0.02 : hostile ? 0.25 + h.strategy * 0.25 : 0.05 + h.strategy * 0.08);
+      if (rng() >= pr0) return null;
+      p.used = true;
+      var caught = rng() < (logic ? 0.15 + hoh.strategy * 0.25 - h.social * 0.1 : 0.25);
+      var others = act.filter(function (x) { return x !== hoh && x !== h; });
+      var guess = caught ? h : (!logic ? rng.pick(others) : others.slice().sort(function (a, b) { return (like(hoh, a) - threat(a) + rng() * 0.4) - (like(hoh, b) - threat(b) + rng() * 0.4); })[0]);
+      return { h: h, caught: caught, guess: guess, name: p.name };
+    }
+    // Mystery Competitor Power: a nominated holder brings in a former houseguest for one of the random Veto spots
+    function mysteryCompetitor(noms, players, drawn) {
+      var p = mmPower('competitor');
+      if (!p || noms.indexOf(p.h) < 0 || players.indexOf(p.h) < 0) return null;
+      var dl = players.filter(function (pl) { return drawn[pl.id]; });
+      if (!dl.length || rng() >= (logic ? 0.85 : 0.5)) return null;
+      p.used = true;
+      var g = sp.secretPowers.guest || { name: 'A former houseguest', skill: {} };
+      return { h: p.h, name: p.name, bumped: rng.pick(dl), gname: g.name, gdesc: g.desc || '',
+        guest: { id: 'guest', name: g.name, skill: { physical: g.skill.physical || 0.7, mental: g.skill.mental || 0.7, endurance: g.skill.endurance || 0.7, luck: 0.5 } } };
+    }
+    function competeWithGuest(cp, comp, mc) {
+      var r = compete(cp.concat([mc.guest]), comp);
+      mc.won = r[0] === mc.guest;
+      return mc.won ? [mc.h].concat(r.filter(function (x) { return x !== mc.guest && x !== mc.h; })) : r.filter(function (x) { return x !== mc.guest; });
+    }
+    // BB Buy-Off: a final nominee pays the HoH to come off the block (pre-jury, once)
+    function buyOffCheck(hoh, finalNoms, act) {
+      var p = mmPower('buyOff');
+      if (!p || finalNoms.indexOf(p.h) < 0 || p.h === hoh) return null;
+      var h = p.h, others = finalNoms.filter(function (n) { return n !== h; });
+      var voters = act.filter(function (v) { return v !== hoh && finalNoms.indexOf(v) < 0; });
+      var risk = voters.length ? voters.filter(function (v) { return others.every(function (o) { return like(v, h) < like(v, o); }); }).length / voters.length : 0.5;
+      var last = weekNo >= (sp.mastermind.powersUntil || 8);
+      var pr0 = !logic ? 0.4 : Math.min(0.9, 0.08 + risk * 0.75 + (last ? 0.15 : 0));
+      if (rng() >= pr0) return null;
+      p.used = true;
+      return { h: h, name: p.name };
+    }
+    // Mystery Veto Power: at the end of the Veto meeting the holder plays a solo Veto competition
+    function mysteryVetoCheck(finalNoms) {
+      var p = mmPower('mysteryVeto');
+      if (!p || p.h.active === false) return null;
+      var h = p.h, target = null, last = weekNo >= (sp.mastermind.powersUntil || 8);
+      if (finalNoms.indexOf(h) >= 0) target = rng() < (logic ? 0.9 : 0.6) ? h : null;
+      else {
+        var fav = finalNoms.filter(function (n) { return closeAlly(h, n) || allied(h, n); }).sort(function (a, b) { return like(h, b) - like(h, a); })[0];
+        if (fav && rng() < (logic ? (last ? 0.5 : 0.2) : 0.15)) target = fav;
+      }
+      if (!target) return null;
+      p.used = true;
+      var comp = compFrom(sp.secretPowers.mysteryVetoComp || { name: 'Mystery Veto', type: 'mental' }, 'pov');
+      var won = rng() < 0.35 + (comp.type in h.skill ? h.skill[comp.type] : 0.5) * 0.45;
+      return { h: h, target: target, won: won, comp: comp, name: p.name };
+    }
+    // at the start of the jury phase, unused Mastermind powers expire
+    function mastermindExpire() {
+      if (!mm || mm.expired || weekNo !== (sp.mastermind.powersUntil || 8) + 1) return;
+      mm.expired = true;
+      var left = Object.keys(mm.powers).map(function (k) { return mm.powers[k]; }).filter(function (p) { return !p.used && p.h.active; });
+      if (!left.length) return;
+      push({ type: 'twist', sidebar: 'Powers Expire', title: 'Powers Expire', groups: [{ hgs: left.map(function (p) { return card(p.h, [{ t: p.name }]); }) }],
+        text: [RS.esc((sp.mastermind.expireText || 'The unused powers expire: {list}.').replace(/\{list\}/g, (function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; })(left.map(function (p) { return dn(p.h) + '\'s ' + p.name; }))))] });
+    }
+    // Week 9 White Locust Resort: a safety competition, then a call-out chain where a failed run means eviction
+    function whiteLocust(act) {
+      var cfg = sp.whiteLocust;
+      if (!cfg || weekNo !== cfg.week || act.length < 5) return false;
+      push({ type: 'twist', sidebar: 'White Locust Resort', title: 'The White Locust Resort', groups: [], text: [RS.esc(cfg.introText || ''), RS.esc(cfg.chainText || '')] });
+      var ic = compFrom(cfg.immunity, 'hoh'), ir = compete(act, ic), safeW = ir[0];
+      compEvent({ type: 'upgrade', sidebar: 'Safety', title: ic.name, comp: ic,
+        groups: [{ hgs: ir.map(function (h) { return card(h, h === safeW ? [{ t: 'Safe', cls: 'status-pov' }] : [], { gray: h !== safeW }); }) }],
+        text: [RS.esc(dn(safeW)) + ' wins safety and starts the call-out chain.'] });
+      var cc = compFrom(cfg.chain, 'hoh'), sk = function (h) { return cc.type in h.skill ? h.skill[cc.type] : 0.5; };
+      var caller = safeW, left = act.filter(function (h) { return h !== safeW; }), steps = [], out = null, k = 0;
+      var fmtT = function (t) { var s = Math.round(t * 120); return Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60); };
+      while (left.length) {
+        var c0 = caller;
+        var callee = !logic ? rng.pick(left) : left.slice().sort(function (a, b) {
+          return (like(c0, a) - threat(a) * 0.6 + rng() * 0.3) - (like(c0, b) - threat(b) * 0.6 + rng() * 0.3);
+        })[0];
+        left.splice(left.indexOf(callee), 1);
+        var time = (1.2 - sk(callee) * 0.6) * (0.75 + rng() * 0.5), allowed = 1.25 - k * 0.11;
+        k++;
+        steps.push({ by: c0, h: callee, t: time, limit: allowed, ok: time <= allowed });
+        if (time > allowed) { out = callee; break; }
+        caller = callee;
+      }
+      var done = steps.filter(function (s) { return s.ok; });
+      if (!out && done.length) { var slow = done.slice().sort(function (a, b) { return b.t - a.t; })[0]; out = slow.h; slow.ok = false; slow.last = true; done = done.filter(function (s) { return s !== slow; }); }
+      if (!out) return false;
+      var R = remaining();
+      out.active = false; out.placement = R; out.evictedIn = 'Wk ' + weekNo; out.placeNote = 'White Locust'; out.voteRecord = 'Call-Out Chain';
+      out.juror = jurySize > 0 && out.placement <= jurySize + 2;
+      var fastest = done.slice().sort(function (a, b) { return a.t - b.t; })[0];
+      locustHoh = fastest ? fastest.h : null;
+      compEvent({ type: 'upgrade', sidebar: 'Call-Out Chain', title: cc.name, comp: cc,
+        groups: steps.map(function (s) {
+          return { hgs: [card(s.by, [], { bare: true }), card(s.h, s.ok ? [{ t: fmtT(s.t), cls: 'status-pov' }] : [{ t: 'Evicted', cls: 'status-out' }], { gray: !s.ok })],
+            note: RS.esc(dn(s.by)) + ' calls out ' + RS.esc(dn(s.h)) + '. Time limit: ' + fmtT(s.limit) + '. ' +
+              (s.ok ? RS.esc(dn(s.h)) + ' makes it in ' + fmtT(s.t) + '.' : s.last ? 'Everyone made it, so the slowest player, ' + RS.esc(dn(s.h)) + ', doesn\'t check out.' : RS.esc(dn(s.h)) + ' runs out of time.') };
+        }),
+        text: [RS.esc(dn(out)) + ' doesn\'t check out of the White Locust Resort and is evicted' + (out.juror ? ', becoming the first member of the jury.' : '.'),
+          locustHoh ? RS.esc(dn(locustHoh)) + ' had the fastest time and becomes the new Head of Household.' : 'Nobody finished, so the Head of Household competition is played as normal.'] });
+      rounds.push({ label: 'White Locust', week: weekNo, de: false, votes: {}, returned: [], hoh: null, hohLabel: '—', initialNoms: steps.map(function (s) { return s.h; }),
+        finalNoms: [out], pov: null, povLabel: '—', evicted: out, tally: [], tallyLabel: 'Call-Out Chain' });
+      return true;
+    }
+
     /* ---------------- BB24: Backstage Boss ---------------- */
     var bs = null;   // { boss, backstage[], week }
     function backstageWeek(act) {
@@ -1795,6 +2030,9 @@
         }
         premiereNight(act);
         ainsleyPremiere(act);
+        if (mastermindPremiere(act)) act = active();
+        if (sp.mastermind) mastermindExpire();
+        if (whiteLocust(act)) act = active();
         instigatorWeek(act);
         campSafe = campDirector();
         if (campSafe) act = active();
@@ -1864,10 +2102,16 @@
       if (tree) tree.noHoh = null;
       // BB25: the Nomination Competition losers are already on the block, so they can't play for HoH
       if (ncNoms && ncNoms.length) eligible = eligible.filter(function (h) { return ncNoms.indexOf(h) < 0; });
+      // BB27: only the four houseguests chosen by the Relic winner play the first HoH
+      if (!isDE && weekNo === 1 && mm && mm.four) { var four = mm.four.filter(function (h) { return h.active; }); if (four.length >= 2) eligible = four; }
+      // BB27 Week 2: players going for a secret power aren't playing for HoH
+      var spSeek = !isDE ? secretSeekers(eligible) : null;
+      if (spSeek) eligible = eligible.filter(function (h) { return !spSeek[h.id]; });
       if (sp.teams && sp.teams.captainsHoh && weekNo === 1 && !isDE && teams.length) eligible = teams.map(function (t) { return t.captain; });
       if (eligible.length < 2) eligible = act.slice();
       var hohRank = compete(eligible, hohComp);
-      var chosenHoh = !isDE && premiereHoh && premiereHoh.active && weekNo === 1 ? premiereHoh : null;
+      var chosenHoh = !isDE && premiereHoh && premiereHoh.active && weekNo === 1 ? premiereHoh :
+        !isDE && locustHoh && locustHoh.active && sp.whiteLocust && weekNo === sp.whiteLocust.week ? locustHoh : null;   // BB27: the call-out chain's fastest finisher
       if (chosenHoh) hohRank = [chosenHoh].concat(hohRank.filter(function (h) { return h !== chosenHoh; }));
       // Two groups, two Head of Household competitions (BB16/BB17 premieres): each group's winner is a Head of Household
       var hohGroupPages = null;
@@ -1899,13 +2143,18 @@
           groups: [{ label: 'Group ' + (gi + 1), hgs: gp[1].map(function (h) { return card(h, [], { gray: h !== gp[2] }); }) }, { hgs: [card(gp[2], [], { bare: true })] }],
           text: [RS.esc(dn(gp[2])) + ' wins and becomes one of this week\'s Heads of Household!'] });
       });
+      else if (chosenHoh && chosenHoh === locustHoh) push({ type: 'hoh', sidebar: 'HoH', title: 'Head of Household',
+        groups: [{ hgs: [card(chosenHoh, [{ t: 'Head of Household', cls: 'status-hoh' }])] }],
+        text: [RS.esc(dn(chosenHoh)) + ' had the fastest time in the call-out chain and is the new Head of Household!'] });
       else if (chosenHoh) push({ type: 'hoh', sidebar: 'First HoH', title: 'The First Head of Household',
         groups: [{ hgs: [card(chosenHoh, [{ t: 'Head of Household', cls: 'status-hoh' }])] }],
         text: ['The remaining ' + RS.esc(chosenHoh.firstHohTeam || 'team') + ' choose one of their own to be the first Head of Household: ' + RS.esc(dn(chosenHoh)) + '!'] });
       else compEvent({ type: 'hoh', sidebar: 'HoH Competition', title: 'Head of Household Competition', comp: hohComp,
         groups: [{ hgs: [card(hoh, [], { bare: true })].concat(hoh2 ? [card(hoh2, [], { bare: true })] : []) }],
         text: [hoh2 ? RS.esc(dn(hoh)) + ' and ' + RS.esc(dn(hoh2)) + ' are this week\'s Heads of Household!' : RS.esc(dn(hoh)) + ' wins the Head of Household competition!'] });
+      if (chosenHoh && chosenHoh === locustHoh) locustHoh = null;
       if (!isDE) runTwists('hoh', { hoh: hoh });
+      if (spSeek) secretPowerComp(spSeek, hohComp);
       pandoraFlags = {};
       if (!isDE) pandoraBox(hoh, act);
 
@@ -2136,6 +2385,24 @@
             { hgs: [card(hoh, [], { bare: true })], note: (ncSaved.length ? RS.esc(dn(hoh)) + ' won Head of Household and comes off the block. ' : '') + (hohPicks.length ? RS.esc(dn(hoh)) + ' saves ' + RS.esc(list(hohPicks)) + '.' : 'Nobody else needs to be saved.') },
             { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }), note: RS.esc(list(noms)) + ' stay nominated.' }], text: [] });
       } else {
+      // BB27 HOH Interrogation Power: the usurper tries to take over; the HoH must name them to stay in power
+      var itr = !isDE && sp.secretPowers ? interrogationCheck(hoh, act) : null;
+      if (itr) {
+        var itGroups = [{ hgs: [card(hoh, [{ t: 'Head of Household', cls: 'status-hoh' }])], note: 'Someone has activated the ' + RS.esc(itr.name) + ' to take over ' + RS.esc(dn(hoh)) + '\'s HoH. ' + RS.esc(dn(hoh)) + ' interrogates the house and names ' + RS.esc(dn(itr.guess)) + ' as the culprit.' }];
+        round.interrogation = { by: itr.h, hoh: hoh, guess: itr.guess, caught: itr.caught };
+        if (itr.caught) itGroups.push({ hgs: [card(itr.h, [{ t: 'Caught' }])], note: 'Correct! ' + RS.esc(dn(itr.h)) + ' was the usurper, and ' + RS.esc(dn(hoh)) + ' stays Head of Household.' });
+        else {
+          var oldHoh = hoh;
+          itGroups.push({ hgs: [card(itr.h, [{ t: 'New HoH', cls: 'status-hoh' }]), card(oldHoh, [{ t: 'Dethroned' }], { gray: true })],
+            note: 'Wrong! ' + RS.esc(dn(itr.h)) + ' reveals ' + pr(itr.h, 3) + ' as the usurper and takes over as Head of Household. ' + RS.esc(dn(oldHoh)) + ' is dethroned and, having had the chance to stop it, isn\'t immune.' });
+          delete safe[oldHoh.id];
+          round.dethroned = oldHoh;
+          hoh = itr.h; round.hoh = hoh; lastHoh = hoh;   // the dethroned HoH can play the next HoH; the usurper sits it out
+          if (third === hoh) third = null;
+          delete safe[hoh.id]; makeSafe(hoh, 'Head of Household');
+        }
+        push({ type: 'twist', sidebar: 'Interrogation', title: itr.name, groups: itGroups, text: [] });
+      }
       // BB26 Deepfake HOH: the holder dethrones the HoH before nominations and secretly takes over the week
       var dfBy = !isDE && sp.ainsley ? deepfakeCheck(hoh, act) : null;
       if (dfBy) {
@@ -2435,6 +2702,14 @@
           selNotes.push(RS.esc(dn(ring.h)) + ' uses the Ring of Replacement to take ' + RS.esc(dn(swapOut)) + '\'s spot in the Veto competition.');
         }
       }
+      // BB27 Mystery Competitor Power: a former houseguest takes one of the random Veto spots on the holder's behalf
+      var mcUse = !isDE && !preVeto && sp.secretPowers ? mysteryCompetitor(noms, players, drawn) : null;
+      if (mcUse) {
+        players.splice(players.indexOf(mcUse.bumped), 1);
+        round.mysteryCompetitor = { by: mcUse.h, bumped: mcUse.bumped };
+        selNotes.push(RS.esc(dn(mcUse.h)) + ' activates the ' + RS.esc(mcUse.name) + '! ' + RS.esc(mcUse.gname) + (mcUse.gdesc ? ' (' + RS.esc(mcUse.gdesc) + ')' : '') +
+          ' enters the house and takes ' + RS.esc(dn(mcUse.bumped)) + '\'s spot, playing on ' + RS.esc(dn(mcUse.h)) + '\'s behalf. If ' + RS.esc(mcUse.gname) + ' wins, ' + RS.esc(dn(mcUse.h)) + ' gets the Power of Veto.');
+      }
       if (!preVeto) players.forEach(function (pl) { pl.stats.vetoPlayed++; });
       if (!preVeto) push({
         type: 'vetoSelect', sidebar: 'Veto Selections', subtitle: 'Veto Player Selections',
@@ -2478,7 +2753,7 @@
         players.forEach(function (pl) { if (pl !== hoh && noms.indexOf(pl) < 0 && rng() < 0.25) optOuts.push(pl); });
         compPlayers = players.filter(function (pl) { return optOuts.indexOf(pl) < 0; });
       }
-      var povRank = preVeto ? [preVeto] : compete(compPlayers, povComp);
+      var povRank = preVeto ? [preVeto] : mcUse ? competeWithGuest(compPlayers, povComp, mcUse) : compete(compPlayers, povComp);
       var pov = povRank[0];
       if (!preVeto) pov.stats.pov++;
       round.pov = pov;
@@ -2487,6 +2762,11 @@
       if (pandoraFlags.goldenBall && pandoraFlags.goldenBall.active && pandoraFlags.goldenBall !== pov) holders.push({ hg: pandoraFlags.goldenBall, src: 'Golden Ball of Veto' });
       var povGroups = [{ hgs: [card(pov, [], { bare: true })] }];
       var povText = [RS.esc(dn(pov)) + ' wins the Power of Veto!'];
+      if (mcUse) {
+        round.mysteryCompetitor.won = mcUse.won;
+        povText = mcUse.won ? [RS.esc(mcUse.gname) + ' wins the competition on ' + RS.esc(dn(mcUse.h)) + '\'s behalf, so ' + RS.esc(dn(mcUse.h)) + ' is awarded the Power of Veto!']
+          : [RS.esc(mcUse.gname) + ' plays on ' + RS.esc(dn(mcUse.h)) + '\'s behalf but doesn\'t win.', RS.esc(dn(pov)) + ' wins the Power of Veto!'];
+      }
       var coVeto = [];
       if (!isDE && bestiePhase() && setOf(pov) && liveSet(setOf(pov)).length > 1) {
         // BB24 Co-Power of Veto: the winner's whole Festie Bestie group shares the Veto
@@ -2743,6 +3023,46 @@
             { hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominees are final.' }], text: [] });
       }
 
+      /* BB27 Mystery Veto Power: a solo Veto competition at the end of the Veto meeting */
+      var mvp27 = !isDE && sp.secretPowers ? mysteryVetoCheck(finalNoms) : null;
+      if (mvp27) {
+        var mvGroups = [{ hgs: [card(mvp27.h, [], { bare: true })], note: RS.esc(dn(mvp27.h)) + ' activates the ' + RS.esc(mvp27.name) + ' and plays ' + RS.esc(mvp27.comp.name) + ' alone for a second Power of Veto.' }];
+        round.mysteryVeto = { by: mvp27.h, won: mvp27.won };
+        if (!mvp27.won) mvGroups.push({ hgs: [], note: RS.esc(dn(mvp27.h)) + ' doesn\'t finish in time, so there is no second Veto this week.' });
+        else {
+          var mvPool = (round.savedList || []).concat(holders.map(function (x) { return x.hg; }), [mvp27.h, mvp27.target]);
+          var mvRepl = pickNoms(hoh, 1, finalNoms.concat(mvPool))[0];
+          if (mvRepl) {
+            finalNoms.splice(finalNoms.indexOf(mvp27.target), 1, mvRepl);
+            mvp27.h.stats.pov++; mvp27.target.stats.saved++; mvRepl.stats.noms++;
+            if (mvp27.target !== mvp27.h) bump(mvp27.target, mvp27.h, 0.4);
+            bump(mvRepl, hoh, -0.3);
+            round.finalNoms = finalNoms.slice(); round.savedList = (round.savedList || []).concat([mvp27.target]); round.replList = (round.replList || []).concat([mvRepl]);
+            round.mysteryVeto.target = mvp27.target; round.mysteryVeto.repl = mvRepl;
+            mvGroups.push({ hgs: [card(mvp27.h, [{ t: 'Mystery Veto', cls: 'status-pov' }])], note: RS.esc(dn(mvp27.h)) + ' wins the Mystery Veto and uses it on ' + (mvp27.target === mvp27.h ? pr(mvp27.h, 3) : RS.esc(dn(mvp27.target))) + '.' },
+              { hgs: [card(mvRepl, [{ t: 'Nominated', cls: 'status-nom' }])], note: RS.esc(dn(hoh)) + ' must name a replacement on the spot: ' + RS.esc(dn(mvRepl)) + '.' },
+              { hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominations are final.' });
+          } else mvGroups.push({ hgs: [], note: RS.esc(dn(mvp27.h)) + ' wins the Mystery Veto, but nobody is eligible to replace a nominee, so it goes unused.' });
+        }
+        push({ type: 'vetoCeremony', sidebar: 'Mystery Veto', title: mvp27.name, groups: mvGroups, text: [] });
+      }
+      /* BB27 BB Buy-Off: a final nominee pays the HoH $10,000 to come off the block */
+      var bo27 = !isDE && sp.mastermind ? buyOffCheck(hoh, finalNoms, act) : null;
+      if (bo27) {
+        var boRepl = pickNoms(hoh, 1, finalNoms.concat((round.savedList || []), holders.map(function (x) { return x.hg; }), [bo27.h]))[0];
+        if (boRepl) {
+          finalNoms.splice(finalNoms.indexOf(bo27.h), 1, boRepl);
+          bo27.h.stats.saved++; boRepl.stats.noms++;
+          bump(boRepl, hoh, -0.3);
+          round.finalNoms = finalNoms.slice(); round.savedList = (round.savedList || []).concat([bo27.h]); round.replList = (round.replList || []).concat([boRepl]);
+          round.buyOff = { by: bo27.h, repl: boRepl };
+          push({ type: 'diamondVeto', sidebar: 'Buy-Off Used', title: bo27.name,
+            groups: [{ hgs: [card(bo27.h, [], { bare: true }), card(hoh, [], { bare: true })], note: RS.esc((sp.mastermind.buyOffText || '{name} buys their way off the block.').replace(/\{name\}/g, dn(bo27.h)).replace(/\{hoh\}/g, dn(hoh))) },
+              { hgs: [card(boRepl, [{ t: 'Nominated', cls: 'status-nom' }])], note: RS.esc(dn(hoh)) + ' names ' + RS.esc(dn(boRepl)) + ' as the replacement nominee.' },
+              { hgs: finalNoms.map(function (n) { return card(n, []); }), note: 'The nominations are final.' }], text: [] });
+        } else mmPower && (mm.powers.buyOff.used = false);
+      }
+
       /* BB26 America's Power of Veto: one of the first four Veto meetings; America names the replacement */
       var amv = !isDE && sp.ainsley ? americasVeto(act, hoh, finalNoms, safe, (round.savedList || []).concat(holders.map(function (x) { return x.hg; }))) : null;
       if (amv) {
@@ -2960,7 +3280,7 @@
       rounds.push(round);
       if (!isDE) {
         instigatorPayday();
-        if (round.arena && sp.aiArena && sp.aiArena.endText && weekNo === Math.max.apply(null, sp.aiArena.weeks)) push({ type: 'twist', sidebar: 'AI Arena Ends', title: sp.aiArena.name || 'AI Arena', groups: [], text: [RS.esc(sp.aiArena.endText)] });
+        if (round.arena && sp.aiArena && sp.aiArena.endText && weekNo === Math.max.apply(null, sp.aiArena.weeks)) push({ type: 'twist', sidebar: (sp.aiArena.name || 'AI Arena') + ' Ends', title: sp.aiArena.name || 'AI Arena', groups: [], text: [RS.esc(sp.aiArena.endText)] });
         runTwists('eviction');
       }
     }
@@ -3471,7 +3791,7 @@
       if (sp.couples && weekNo === 1 && active().length % 2 === 0 && active().length >= 8) { couples = []; coupleRound(); continue; }
       if (couplePhase() && couples.filter(cAlive).length >= 4) { coupleRound(); continue; }
       evictionRound(false);
-      if ((deWeeks.indexOf(weekNo) >= 0 || teWeeks.indexOf(weekNo) >= 0) && active().length >= 5) {
+      if ((deWeeks.indexOf(weekNo) >= 0 || teWeeks.indexOf(weekNo) >= 0) && active().length >= (fmt.deMinActive || 5)) {   // BB27: a Final 4 round can be the week's second eviction
         deSuffix = 'de';
         newGroup(teWeeks.indexOf(weekNo) >= 0 ? 'Triple Eviction: Part 2' : 'Double Eviction', 'de');
         evictionRound(true);
