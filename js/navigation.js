@@ -74,7 +74,9 @@
   }
 
   function newsPanel() {
-    var news = site().news || [];
+    // only the newest few stories are shown (newsLimit in data/site.js, 6 by default), so the oldest drop off as new ones are added
+    var limit = site().newsLimit > 0 ? site().newsLimit : 6;
+    var news = (site().news || []).slice(0, limit);
     if (!news.length) return '';
     return '<div class="panel news-panel">' + news.map(function (n) {
       return '<div class="news-item"><span class="date">' + esc(n.date) + ' News:</span>' +
