@@ -360,8 +360,46 @@ test('CA2. Nobody nominates an alliance member without a reason (pawn, soured re
       } });
     });
   }
-  st.info = { unreasonedAllyNoms: allyNoms, allyPawnsAgreed: pawns, betrayals, betrayalReasons: reasons };
-  ok(st, pawns > 0, 'no ally pawns at all (backdoors should still be able to use a willing ally)');
+  st.info = { unreasonedAllyNoms: allyNoms, allyPawns: pawns, betrayals, betrayalReasons: reasons };
+  ok(st, pawns === 0, 'an alliance member was used as a pawn');
+});
+
+test('CA3. Nominating an ally is almost nonexistent (about one betrayal every 10+ seasons); at the very end alliances run their course instead', st => {
+  let seasons = 0, betrayals = 0, ranCourse = 0, unexplained = 0;
+  for (let n = 1; n <= 27; n++) for (let i = 0; i < Math.max(4, Math.round(RUNS / 10)); i++) {
+    const r = sim(n, i); seasons++;
+    r.events.forEach(e => (e.groups || []).forEach(g => {
+      const t = String(g.note || '').replace(/<[^>]+>/g, '');
+      ranCourse += (t.match(/has run its course/g) || []).length;
+      // each betrayal sentence must carry its reason (read up to the next betrayal, since names like "Nicole F." contain periods)
+      const parts = t.split(/(?=[A-Z][^.]*? betrayed |The [^.]*? has fallen apart after )/);
+      parts.filter(x => / betrayed .* by nominating |has fallen apart after /.test(x)).forEach(x => {
+        betrayals++;
+        if (!/relationship soured|biggest threat left|no one else left|no other (duo|set) left/.test(x)) unexplained++;
+      });
+    }));
+  }
+  st.info = { seasons, betrayalsPerSeason: (betrayals / seasons).toFixed(3), alliancesRanTheirCourse: ranCourse };
+  ok(st, betrayals / seasons < 0.15, 'ally nominations are too common: ' + (betrayals / seasons).toFixed(2) + ' per season');
+  ok(st, unexplained === 0, unexplained + ' betrayal messages without a reason');
+});
+
+test('AL1. Game Alliances: Excluded means the game forms no alliances of its own, but alliances set up in the editor still count', st => {
+  const c = cfg[20];
+  const custom = { relationships: {}, alliances: [{ name: 'The Custom Crew', members: c.cast.slice(0, 3).map(x => x.first + ' ' + x.last) }] };
+  let formedOn = 0;
+  for (let i = 0; i < 20; i++) {
+    const on = RS.simulateBigBrother({ config: c, title: 'BB20' }, c.cast, { seed: 'al' + i });
+    formedOn += on.events.filter(e => /form an alliance called/.test(JSON.stringify(e))).length;
+    const off = RS.simulateBigBrother({ config: c, title: 'BB20' }, c.cast, { seed: 'al' + i, alliances: false });
+    ok(st, !off.events.some(e => /form an alliance called/.test(JSON.stringify(e))), 'an alliance formed with Game Alliances excluded');
+    ok(st, off.winner, 'season finished with Game Alliances excluded');
+    const withCustom = RS.simulateBigBrother({ config: c, title: 'BB20' }, c.cast, { seed: 'al' + i, alliances: false, social: custom });
+    ok(st, /The Custom Crew/.test(JSON.stringify(withCustom.events)), 'the editor alliance was dropped');
+    ok(st, !withCustom.events.some(e => /form an alliance called/.test(JSON.stringify(e))), 'an alliance formed next to the custom one');
+  }
+  st.info = { alliancesFormedWhenIncluded: formedOn };
+  ok(st, formedOn > 0, 'with Game Alliances included the game should still form alliances');
 });
 
 let bad = 0;
