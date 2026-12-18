@@ -67,7 +67,7 @@
     S.error = null;
     try {
       S.result = RS.simulateBigBrother({ config: S.config, title: S.entry.title }, S.cast,
-        { seed: S.seed, format: S.options, social: S.social, logic: S.toggles.logic, events: S.toggles.events });
+        { seed: S.seed, format: S.options, social: S.social, logic: S.toggles.logic, events: S.toggles.events, alliances: S.toggles.alliances !== false });
     } catch (e) {
       S.result = null;
       S.error = e.message;
@@ -208,7 +208,8 @@
         '<a data-sim-action="social" data-mode="popularity">Popularity</a><span class="sep">|</span>' +
         '<a data-sim-action="social" data-mode="profiles">Profiles</a><br>' +
         'Logic: <a data-sim-action="toggle" data-toggle="logic">' + (S.toggles.logic ? 'Included' : 'Excluded') + '</a><span class="sep">|</span>' +
-        'House Events: <a data-sim-action="toggle" data-toggle="events">' + (S.toggles.events ? 'Included' : 'Excluded') + '</a>' +
+        'House Events: <a data-sim-action="toggle" data-toggle="events">' + (S.toggles.events ? 'Included' : 'Excluded') + '</a><span class="sep">|</span>' +
+        'Game Alliances: <a data-sim-action="toggle" data-toggle="alliances" title="When excluded, the game never forms alliances on its own; only the alliances you set up under Alliances are used.">' + (S.toggles.alliances !== false ? 'Included' : 'Excluded') + '</a>' +
         (S.socialSource === 'custom' ? '<span class="sep">|</span><a data-sim-action="socialreset">Use Default Social Settings</a>' : '') +
         '</div>';
       if (S.castSource === 'placeholder') html += '<p class="event-text" style="font-weight:normal">This season\'s cast hasn\'t been added yet, so numbered placeholder houseguests are being used. Use Edit Cast or Random Cast to play with names now.</p>';
@@ -557,7 +558,7 @@
       var cast = sv.cast && sv.cast.length ? sv.cast : (cfg.cast || []).filter(function (x) { return x && x.first; });
       var social = sv.socialSource === 'custom' && sv.social ? sv.social : JSON.parse(JSON.stringify(cfg.social || {}));
       var tg = sv.toggles || { logic: true, events: true };
-      var r = RS.simulateBigBrother({ config: cfg, title: sv.title }, cast, { seed: sv.seed, format: sv.options || {}, social: social, logic: tg.logic, events: tg.events });
+      var r = RS.simulateBigBrother({ config: cfg, title: sv.title }, cast, { seed: sv.seed, format: sv.options || {}, social: social, logic: tg.logic, events: tg.events, alliances: tg.alliances !== false });
       return SS.fileText(sv, r);
     });
   }
@@ -692,8 +693,10 @@
       case 'advanced': S.mode = 'advanced'; S.flash = ''; render(); global.scrollTo(0, 0); return;
       case 'social': S.mode = 'social'; S.socialMode = t.getAttribute('data-mode'); S.flash = ''; render(); global.scrollTo(0, 0); return;
       case 'toggle': {
-        var tg = t.getAttribute('data-toggle'); S.toggles[tg] = !S.toggles[tg];
+        var tg = t.getAttribute('data-toggle'); S.toggles[tg] = S.toggles[tg] === false;   // a setting that's never been changed counts as Included
         Store().set(key('toggles'), S.toggles);
+        if (tg === 'alliances') return restart(true, S.toggles[tg] ? 'The game will form its own alliances again. The season has been re-simulated.' :
+          'The game will no longer form alliances on its own; only the alliances you set up under Alliances are used. The season has been re-simulated.');
         return restart(true, (tg === 'logic' ? 'Logic ' : 'House events ') + (S.toggles[tg] ? 'included.' : 'excluded.') + ' The season has been re-simulated.');
       }
       case 'socialreset': Store().remove(key('social')); return restart(true, 'Default social settings restored.');
