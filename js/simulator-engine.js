@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 2;   // 2: allies only nominate each other for a reason
+  RS.ENGINE_VERSION = 3;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -129,6 +129,7 @@
     var social = options.social || {};
     var logic = options.logic !== false;     // "Logic: Included" -> decisions follow relationships/alliances
     var eventsOn = options.events !== false; // "Events: Included" -> weekly house events
+    var autoAlliances = options.alliances !== false;   // "Game Alliances: Excluded" -> only the alliances set up in the editor
     var profiles = social.profiles || {}, popularity = social.popularity || {};
 
     /* houseguests, sorted alphabetically like the reference */
@@ -237,16 +238,16 @@
       if (lb < 0.35) return false;
       return hgs.every(function (x) { return x === a || x === b || !x.active || like(a, x) <= lb; });
     }
-    /* Why `by` might nominate an alliance member anyway: their relationship has soured, or late in the game a
-       strategic player turns on an ally who has become the biggest threat in the house. (Agreeing to be a backdoor
-       pawn is the third reason; that's handled where the pawn is chosen.) Without a reason, allies don't go up. */
+    /* Nominating an ally is rare on the show, so it takes a real reason: a genuine falling-out, or the very end of
+       the game (six or fewer left), where a highly strategic player turns on an ally who is clearly the biggest
+       threat left. Otherwise allies only go up when there's literally no one else to nominate. */
     function allyReason(by, h) {
       if (!allied(by, h)) return null;
-      if (like(by, h) < 0) return 'soured';
+      if (like(by, h) < -0.3) return 'soured';
       var act0 = active();
-      if (by.strategy >= 0.6 && act0.length <= 8) {
-        var top = act0.filter(function (x) { return x !== by; }).sort(function (a, b) { return threat(b) - threat(a); })[0];
-        if (top === h) return 'threat';
+      if (by.strategy >= 0.7 && act0.length <= 6) {
+        var ranked = act0.filter(function (x) { return x !== by; }).sort(function (a, b) { return threat(b) - threat(a); });
+        if (ranked[0] === h && (!ranked[1] || threat(h) - threat(ranked[1]) >= 0.08)) return 'threat';
       }
       return null;
     }
@@ -414,6 +415,7 @@
       return pool[pool.length - 1];
     }
     function formAlliance(a, act, threshold) {
+      if (!autoAlliances) return null;   // the player turned off the game making its own alliances
       var t = threshold == null ? 0.25 : threshold;
       var partners = act.filter(function (x) { return x !== a && like(a, x) > t && like(x, a) > t; })
         .sort(function (x, y) { return like(a, y) - like(a, x); }).slice(0, 1 + rng.int(3));
@@ -1026,6 +1028,8 @@
       if (!opts.length) return null;
       var okDuos = opts.filter(function (pp) { return !closeAlly(hoh, pp[0]) && !closeAlly(hoh, pp[1]); });
       if (okDuos.length) opts = okDuos;   // never a duo with the HoH's closest ally in it, if there's another choice
+      var noAllyDuos = opts.filter(function (pp) { return !unreasonedAlly(hoh, pp[0]) && !unreasonedAlly(hoh, pp[1]); });
+      if (noAllyDuos.length) opts = noAllyDuos;   // nor one with an ally they have no reason to nominate
       function sc(pp) { return !logic ? rng() : (like(hoh, pp[0]) + like(hoh, pp[1])) / 2 - (threat(pp[0]) + threat(pp[1])) * 0.2 + (rng() - 0.5) * 0.25; }
       opts.forEach(function (pp) { pp.s = sc(pp); });
       opts.sort(function (x, y) { return x.s - y.s; });
@@ -1897,6 +1901,8 @@
       if (!opts.length) return null;
       var okSets = opts.filter(function (st) { return !st.some(function (h) { return closeAlly(hoh, h); }); });
       if (okSets.length) opts = okSets;
+      var noAllySets = opts.filter(function (st) { return !st.some(function (h) { return unreasonedAlly(hoh, h); }); });
+      if (noAllySets.length) opts = noAllySets;
       function sc(st) { return !logic ? rng() : st.reduce(function (t, h) { return t + like(hoh, h) - threat(h) * 0.2; }, 0) / st.length + (rng() - 0.5) * 0.25; }
       opts.forEach(function (st) { st._s = sc(st); });
       opts.sort(function (a, b) { return a._s - b._s; });
@@ -2317,8 +2323,8 @@
           nsc[h.id] = !logic ? rng() :
             like(byHoh, h) - threat(h) * (0.3 + byHoh.strategy * 0.6) + (h.pop - 0.5) * 0.35 + (shielded[h.id] ? 2 : 0) + (rng() - 0.5) * 0.25 +
             (preVeto === h && byHoh === hoh ? 0.6 : 0) +   // nominating the Veto holder is usually wasted, since they can save themselves
-            (closeAlly(byHoh, h) ? 10 : 0) +   // never the HoH's closest ally, if anyone else can go up
-            (unreasonedAlly(byHoh, h) ? 4 : 0);   // nor an alliance member they have no reason to nominate
+            (closeAlly(byHoh, h) ? 20 : 0) +   // never the HoH's closest ally, if anyone else can go up (ranks below even a protected ally)
+            (unreasonedAlly(byHoh, h) ? 8 : 0);   // nor an alliance member they have no reason to nominate
         });
         candidates.sort(function (a, b) { return nsc[a.id] - nsc[b.id]; });
         return candidates.slice(0, count);
@@ -2343,8 +2349,9 @@
         // a pawn: someone friendly enough to go along with it and unlikely to be voted out over the secondary target,
         // but never the HoH's closest ally (cands already leaves them out). Trust is capped so the pawn isn't simply
         // the HoH's best friend; how safe they'd be on the block matters as much.
-        var pawnScore = function (h) { return Math.min(like(byHoh, h), 0.5) + (allied(byHoh, h) ? 0.25 : 0) + h.pop * 0.35 - threat(h) * 0.5; };
-        var pawn = cands.filter(function (h) { return h !== target && (allied(byHoh, h) || like(byHoh, h) > 0.15); })
+        var pawnScore = function (h) { return Math.min(like(byHoh, h), 0.5) + h.pop * 0.35 - threat(h) * 0.5; };
+        // (never an alliance member: putting an ally on the block, even as a pawn, is rare on the show)
+        var pawn = cands.filter(function (h) { return h !== target && !allied(byHoh, h) && like(byHoh, h) > 0.15; })
           .sort(function (a, b) { return pawnScore(b) - pawnScore(a); })[0];
         var secondary = ranked.filter(function (h) { return h !== target && h !== pawn; })[0];
         if (!pawn || !secondary) return base;
@@ -2450,16 +2457,25 @@
       var duoNomNote = (duoPhase() && noms.length === 2 && duoPartner(noms[0]) === noms[1]) || (!isDE && bestiePhase() && setOf(noms[0]) && noms.every(function (n) { return setOf(n) === setOf(noms[0]); }));
       round.thirdNominee = third;
       var betrayal = [];
+      // who else the HoH could have nominated (worked out before any alliance ends below)
+      var nonAllyLeft = act.filter(function (x) { return x !== hoh && noms.indexOf(x) < 0 && !safe[x.id] && !allied(hoh, x) && !closeAlly(hoh, x); }).length;
       noms.forEach(function (n) {
         if (n === third || invisibleHoh) return;   // nobody knows who the Invisible HoH is, so no one feels betrayed
         if (n === pawnAgreed) return;   // a pawn from the alliance agreed to go up, so it isn't a betrayal
         if (ncNoms && ncNoms.length) return;   // BB25: the Nomination Competitions put them on the block, not the HoH
         var why = allyReason(hoh, n);
-        var others = act.filter(function (x) { return x !== hoh && noms.indexOf(x) < 0 && !safe[x.id] && !allied(hoh, x) && !closeAlly(hoh, x); });
+        var others = { length: nonAllyLeft };
+        // (in the Dynamic Duo / Festie Bestie weeks the HoH nominates whole pairs or sets, and only picks one with an ally when every option has one)
         var whyText = why === 'soured' ? ' after their relationship soured' : why === 'threat' ? ', seeing ' + pr(n, 1) + ' as the biggest threat left in the house' :
-          !others.length ? ', with no one else left to nominate' : '';
+          !others.length ? ', with no one else left to nominate' : duoNomNote ? (bestiePhase() ? ', with no other set left to nominate' : ', with no other duo left to nominate') : '';
         alliances.forEach(function (al) {
           if (al.broken || al.members.indexOf(hoh) < 0 || al.members.indexOf(n) < 0) return;
+          // endgame: with six or fewer left and only allies to choose from, the alliance has simply run its course
+          if (!why && !others.length && act.length <= 6) {
+            al.broken = true; al.brokenWeek = weekNo; al.ranCourse = true;
+            betrayal.push('With only ' + act.length + ' houseguests left, ' + al.name + ' has run its course.');
+            return;
+          }
           bump(n, hoh, -0.4); al.loyalty -= 3;
           if (al.loyalty <= 2) { al.broken = true; al.brokenWeek = weekNo; betrayal.push(al.name + ' has fallen apart after ' + dn(hoh) + ' nominated ' + dn(n) + whyText + '.'); }
           else betrayal.push(dn(hoh) + ' betrayed ' + al.name + ' by nominating ' + dn(n) + whyText + '.');
@@ -2949,7 +2965,7 @@
         var replAll = replPool.slice();
         replPool = noClose(namer, replPool);   // the namer never puts up their closest ally if anyone else is eligible
         var rsc = {};
-        replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (unreasonedAlly(namer, h) ? 4 : 0) + (rng() - 0.5) * 0.2; });
+        replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (unreasonedAlly(namer, h) ? 8 : 0) + (rng() - 0.5) * 0.2; });
         // the HoH sticks to the plan: when the target can be named, the target is the replacement
         if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && !unreasonedAlly(hoh, hohPlan.target)) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
         replPool.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
@@ -2968,7 +2984,8 @@
         var replExtra = [];
         if (alsoSaved && duoPhase()) {
           var rp = duoPartner(repl);
-          var r2 = rp && replPool.indexOf(rp) >= 0 ? rp : replPool.filter(function (h) { return h !== repl; })[0] || null;
+          // a duo goes up as a pair, so the partner comes along even if the namer would avoid them on their own
+          var r2 = rp && replAll.indexOf(rp) >= 0 ? rp : replPool.filter(function (h) { return h !== repl; })[0] || replAll.filter(function (h) { return h !== repl; })[0] || null;
           if (r2) replExtra = [r2];
         }
         if (!isDE && bestiePhase() && alsoSavedList.length) {
