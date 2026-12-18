@@ -75,6 +75,27 @@ test('6. Special third nominees (BB15 MVP, BB18 Roadkill, BB19 Temptation) are o
   }); });
   ok(st, st.seen > 0, 'no 3-nominee rounds');
 });
+test('6b. BB19 Temptation Competition: held after the HoH competition and before the nomination ceremony in Weeks 5-7 (never in a double eviction); its winner is not nominated and its last-place finisher is the third nominee', st => {
+  for (let i = 0; i < RUNS / 2; i++) {
+    const r = sim(19, i), weeks = {};
+    r.groups.forEach(g => {
+      const evs = g.events.map(ix => r.events[ix]);
+      const t = evs.findIndex(e => e.sidebar === 'Temptation Competition'), hoh = evs.findIndex(e => e.type === 'hoh' || e.sidebar === 'HoH Competition'), nom = evs.findIndex(e => e.sidebar === 'Nomination Ceremony');
+      if (/Double Eviction/.test(g.label)) { ok(st, t < 0, 'Temptation Competition in a double eviction'); return; }
+      const wk = (g.label.match(/^Week (\d+)$/) || [])[1];
+      if (t < 0) { ok(st, !['5', '6', '7'].includes(wk) || nom < 0, 'no Temptation Competition in ' + g.label); return; }
+      st.seen++; weeks[wk] = 1;
+      ok(st, ['5', '6', '7'].includes(wk), 'Temptation Competition in ' + g.label);
+      ok(st, hoh >= 0 && hoh < t && t < nom, g.label + ': order HoH ' + hoh + ', Temptation ' + t + ', Nominations ' + nom);
+      const tg = evs[t].groups, winner = tg[1] && tg[1].hgs[0] && tg[1].hgs[0].id, last = tg[2] && tg[2].hgs[0] && tg[2].hgs[0].id;
+      const rd = r.rounds.find(x => x.week === +wk && !x.de);
+      if (!rd) return;
+      ok(st, !rd.initialNoms.some(h => h.id === winner), g.label + ': Temptation winner nominated');
+      if (last) ok(st, rd.thirdNominee && rd.thirdNominee.id === last && rd.initialNoms.some(h => h.id === last), g.label + ': last place is not the third nominee');
+    });
+  }
+  ok(st, st.seen > 0, 'no Temptation Competitions seen');
+});
 test('7a. BB13 Dynamic Duos: duos are nominated together and a Veto save keeps the pair together', st => {
   for (let i = 0; i < RUNS; i++) { const r = sim(13, i); stdRounds(r).filter(rd => rd.week <= 3).forEach(rd => {
     st.seen++; ok(st, rd.initialNoms.length === 2, 'duo week not 2 noms');
