@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36412173/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36524065/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -351,3 +351,25 @@ Regression suites:
   - BB22 repeat HoHs: all 10 of 10 in 300 sims came from the Replay.
 - BB19 tests t11 and t13: no violations.
 - Browser walk (Playwright, every page, 2 runs × 24 seasons): no JavaScript errors, bad text or broken images, apart from the known missing `bbN.png` season logos (an SVG fallback is shown).
+
+### Follow-up: allies only nominate each other for a reason
+
+**Problem:** HoHs and other nominators sometimes put up members of their own alliance for no reason, while non-allies were available. When an ally was used as a backdoor pawn, the nomination page called it a betrayal of the alliance.
+
+**Fix** (`js/simulator-engine.js`: `allyReason`, `unreasonedAlly`, `noClose`, `pickNoms`, `planNoms`, the Veto Ceremony replacement, the nomination ceremony text):
+- An alliance member only goes up for one of these reasons:
+  1. **They've agreed to be a backdoor pawn.** The page says "X, an ally, has agreed to go up as a pawn". It isn't a betrayal, doesn't damage the alliance, and barely hurts the relationship.
+  2. **The relationship has soured** (the nominator no longer likes them).
+  3. **Late in the game** (8 or fewer left), a strategic player (strategy 0.6+) turns on an ally who has become **the biggest threat in the house**.
+  4. **There's no one else to nominate:** every eligible houseguest is an ally or a closest ally.
+- This covers initial nominations, AI Arena and Block Buster third nominees, backdoor targets, replacement nominees, and the twist and power nominations that already use the closest-ally rule.
+- A backdoor target who becomes an ally during the week is no longer put up. The plan is dropped, just like a target who becomes a closest ally.
+- Every betrayal message now gives its reason: "…after their relationship soured", "…, seeing him as the biggest threat left in the house", or "…, with no one else left to nominate".
+- BB25's Nomination Competition losers aren't treated as betrayals, since the competition put them on the block, not the HoH.
+
+**Results** (`test-mechanics.js` CA2, all 27 seasons):
+- 0 ally nominations without a reason when a non-ally could go up. With the old code the same measure found 15 in 540 seasons.
+- Ally pawns still happen and are described as agreed: 60 in the test run.
+- Backdoor attempts are unchanged at 12% of eligible weeks.
+
+This changes how seeds play out, so `RS.ENGINE_VERSION` is now 2. Saves and season codes from before this update load with the note that they may play out a little differently; season files are unaffected.
