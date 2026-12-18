@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36524065/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36525121/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -373,3 +373,31 @@ Regression suites:
 - Backdoor attempts are unchanged at 12% of eligible weeks.
 
 This changes how seeds play out, so `RS.ENGINE_VERSION` is now 2. Saves and season codes from before this update load with the note that they may play out a little differently; season files are unaffected.
+
+### Follow-up: nominating an ally is almost nonexistent; Game Alliances switch
+
+**Correction to the previous follow-up:** counting ally pawns as well as betrayals, that change did not reduce ally nominations overall (0.63 to 0.66 per season), because ally pawns replaced the no-reason nominations.
+
+**Fix** (`js/simulator-engine.js`):
+- **Pawns are never alliance members.** The backdoor pawn is a friendly non-ally.
+- **Soured** now means a genuine falling-out (the nominator's feelings below -0.3, not just below 0).
+- **Late-game threat** now needs six or fewer left, a very strategic nominator (strategy 0.7+), and an ally who is clearly the biggest threat (ahead of the next player by a margin).
+- **The endgame:** once six or fewer remain and every eligible houseguest is an ally, the alliance **runs its course** ("With only 4 houseguests left, The X has run its course.") instead of being betrayed. There's no relationship damage; final-two deals stay protected by the closest-ally rule.
+- Ally and closest-ally penalties in the nomination scoring were raised so that no other factor can outweigh them: an ally ranks below every non-ally, and a closest ally below everyone.
+- Dynamic Duo and Festie Bestie weeks avoid pairs and sets that include an ally. A replaced duo still goes up together. When every option includes an ally, the message says so.
+
+**Results** (540 seasons, same seeds):
+
+| | Original | Previous follow-up | Now |
+|---|---|---|---|
+| Ally nominations per season (betrayals plus ally pawns) | 0.63 | 0.66 | **0.07** |
+| Backdoor rate | 8.2% | 7.6% | 7.3% |
+
+That's about one ally betrayal every 14 seasons, each a genuine falling-out or an end-of-game move on the biggest threat. `test-mechanics.js` CA3 enforces under 0.15 per season and a reason on every betrayal message.
+
+**Game Alliances switch:** the season page has a new **Game Alliances: Included / Excluded** switch next to Logic and House Events.
+- When Excluded, the game never forms alliances on its own. Alliances set up under **Alliances** (the social editor) are still used.
+- The setting is saved per season and carried in saves, season codes and season files.
+- `test-mechanics.js` AL1 checks it.
+
+`RS.ENGINE_VERSION` is now 3.
