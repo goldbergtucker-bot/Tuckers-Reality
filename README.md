@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36511618/README.md)
+[README.md](https://github.com/user-attachments/files/36525128/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -220,3 +220,6 @@ Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 - **Load Season** takes a pasted code, a season file, or one of your saves. A code or file for another season is handed to that season's page.
 - A **code** (`TR1-…`) holds only the recipe: seed, cast, rules, relationships and settings. It is rebuilt when loaded. A **file** (`.json`) also holds the finished season and is always shown exactly as stored, even after a refresh, until the season is re-simulated.
 - `js/season-share.js` makes and reads codes and files. `RS.ENGINE_VERSION` in `js/simulator-engine.js` is stored with every save and code. **Bump it whenever a change makes the same seed and cast play out differently**, so older saves and codes warn that they may replay a little differently.
+
+## Game Alliances switch
+The season page's **Game Alliances: Included / Excluded** switch (`S.toggles.alliances`, passed to the engine as `options.alliances`) controls whether the engine forms alliances on its own (`formAlliance`). Alliances from the social editor are always used. A switch that has never been touched counts as Included.
