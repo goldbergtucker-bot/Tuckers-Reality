@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 3;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen
+  RS.ENGINE_VERSION = 4;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -1121,6 +1121,12 @@
         var tp = mode === 'fieldTrip'
           ? act.filter(function (h) { return h !== hoh && noms.indexOf(h) < 0; }).sort(function () { return rng() - 0.5; }).slice(0, 3)
           : act.filter(function (h) { return h !== hoh && noms.indexOf(h) < 0 && rng() < (logic ? 0.25 + (h.skill.physical + h.skill.mental) * 0.25 : 0.5); });
+        if (mode === 'temptation' && tp.length < 2) {
+          // BB19 always had players (four opted in each week): if too few volunteer, the most confident competitors step up
+          act.filter(function (h) { return h !== hoh && noms.indexOf(h) < 0 && tp.indexOf(h) < 0; })
+            .sort(function (a, b) { return (b.skill.physical + b.skill.mental) - (a.skill.physical + a.skill.mental); })
+            .slice(0, 2 - tp.length).forEach(function (h) { tp.push(h); });
+        }
         if (tp.length < 2) return null;
         var tOrder = compete(tp, tComp), tw = tOrder[0], tl = tOrder[tOrder.length - 1];
         if (makeSafe) makeSafe(tw, mode === 'fieldTrip' ? 'Field Trip Winner' : 'Temptation Winner');
@@ -2369,7 +2375,7 @@
       var third = (thirdNomPending && thirdNomPending.active && thirdNomPending !== hoh) ? thirdNomPending : null;
       var arenaOn = !isDE && sp.aiArena && (sp.aiArena.weeks || []).indexOf(weekNo) >= 0 && act.length >= 6;
       thirdNomPending = null;
-      var noms, apNom = null, botbDethroned = null;
+      var noms, apNom = null, botbDethroned = null, temptEarly = false, temptThird = null;
       if (botbOn) {
         var n1 = pickNoms(hoh, 2, [hoh2]);
         var n2 = pickNoms(hoh2, 2, [hoh].concat(n1));
@@ -2441,6 +2447,13 @@
         hoh = dfBy; round.hoh = hoh; lastHoh = null;   // both of them can play in the next HoH competition
         delete safe[hoh.id];
       }
+      // BB19 Temptation Competition: held after the HoH competition and before the nomination ceremony,
+      // so its winner is already safe and its last-place finisher goes up as the third nominee
+      if (!isDE && !botbOn && !third && sp.mvp && sp.mvp.weeks && sp.mvp.weeks[weekNo] === 'temptation') {
+        temptEarly = true;
+        temptThird = mvpNominee(hoh, [], safe, act, makeSafe);
+        if (temptThird) { third = temptThird; round.compNominee = temptThird; }
+      }
       noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || planNoms(hoh, third);
       // BB26 AI Arena: the HoH names a third nominee
       if (arenaOn && noms.length === 2) { var arenaThird = pickNoms(hoh, 1, noms.concat(third ? [third] : []))[0]; if (arenaThird) noms.push(arenaThird); }
@@ -2463,6 +2476,7 @@
         if (n === third || invisibleHoh) return;   // nobody knows who the Invisible HoH is, so no one feels betrayed
         if (n === pawnAgreed) return;   // a pawn from the alliance agreed to go up, so it isn't a betrayal
         if (ncNoms && ncNoms.length) return;   // BB25: the Nomination Competitions put them on the block, not the HoH
+        if (n === apNom) return;   // BB8: America chose this nominee for America's Player, so it isn't the HoH's betrayal
         var why = allyReason(hoh, n);
         var others = { length: nonAllyLeft };
         // (in the Dynamic Duo / Festie Bestie weeks the HoH nominates whole pairs or sets, and only picks one with an ally when every option has one)
@@ -2489,7 +2503,7 @@
           { hgs: [card(hoh, [], { bare: true })], note: invisibleHoh ? 'The Invisible Head of Household, ' + RS.esc(dn(hoh)) + ', makes nominations in secret.' : RS.esc(dn(hoh)) + ' begins the nomination ceremony.' },
           { hgs: noms.map(function (n) { return card(n, [], { bare: true }); }),
             note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated' + (duoNomNote ? (bestiePhase() ? ' as a set of Festie Besties.' : ' as a duo.') : '.') +
-              (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee.' : '') +
+              (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee' + (third === temptThird ? ' after finishing last in the Temptation Competition' : '') + '.' : '') +
               (apNom ? ' America chose ' + RS.esc(dn(apNom)) + ' as one of the nominees.' : '') +
               (hohPlan && hohPlan.type === 'backdoor' && noms.indexOf(hohPlan.pawn) >= 0 ? ' Behind the scenes, ' + RS.esc(dn(hoh)) + ' is hoping the Veto gets used so ' + pr(hoh, 0) + ' can backdoor ' + RS.esc(dn(hohPlan.target)) + '. ' + RS.esc(dn(hohPlan.pawn)) + (pawnAgreed ? ', an ally, has agreed to go up as a pawn.' : ' is a pawn.') : '') +
               betrayal.map(function (b) { return ' ' + RS.esc(b); }).join('') }]
@@ -2497,7 +2511,7 @@
         text: []
       });
       }
-      var mvpMode = !isDE && !botbOn && sp.mvp && sp.mvp.weeks && sp.mvp.weeks[weekNo];
+      var mvpMode = !isDE && !botbOn && !temptEarly && sp.mvp && sp.mvp.weeks && sp.mvp.weeks[weekNo];
       // a second nominator replaces the HoH's second pick (co-HoH care package, America's Prankster)
       var nominator2 = null, n2Label = '';
       if (!isDE && !botbOn && giftCoHoh && giftCoHoh.active && noms.indexOf(giftCoHoh) < 0 && giftCoHoh !== hoh) { nominator2 = giftCoHoh; n2Label = 'As Co-Head of Household, '; }
@@ -3152,7 +3166,7 @@
         hx.used = true;
         tick('pendant');
         push({ type: 'hex', sidebar: 'Halting Hex', title: 'Halting Hex',
-          groups: [{ hgs: [card(hx.h, [], { bare: true })], note: RS.esc(dn(hx.h)) + ' uses the Halting Hex! This week\'s eviction is cancelled, and ' + RS.esc(list(finalNoms)) + ' are all safe.' }], text: [] });
+          groups: [{ hgs: [card(hx.h, [], { bare: true })], note: RS.esc(dn(hx.h)) + ' uses the Halting Hex! This week\'s eviction is cancelled, and ' + RS.esc(list(finalNoms)) + (finalNoms.length === 2 ? ' are both safe.' : ' are all safe.') }], text: [] });
         round.cancelled = true; round.evicted = null; round.evictedAll = []; round.evictedLabel = 'No Eviction'; round.tally = []; round.tallyLabel = 'Halting Hex';
         rounds.push(round);
         if (!isDE) runTwists('eviction');
