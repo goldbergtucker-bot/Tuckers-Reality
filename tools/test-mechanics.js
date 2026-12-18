@@ -9,7 +9,7 @@ load('js/app.js'); load('js/simulator-engine.js'); load('data/big-brother/defaul
 const RS = global.RealitySim;
 const RUNS = +process.argv[2] || 300;
 const cfg = {};
-for (let n = 1; n <= 26; n++) { load('data/big-brother/bb' + n + '-config.js'); cfg[n] = RS.seasonConfigs['big-brother/bb' + n]; }
+for (let n = 1; n <= 27; n++) { load('data/big-brother/bb' + n + '-config.js'); cfg[n] = RS.seasonConfigs['big-brother/bb' + n]; }
 const sim = (n, i, o) => RS.simulateBigBrother({ config: cfg[n], title: 'BB' + n }, cfg[n].cast, Object.assign({ seed: 'mech' + n + '_' + i }, o || {}));
 
 const results = [];
@@ -330,7 +330,7 @@ test('V3. Third nominees from a competition or the curse (BB19 Temptation & curs
 });
 test('CA1. Nobody nominates their closest ally (as a pawn, a replacement or any other nominee) when someone else could go up', st => {
   let rounds = 0, pawns = 0;
-  for (let n = 1; n <= 26; n++) for (let i = 0; i < Math.max(4, Math.round(RUNS / 10)); i++) {
+  for (let n = 1; n <= 27; n++) for (let i = 0; i < Math.max(4, Math.round(RUNS / 10)); i++) {
     const r = sim(n, i);
     rounds += r.rounds.length;
     (r.closeNoms || []).forEach(x => ok(st, false, 'bb' + n + ' week ' + x.week + ': ' + x.by + ' nominated their closest ally ' + x.nominee));
@@ -339,6 +339,29 @@ test('CA1. Nobody nominates their closest ally (as a pawn, a replacement or any 
   }
   st.info = { rounds, backdoorPawns: pawns };
   ok(st, pawns > 0, 'no backdoor plans at all');
+});
+
+test('CA2. Nobody nominates an alliance member without a reason (pawn, soured relationship or late-game biggest threat) when a non-ally could go up', st => {
+  let allyNoms = 0, pawns = 0, betrayals = 0, reasons = { soured: 0, threat: 0 };
+  for (let n = 1; n <= 27; n++) for (let i = 0; i < Math.max(4, Math.round(RUNS / 10)); i++) {
+    const r = sim(n, i);
+    ok(st, Array.isArray(r.allyNoms), 'bb' + n + ' allyNoms missing');
+    (r.allyNoms || []).forEach(x => { allyNoms++; ok(st, false, 'bb' + n + ' week ' + x.week + ': ' + x.by + ' nominated their ally ' + x.nominee + ' for no reason'); });
+    r.events.forEach(e => {
+      const t = JSON.stringify(e);
+      if (/has agreed to go up as a pawn/.test(t)) pawns++;
+      if (/betrayed .* by nominating|has fallen apart after/.test(t)) betrayals++;
+      if (/after their relationship soured/.test(t)) reasons.soured++;
+      if (/as the biggest threat left in the house/.test(t)) reasons.threat++;
+      // an ally who agreed to be the pawn is never called a betrayal on the same page
+      (e.groups || []).forEach(g => { if (g.note && /has agreed to go up as a pawn/.test(g.note)) {
+        const pawn = (g.note.match(/(?:backdoor [^.]+\. )([^,]+), an ally, has agreed/) || [])[1];
+        if (pawn) ok(st, !new RegExp('nominating ' + pawn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[ .,]').test(g.note), 'bb' + n + ': agreed pawn ' + pawn + ' also called a betrayal');
+      } });
+    });
+  }
+  st.info = { unreasonedAllyNoms: allyNoms, allyPawnsAgreed: pawns, betrayals, betrayalReasons: reasons };
+  ok(st, pawns > 0, 'no ally pawns at all (backdoors should still be able to use a willing ally)');
 });
 
 let bad = 0;
