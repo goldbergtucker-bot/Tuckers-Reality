@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 1;
+  RS.ENGINE_VERSION = 2;   // 2: allies only nominate each other for a reason
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -237,18 +237,38 @@
       if (lb < 0.35) return false;
       return hgs.every(function (x) { return x === a || x === b || !x.active || like(a, x) <= lb; });
     }
-    // drop the nominator's closest allies from a pool of possible nominees (unless that leaves fewer than `need`)
+    /* Why `by` might nominate an alliance member anyway: their relationship has soured, or late in the game a
+       strategic player turns on an ally who has become the biggest threat in the house. (Agreeing to be a backdoor
+       pawn is the third reason; that's handled where the pawn is chosen.) Without a reason, allies don't go up. */
+    function allyReason(by, h) {
+      if (!allied(by, h)) return null;
+      if (like(by, h) < 0) return 'soured';
+      var act0 = active();
+      if (by.strategy >= 0.6 && act0.length <= 8) {
+        var top = act0.filter(function (x) { return x !== by; }).sort(function (a, b) { return threat(b) - threat(a); })[0];
+        if (top === h) return 'threat';
+      }
+      return null;
+    }
+    function unreasonedAlly(by, h) { return logic && !!by && allied(by, h) && !closeAlly(by, h) && !allyReason(by, h); }
+    // drop the nominator's closest allies, then any other allies they have no reason to nominate, from a pool of
+    // possible nominees (each step only if it still leaves `need` people to choose from)
     function noClose(by, pool, need) {
       if (!logic || !by) return pool;
+      need = need || 1;
       var f = pool.filter(function (h) { return !closeAlly(by, h); });
-      return f.length >= (need || 1) ? f : pool;
+      if (f.length < need) return pool;
+      var g = f.filter(function (h) { return !unreasonedAlly(by, h); });
+      return g.length >= need ? g : f;
     }
-    // test hook: a close ally nominated although someone else could have been named
-    var closeNoms = [];
-    function auditNom(by, chosen, pool) {
+    // test hooks: a close ally, or an ally with no reason, nominated although someone else could have been named
+    var closeNoms = [], allyNoms = [];
+    function auditNom(by, chosen, pool, pawnX) {
       if (!logic || !by) return;
       var spare = pool.filter(function (h) { return h !== by && !closeAlly(by, h) && chosen.indexOf(h) < 0; }).length;
       chosen.forEach(function (h) { if (closeAlly(by, h) && spare > 0) closeNoms.push({ week: weekNo, by: by.name, nominee: h.name }); });
+      var spareNon = pool.filter(function (h) { return h !== by && !allied(by, h) && !closeAlly(by, h) && chosen.indexOf(h) < 0; }).length;
+      chosen.forEach(function (h) { if (h !== pawnX && unreasonedAlly(by, h) && spareNon > 0) allyNoms.push({ week: weekNo, by: by.name, nominee: h.name }); });
     }
 
     var active = function () { return hgs.filter(function (h) { return h.active; }); };
@@ -2297,7 +2317,8 @@
           nsc[h.id] = !logic ? rng() :
             like(byHoh, h) - threat(h) * (0.3 + byHoh.strategy * 0.6) + (h.pop - 0.5) * 0.35 + (shielded[h.id] ? 2 : 0) + (rng() - 0.5) * 0.25 +
             (preVeto === h && byHoh === hoh ? 0.6 : 0) +   // nominating the Veto holder is usually wasted, since they can save themselves
-            (closeAlly(byHoh, h) ? 10 : 0);   // never the HoH's closest ally, if anyone else can go up
+            (closeAlly(byHoh, h) ? 10 : 0) +   // never the HoH's closest ally, if anyone else can go up
+            (unreasonedAlly(byHoh, h) ? 4 : 0);   // nor an alliance member they have no reason to nominate
         });
         candidates.sort(function (a, b) { return nsc[a.id] - nsc[b.id]; });
         return candidates.slice(0, count);
@@ -2313,7 +2334,9 @@
         hohPlan = null;
         if (!logic || isDE || base.length < 2) return base;
         var cands = act.filter(function (h) { return h !== byHoh && !safe[h.id] && h !== thirdX && !keyActive(h) && !closeAlly(byHoh, h); });
-        var ranked = cands.slice().sort(function (a, b) { return hohWant(byHoh, b) - hohWant(byHoh, a); });
+        // targets: never an ally without a reason (an ally can still agree to be the pawn, below)
+        var ranked = cands.filter(function (h) { return !unreasonedAlly(byHoh, h); }).sort(function (a, b) { return hohWant(byHoh, b) - hohWant(byHoh, a); });
+        if (!ranked.length) return base;
         var target = ranked[0];
         hohPlan = { type: 'direct', target: base.indexOf(target) >= 0 ? target : base[0] };
         if (act.length < 7 || cands.length < 4 || fmt.veto === false || spec.pov === false || preVeto) return base;
@@ -2414,25 +2437,32 @@
       noms = (duoPhase() && pickDuoNoms(hoh, safe, act)) || (!isDE && bestiePhase() && pickSetNoms(hoh, safe)) || planNoms(hoh, third);
       // BB26 AI Arena: the HoH names a third nominee
       if (arenaOn && noms.length === 2) { var arenaThird = pickNoms(hoh, 1, noms.concat(third ? [third] : []))[0]; if (arenaThird) noms.push(arenaThird); }
-      if (!duoPhase() && !(!isDE && bestiePhase())) auditNom(hoh, noms.filter(function (n) { return n !== third; }), act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third && !keyActive(h); }));
+      if (!duoPhase() && !(!isDE && bestiePhase())) auditNom(hoh, noms.filter(function (n) { return n !== third; }), act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third && !keyActive(h); }), hohPlan && hohPlan.pawn);
       if (apOn() && hoh === apHg) {
         var apPool = act.filter(function (h) { return h !== hoh && !safe[h.id] && h !== third; });
         apNom = apPool.length ? leastPopular(apPool) : null;
         if (apNom && noms.indexOf(apNom) < 0) noms[1] = apNom;
       }
       if (third) noms.push(third);
-      noms.forEach(function (n) { n.stats.noms++; if (n !== third) bump(n, hoh, invisibleHoh ? -0.08 : -0.35); });
+      var pawnAgreed = hohPlan && hohPlan.type === 'backdoor' && noms.indexOf(hohPlan.pawn) >= 0 && allied(hoh, hohPlan.pawn) ? hohPlan.pawn : null;
+      noms.forEach(function (n) { n.stats.noms++; if (n !== third) bump(n, hoh, invisibleHoh ? -0.08 : n === pawnAgreed ? -0.08 : -0.35); });
       round.initialNoms = noms.slice();
       var duoNomNote = (duoPhase() && noms.length === 2 && duoPartner(noms[0]) === noms[1]) || (!isDE && bestiePhase() && setOf(noms[0]) && noms.every(function (n) { return setOf(n) === setOf(noms[0]); }));
       round.thirdNominee = third;
       var betrayal = [];
       noms.forEach(function (n) {
         if (n === third || invisibleHoh) return;   // nobody knows who the Invisible HoH is, so no one feels betrayed
+        if (n === pawnAgreed) return;   // a pawn from the alliance agreed to go up, so it isn't a betrayal
+        if (ncNoms && ncNoms.length) return;   // BB25: the Nomination Competitions put them on the block, not the HoH
+        var why = allyReason(hoh, n);
+        var others = act.filter(function (x) { return x !== hoh && noms.indexOf(x) < 0 && !safe[x.id] && !allied(hoh, x) && !closeAlly(hoh, x); });
+        var whyText = why === 'soured' ? ' after their relationship soured' : why === 'threat' ? ', seeing ' + pr(n, 1) + ' as the biggest threat left in the house' :
+          !others.length ? ', with no one else left to nominate' : '';
         alliances.forEach(function (al) {
           if (al.broken || al.members.indexOf(hoh) < 0 || al.members.indexOf(n) < 0) return;
           bump(n, hoh, -0.4); al.loyalty -= 3;
-          if (al.loyalty <= 2) { al.broken = true; al.brokenWeek = weekNo; betrayal.push(al.name + ' has fallen apart after ' + dn(hoh) + ' nominated ' + dn(n) + '.'); }
-          else betrayal.push(dn(hoh) + ' betrayed ' + al.name + ' by nominating ' + dn(n) + '.');
+          if (al.loyalty <= 2) { al.broken = true; al.brokenWeek = weekNo; betrayal.push(al.name + ' has fallen apart after ' + dn(hoh) + ' nominated ' + dn(n) + whyText + '.'); }
+          else betrayal.push(dn(hoh) + ' betrayed ' + al.name + ' by nominating ' + dn(n) + whyText + '.');
         });
       });
       var safeList = act.filter(function (h) { return safe[h.id] && h !== hoh; });
@@ -2445,7 +2475,7 @@
             note: RS.esc(list(noms.filter(function (n) { return n !== third; }))) + ' are nominated' + (duoNomNote ? (bestiePhase() ? ' as a set of Festie Besties.' : ' as a duo.') : '.') +
               (third ? ' ' + RS.esc(dn(third)) + ' is automatically nominated as the Third Nominee.' : '') +
               (apNom ? ' America chose ' + RS.esc(dn(apNom)) + ' as one of the nominees.' : '') +
-              (hohPlan && hohPlan.type === 'backdoor' && noms.indexOf(hohPlan.pawn) >= 0 ? ' Behind the scenes, ' + RS.esc(dn(hoh)) + ' is hoping the Veto gets used so ' + pr(hoh, 0) + ' can backdoor ' + RS.esc(dn(hohPlan.target)) + '. ' + RS.esc(dn(hohPlan.pawn)) + ' is a pawn.' : '') +
+              (hohPlan && hohPlan.type === 'backdoor' && noms.indexOf(hohPlan.pawn) >= 0 ? ' Behind the scenes, ' + RS.esc(dn(hoh)) + ' is hoping the Veto gets used so ' + pr(hoh, 0) + ' can backdoor ' + RS.esc(dn(hohPlan.target)) + '. ' + RS.esc(dn(hohPlan.pawn)) + (pawnAgreed ? ', an ally, has agreed to go up as a pawn.' : ' is a pawn.') : '') +
               betrayal.map(function (b) { return ' ' + RS.esc(b); }).join('') }]
           .concat(safeList.length ? [{ label: 'Safe This Week', hgs: safeList.map(function (h) { return card(h, [{ t: safe[h.id] }]); }) }] : []),
         text: []
@@ -2841,7 +2871,7 @@
           var fav = cands.slice().sort(function (a, b) { return (like(holder, b) + (allied(holder, b) ? 0.5 : 0)) - (like(holder, a) + (allied(holder, a) ? 0.5 : 0)); })[0];
           var chance = 0;
           // the backdoor is still on only if the target can be named and hasn't become the HoH's closest ally during the week
-          var bd = hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && !closeAlly(hoh, hohPlan.target) ? hohPlan : null;
+          var bd = hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && !closeAlly(hoh, hohPlan.target) && !unreasonedAlly(hoh, hohPlan.target) ? hohPlan : null;
           // houseguests in on the HoH's plan: the HoH and close allies who aren't friends with the target
           var inOnIt = bd && holder !== hoh && (allied(holder, hoh) || like(holder, hoh) > 0.55) && !(allied(holder, bd.target) || like(holder, bd.target) > 0.4);
           if (!fav) chance = 0;
@@ -2919,9 +2949,9 @@
         var replAll = replPool.slice();
         replPool = noClose(namer, replPool);   // the namer never puts up their closest ally if anyone else is eligible
         var rsc = {};
-        replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (rng() - 0.5) * 0.2; });
+        replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (unreasonedAlly(namer, h) ? 4 : 0) + (rng() - 0.5) * 0.2; });
         // the HoH sticks to the plan: when the target can be named, the target is the replacement
-        if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
+        if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && !unreasonedAlly(hoh, hohPlan.target)) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
         replPool.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
         // The Cloud: its holder can't be named as the replacement if they use it now
         var cl = power('cloud');
@@ -3983,6 +4013,7 @@
       runnerUp: runnerUp,
       relSnaps: relSnaps,
       closeNoms: closeNoms,
+      allyNoms: allyNoms,
       logic: logic
     };
   };
