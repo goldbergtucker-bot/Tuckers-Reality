@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36525121/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36564435/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -162,7 +162,7 @@ Tests: `node tools/test-mechanics.js [runs]` (randomized simulations; results at
 ### BB19 — [wiki](https://bigbrother.fandom.com/wiki/Big_Brother_19_(US))
 **Verified** (fixed in the earlier BB19 session, tests t11/t13 plus 11/12):
 - Den of Temptation: Pendant (three evictions), Ring, and Halting Hex (four evictions);
-- Temptation competitions in Weeks 5–7;
+- Temptation competitions in Weeks 5–7, held after the HoH competition and before the nomination ceremony;
 - Tree of Temptation in Weeks 8–10;
 - the Battle Back showdown.
 
@@ -401,3 +401,29 @@ That's about one ally betrayal every 14 seasons, each a genuine falling-out or a
 - `test-mechanics.js` AL1 checks it.
 
 `RS.ENGINE_VERSION` is now 3.
+
+### Follow-up: BB19 Temptation Competition timing
+
+**Problem:** the Temptation Competition was held after the nomination ceremony. In BB19 it came straight after the Head of Household competition and before nominations, so the HoH already knew who was safe and who was the third nominee. The Big Brother Wiki and recaps from the time (Weeks 5–7: Mark / Jason, Cody / Jessica, Mark / Matt) all describe this order.
+
+**Fix** (`js/simulator-engine.js`): in Temptation weeks the competition now runs before nominations.
+- The winner is safe when the HoH nominates.
+- The last-place finisher goes in as the Third Nominee. The HoH can't pick them, the nomination page says they were nominated after finishing last in the Temptation Competition, and if they're vetoed nobody replaces them.
+- The HoH still can't play, and houseguests still opt in.
+- If fewer than two opt in, the strongest competitors step up. On the show four houseguests played every week, so a Temptation week always has the competition.
+- The Week 7 double eviction still has no Temptation Competition. Recaps confirm Jason simply nominated Mark and Elena, with Matt as the replacement.
+
+**Also checked against the wiki and recaps, no change needed:**
+- Kevin's $25,000 meant throwing the first HoH (confirmed by Wikipedia and recaps).
+- Den of Temptation visits in Weeks 1–3, with the Pendant lasting three evictions and the Halting Hex four.
+- Double evictions in Weeks 7 and 10.
+- The Tree of Temptation in Weeks 8–10.
+- Bowlerina as the first Temptation Competition.
+
+**Small fixes:**
+- The Halting Hex page says two saved nominees "are both safe" instead of "are all safe".
+- BB8: when America's Player has to nominate America's pick, it is no longer counted as the HoH betraying an alliance, since America made that choice. Found by the CA3 check at 300 runs.
+
+**Test:** `test-mechanics.js` 6b checks the order HoH, then Temptation, then Nominations in Weeks 5–7. It also checks that there's no Temptation Competition in the double eviction, that the winner is never nominated, and that last place is the third nominee. The old engine fails it (90 failures) and the new one passes (3,891 checks).
+
+Only BB19 plays out differently on the same seeds. `RS.ENGINE_VERSION` is now 4.
