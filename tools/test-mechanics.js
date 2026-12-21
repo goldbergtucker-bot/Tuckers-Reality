@@ -405,6 +405,34 @@ test('CA3. Nominating an ally is almost nonexistent (about one betrayal every 10
   ok(st, unexplained === 0, unexplained + ' betrayal messages without a reason');
 });
 
+test('PR1. Permanent relationships: a pair marked permanent shows exactly its set level, both ways, in every snapshot of the season; other pairs still change; nothing marked means nothing changes', st => {
+  const names = n => cfg[n].cast.map(c => (c.first + ' ' + c.last).trim());
+  let moved = 0, seasonsWith = 0;
+  [1, 10, 19, 20, 25, 27].forEach(n => { for (let i = 0; i < Math.max(4, Math.round(RUNS / 25)); i++) {
+    const ns = names(n), rels = {}, perm = [];
+    // a showmance, an enemy pair, a one-sided crush, a neutral pair, plus a few random ones
+    rels[RS.relKey(ns[0], ns[1])] = 5; rels[RS.relKey(ns[2], ns[3])] = -4; rels[RS.relDirKey(ns[4], ns[5])] = 7; rels[RS.relDirKey(ns[5], ns[4])] = -1;
+    rels[RS.relKey(ns[8], ns[9])] = 2;
+    perm.push(RS.relKey(ns[0], ns[1]), RS.relKey(ns[2], ns[3]), RS.relKey(ns[4], ns[5]), RS.relKey(ns[6], ns[7]));
+    const social = Object.assign({}, cfg[n].social || {}, { relationships: Object.assign({}, (cfg[n].social || {}).relationships, rels), permanent: perm });
+    const r = sim(n, i, { social });
+    const idOf = nm => (r.houseguests.find(h => h.name === nm) || {}).id;
+    const expect = [[ns[0], ns[1], 5, 5], [ns[2], ns[3], -4, -4], [ns[4], ns[5], 7, -1], [ns[6], ns[7], 0, 0]];
+    ok(st, (r.permanentPairs || []).length === 4, 'bb' + n + ': permanentPairs ' + (r.permanentPairs || []).length);
+    expect.forEach(([a, b, ab, ba]) => { const A = idOf(a), B = idOf(b); r.relSnaps.forEach(s => {
+      if (s.m[A] && s.m[A][B] !== undefined) { st.seen++; ok(st, s.m[A][B] === ab && s.m[B][A] === ba, 'bb' + n + ' ' + a + '/' + b + ' changed to ' + s.m[A][B] + '/' + s.m[B][A] + ' (set ' + ab + '/' + ba + ')'); }
+    }); });
+    // the non-permanent Friends pair is free to change
+    const A = idOf(ns[8]), B = idOf(ns[9]), lv = r.relSnaps.filter(s => s.m[A] && s.m[B]).map(s => s.m[A][B]);
+    if (new Set(lv).size > 1) moved++;
+    seasonsWith++;
+  } });
+  ok(st, moved > 0, 'non-permanent relationships never changed');
+  // with nothing permanent the season is identical to one with no permanent list at all
+  [19, 20].forEach(n => { const a = sim(n, 1), b = sim(n, 1, { social: Object.assign({}, cfg[n].social || {}, { permanent: [] }) });
+    ok(st, a.winner.id === b.winner.id && a.events.length === b.events.length && JSON.stringify(a.relSnaps) === JSON.stringify(b.relSnaps), 'bb' + n + ': an empty permanent list changed the season'); });
+  st.info = { seasons: seasonsWith, nonPermanentPairsThatChanged: moved };
+});
 test('AL1. Game Alliances: Excluded means the game forms no alliances of its own, but alliances set up in the editor still count', st => {
   const c = cfg[20];
   const custom = { relationships: {}, alliances: [{ name: 'The Custom Crew', members: c.cast.slice(0, 3).map(x => x.first + ' ' + x.last) }] };
