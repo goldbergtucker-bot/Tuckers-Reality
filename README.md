@@ -1,4 +1,4 @@
-[README.md](https://github.com/user-attachments/files/36525128/README.md)
+[README.md](https://github.com/user-attachments/files/36664236/README.md)
 # Tuckers Reality — Reality TV Simulators
 
 This is a static site in the classic simulator style. It is plain HTML, CSS and JavaScript, with no build step, no backend and no dependencies, so it runs on GitHub Pages as-is.
@@ -223,3 +223,10 @@ Run `node tools/test-bb23.js` to stress-test Big Brother 23 (1,200 seasons).
 
 ## Game Alliances switch
 The season page's **Game Alliances: Included / Excluded** switch (`S.toggles.alliances`, passed to the engine as `options.alliances`) controls whether the engine forms alliances on its own (`formAlliance`). Alliances from the social editor are always used. A switch that has never been touched counts as Included.
+
+## Permanent relationships
+In **Relationships** (the social editor), every relationship has a **Permanent** checkbox beside **Mutual**. **Make All Permanent** and **Make None Permanent** tick or clear every pair in the house.
+- **Stored as:** `social.permanent`, a list of pair keys from `RS.relKey`.
+- **What it does:** the engine sets a permanent pair exactly to its chosen level in both directions (including Neutral, and one-sided levels such as a Crush), and `bump` never changes it.
+- **Where it shows:** the in-game Relationships chart underlines permanent pairs in gold and lists "Permanent" in each houseguest's view (`result.permanentPairs`).
+- **Seasons with nothing marked permanent** play out exactly as before.
