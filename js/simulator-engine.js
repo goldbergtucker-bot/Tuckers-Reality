@@ -174,6 +174,10 @@
        Set levels (-2 Enemies .. +2 Close Friends) give the starting point; the rest is noise. */
     var rel = {}, bonds = {};   // bonds: showmances and family pairs
     var relLevels = social.relationships || {};
+    // Permanent relationships (BrantSteele-style): pairs listed in social.permanent ("A|B" keys) start exactly at
+    // their set level and never change during the season, in either direction
+    var permKeys = {}, locked = {}, permanentPairs = [];
+    (social.permanent || []).forEach(function (k) { permKeys[k] = 1; });
     hgs.forEach(function (a) {
       rel[a.id] = {};
       hgs.forEach(function (b) { if (a !== b) rel[a.id][b.id] = (rng() - 0.5) * 0.5; });
@@ -193,9 +197,14 @@
       rel[b.id][a.id] = rel[b.id][a.id] * own + m * (1 - own) + lba.w;
       if (lab.bond) bonds[a.id + '|' + b.id] = lab.label;
       if (lba.bond) bonds[b.id + '|' + a.id] = lba.label;
+      if (permKeys[RS.relKey(a.name, b.name)]) {
+        rel[a.id][b.id] = lab.w; rel[b.id][a.id] = lba.w;
+        locked[a.id + '|' + b.id] = locked[b.id + '|' + a.id] = 1;
+        permanentPairs.push([a.id, b.id]);
+      }
     }); });
     function clamp(v) { return Math.max(-1, Math.min(1, v)); }
-    function bump(a, b, d) { if (a && b && a !== b) rel[a.id][b.id] = clamp(rel[a.id][b.id] + d * (logic ? 1 : 0.5)); }
+    function bump(a, b, d) { if (a && b && a !== b && !locked[a.id + '|' + b.id]) rel[a.id][b.id] = clamp(rel[a.id][b.id] + d * (logic ? 1 : 0.5)); }
     function like(a, b) { return logic ? rel[a.id][b.id] : 0; }
     function threat(h) { return h.stats.hoh * 0.08 + h.stats.pov * 0.1 + h.social * 0.1; }
     function popAdj(h, d) { h.pop = Math.max(0, Math.min(1, h.pop + d)); }
@@ -4043,6 +4052,7 @@
       winner: winner,
       runnerUp: runnerUp,
       relSnaps: relSnaps,
+      permanentPairs: permanentPairs,
       closeNoms: closeNoms,
       allyNoms: allyNoms,
       logic: logic
