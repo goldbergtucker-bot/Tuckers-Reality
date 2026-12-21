@@ -8,6 +8,7 @@
      popularity:    { "First Last": 1-10 },
      relationships: { "A Name|B Name": -4..6,          // mutual (key from RealitySim.relKey)
                       "A Name>B Name": -4..7 },        // one-way: how A feels about B (RealitySim.relDirKey)
+     permanent:     [ "A Name|B Name", ... ],          // pairs (RealitySim.relKey) whose relationship never changes
      alliances:     [ { name, members: ["First Last", ...], loyalty: 1-10 } ]
    }
    ========================================================================== */
@@ -41,13 +42,19 @@
   /* keep only entries for houseguests that are in the current cast */
   function prune(social, names) {
     var ok = {}; names.forEach(function (n) { ok[n] = 1; });
-    var out = { profiles: {}, popularity: {}, relationships: {}, alliances: [] };
+    var out = { profiles: {}, popularity: {}, relationships: {}, alliances: [], permanent: [] };
     Object.keys(social.profiles || {}).forEach(function (n) { if (ok[n]) out.profiles[n] = social.profiles[n]; });
     Object.keys(social.popularity || {}).forEach(function (n) { if (ok[n]) out.popularity[n] = Number(social.popularity[n]); });
     Object.keys(social.relationships || {}).forEach(function (k) {
       var p = k.indexOf('>') >= 0 ? k.split('>') : k.split('|');
       if (ok[p[0]] && ok[p[1]] && (Number(social.relationships[k]) || k.indexOf('>') >= 0)) out.relationships[k] = Number(social.relationships[k]) || 0;
     });
+    var seenPerm = {};
+    (social.permanent || []).forEach(function (k) {
+      var p = String(k).split('|');
+      if (p.length === 2 && ok[p[0]] && ok[p[1]] && p[0] !== p[1] && !seenPerm[k]) { seenPerm[k] = 1; out.permanent.push(k); }
+    });
+    if (!out.permanent.length) delete out.permanent;
     (social.alliances || []).forEach(function (al) {
       var m = (al.members || []).filter(function (n) { return ok[n]; });
       if (m.length >= 2) out.alliances.push({ name: al.name, members: m, loyalty: Number(al.loyalty) || 6 });
@@ -58,7 +65,7 @@
   var HELP = {
     profiles: 'Each houseguest has six stats from 1 to 10. Physical, Mental and Endurance decide who wins those kinds of competitions. Social drives house events and jury appeal. Strategy makes a houseguest target bigger threats. Loyalty makes them stick to their alliances.',
     popularity: 'Popularity (1–10) is how well the audience and house see each houseguest. Unpopular houseguests are nominated more often and have a harder time with the jury. Popularity rises and falls with house events, and very unpopular houseguests trigger their own events.',
-    relationships: 'Click a houseguest to see their relationships. "Feels" is how they feel about each person. There are 9 levels from Enemies to Best Friends, plus Showmance and Family. Leave "Mutual" ticked for a relationship that goes both ways, or untick it to set how the other person feels back, for one-sided relationships like a Crush or a friendship that isn\'t returned. Friends protect each other and enemies target each other. Showmances and family almost always stick together. Relationships keep changing during the season. Open Relationships in the right-hand menu during a season to see the chart.',
+    relationships: 'Click a houseguest to see their relationships. "Feels" is how they feel about each person. There are 9 levels from Enemies to Best Friends, plus Showmance and Family. Leave "Mutual" ticked for a relationship that goes both ways, or untick it to set how the other person feels back, for one-sided relationships like a Crush or a friendship that isn\'t returned. Friends protect each other and enemies target each other. Showmances and family almost always stick together. Relationships keep changing during the season unless you tick "Permanent": a permanent relationship stays exactly as set, both ways, for the whole season, and nothing in the house can change it. Open Relationships in the right-hand menu during a season to see the chart.',
     alliances: 'Alliances protect their members in nominations, Veto decisions and votes. Loyalty (1–10) is how reliably members stick together. Nominating an ally lowers an alliance\'s loyalty, and it can fall apart. New alliances can also form during the season.'
   };
 
@@ -70,6 +77,13 @@
       var names = cast.map(nameOf);
       var byName = {}; cast.forEach(function (c) { byName[nameOf(c)] = c; });
       var draft = prune(clone(opts.social), names);
+      draft.permanent = draft.permanent || [];
+      function isPerm(a, b) { return draft.permanent.indexOf(RS.relKey(a, b)) >= 0; }
+      function setPerm(a, b, on) {
+        var k = RS.relKey(a, b), i = draft.permanent.indexOf(k);
+        if (on && i < 0) draft.permanent.push(k);
+        if (!on && i >= 0) draft.permanent.splice(i, 1);
+      }
       var mode = opts.mode;
       var focus = names[0];
       var newAl = { name: '', loyalty: 6, members: {} };
@@ -104,7 +118,9 @@
         var keys = Object.keys(draft.relationships), one = {};
         keys.forEach(function (k) { if (k.indexOf('>') >= 0) { var p = k.split('>'); one[RS.relKey(p[0], p[1])] = 1; } });
         var mutual = keys.filter(function (k) { return k.indexOf('|') >= 0 && !one[k]; }).length, ones = Object.keys(one).length;
-        return (mutual + ones) + ' relationship' + (mutual + ones === 1 ? '' : 's') + ' set across the house' + (ones ? ' (' + ones + ' one-sided)' : '') + '. Everything else is Neutral.';
+        var np = draft.permanent.length, total = names.length * (names.length - 1) / 2;
+        return (mutual + ones) + ' relationship' + (mutual + ones === 1 ? '' : 's') + ' set across the house' + (ones ? ' (' + ones + ' one-sided)' : '') + '. Everything else is Neutral. ' +
+          (np === 0 ? 'No relationships are permanent.' : np >= total ? 'Every relationship is permanent.' : np + ' relationship' + (np === 1 ? ' is' : 's are') + ' permanent.');
       }
       var MUTUAL_LEVELS = RS.REL_LEVELS.filter(function (l) { return !l.oneWay; });
       var ONEWAY_LEVELS = RS.REL_LEVELS.filter(function (l) { return l.v !== 5; });
@@ -130,13 +146,15 @@
           return '<div class="hg se-rel">' + photo(c) + '<div class="name">' + esc(n) + '</div>' +
             '<div class="se-rel-lbl">Feels</div><select class="' + relClass(v) + '" data-rel="' + esc(n) + '">' + options(mutual ? MUTUAL_LEVELS : ONEWAY_LEVELS, v) + '</select>' +
             '<label class="se-mutual"><input type="checkbox" data-rel-mutual="' + esc(n) + '"' + (mutual ? ' checked' : '') + '> Mutual</label>' +
+            '<label class="se-mutual se-perm"><input type="checkbox" data-rel-perm="' + esc(n) + '"' + (isPerm(focus, n) ? ' checked' : '') + '> Permanent</label>' +
             (mutual ? '' : '<div class="se-rel-lbl">Back</div><select class="' + relClass(back) + '" data-rel-back="' + esc(n) + '">' + options(ONEWAY_LEVELS, back) + '</select>') +
             '</div>';
         });
         return '<div class="se-pickrow">' + pick + '</div>' +
           '<div class="group-label">' + esc(focus) + '\'s Relationships</div>' + rows(cards) +
           '<p class="help" id="se-rel-count">' + relCountText() + '</p>' +
-          footer('<a data-se="randomize">Randomize All</a> | <a data-se="reset">Reset All to Neutral</a><br>');
+          footer('<a data-se="randomize">Randomize All</a> | <a data-se="reset">Reset All to Neutral</a><br>' +
+            '<a data-se="perm-all">Make All Permanent</a> | <a data-se="perm-none">Make None Permanent</a><br>');
       }
 
       function viewAlliances() {
@@ -184,6 +202,9 @@
           draft.profiles[n][t.getAttribute('data-stat')] = Number(t.value);
         } else if (t.hasAttribute('data-pop')) {
           draft.popularity[t.getAttribute('data-pop')] = Number(t.value);
+        } else if (t.hasAttribute('data-rel-perm')) {
+          setPerm(focus, t.getAttribute('data-rel-perm'), t.checked);
+          var pc = el.querySelector('#se-rel-count'); if (pc) pc.textContent = relCountText();
         } else if (t.hasAttribute('data-rel') || t.hasAttribute('data-rel-back') || t.hasAttribute('data-rel-mutual')) {
           var other = t.getAttribute('data-rel') || t.getAttribute('data-rel-back') || t.getAttribute('data-rel-mutual');
           var outV = RS.relLevelFor(draft.relationships, focus, other), backV = RS.relLevelFor(draft.relationships, other, focus);
@@ -224,10 +245,15 @@
           newAl = { name: '', loyalty: 6, members: {} };
           return draw();
         }
+        if (act === 'perm-all' || act === 'perm-none') {
+          draft.permanent = [];
+          if (act === 'perm-all') names.forEach(function (a, i) { names.slice(i + 1).forEach(function (b) { draft.permanent.push(RS.relKey(a, b)); }); });
+          return draw();
+        }
         if (act === 'reset') {
           if (mode === 'profiles') draft.profiles = {};
           if (mode === 'popularity') draft.popularity = {};
-          if (mode === 'relationships') draft.relationships = {};
+          if (mode === 'relationships') { draft.relationships = {}; draft.permanent = []; }
           if (mode === 'alliances') draft.alliances = [];
           return draw();
         }
