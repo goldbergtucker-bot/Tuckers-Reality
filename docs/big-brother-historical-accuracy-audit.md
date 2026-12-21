@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36564435/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36664225/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -427,3 +427,20 @@ That's about one ally betrayal every 14 seasons, each a genuine falling-out or a
 **Test:** `test-mechanics.js` 6b checks the order HoH, then Temptation, then Nominations in Weeks 5–7. It also checks that there's no Temptation Competition in the double eviction, that the winner is never nominated, and that last place is the third nominee. The old engine fails it (90 failures) and the new one passes (3,891 checks).
 
 Only BB19 plays out differently on the same seeds. `RS.ENGINE_VERSION` is now 4.
+
+### Follow-up: permanent relationships (BrantSteele-style)
+
+**What it is:** a **Permanent** option on every relationship in the Relationships editor, plus **Make All Permanent** / **Make None Permanent**.
+- A permanent relationship starts exactly at the level you set, both ways, and nothing in the season changes it: house events, nominations, votes, betrayals or jury feelings.
+- Relationships that aren't permanent change as before.
+- BrantSteele has permanent relationships too. Its blog notes it had to fix events still altering them, so here every relationship change goes through one function that skips permanent pairs.
+
+**Where it's carried:** saves, season codes and season files.
+
+**Test:** `test-mechanics.js` PR1, over 6 seasons.
+- Permanent pairs (a showmance, enemies, a one-sided crush and a neutral pair) show exactly their set level in every relationship snapshot.
+- A non-permanent pair still changes.
+- An empty permanent list leaves a season identical.
+- The test fails if the lock is removed.
+
+**Same seeds:** seasons without permanent relationships play out exactly as before (all 27 compared), so `ENGINE_VERSION` stays 4.
