@@ -194,6 +194,8 @@ a.hg.se-toggle.selected .name { color: var(--link); }
 .hg .line.rel-line.rc-sm, .rc-sm-t { color: #ff8fc8; } .hg .line.rel-line.rc-fam, .rc-fam-t { color: #f7d63e; }
 .hg .line.rel-line.rc-crush, .rc-crush-t { color: #d9a6ff; } .hg .line.rel-line.rc-neutral, .rc-neutral-t { color: var(--muted); }
 .hg .line.rel-line.rc-onesided { color: #7fe3f3; font-weight: bold; }
+.hg .line.rel-line.rc-permanent { color: #f7d63e; font-weight: bold; }
+.rel-chart td.rc-perm, .rel-legend .rc-perm { box-shadow: inset 0 -3px 0 #f7d63e; }
 .rel-list p { margin: 2px 0; font-weight: normal; }
 .se-rel .se-rel-lbl { font-size: 10px; color: var(--muted); margin-top: 2px; }
 .se-rel .se-mutual { display: block; font-size: 11px; margin: 2px 0; cursor: pointer; }
