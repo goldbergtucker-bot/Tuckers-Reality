@@ -306,13 +306,17 @@
       (R.logic === false ? ' Logic is Excluded this season, so relationships don\'t affect any decisions.' : '') + '</p>';
     var pairs = [];
     ids.forEach(function (a, i) { ids.slice(i + 1).forEach(function (b) { if (oneSided(snap.m[a][b], snap.m[b][a])) pairs.push([a, b]); }); });
+    var perm = {};
+    (R.permanentPairs || []).forEach(function (p) { perm[p[0] + '|' + p[1]] = perm[p[1] + '|' + p[0]] = 1; });
+    var isPerm = function (a, b) { return !!perm[a + '|' + b]; };
     var focus = S.relFocus && snap.m[S.relFocus] ? S.relFocus : '';
     html += '<div class="se-pickrow rel-pick"><a class="se-pick' + (focus ? '' : ' selected') + '" data-sim-action="relfocus" data-focus-id="" title="Whole house"><span class="rel-all">All</span></a>' +
       ids.map(function (id) { return '<a class="se-pick' + (id === focus ? ' selected' : '') + '" data-sim-action="relfocus" data-focus-id="' + esc(id) + '">' + thumb(id) + '</a>'; }).join('') + '</div>';
     if (focus) {
       var cards = ids.filter(function (id) { return id !== focus; }).map(function (id) {
         var out = snap.m[focus][id], back = snap.m[id][focus], os = oneSided(out, back);
-        return { id: id, lines: [{ t: 'Feels: ' + relLabel(out), cls: 'rel-line ' + relCls(out) }, { t: 'Back: ' + relLabel(back), cls: 'rel-line ' + relCls(back) }].concat(os ? [{ t: 'One-sided', cls: 'rel-line rc-onesided' }] : []) };
+        return { id: id, lines: [{ t: 'Feels: ' + relLabel(out), cls: 'rel-line ' + relCls(out) }, { t: 'Back: ' + relLabel(back), cls: 'rel-line ' + relCls(back) }].concat(os ? [{ t: 'One-sided', cls: 'rel-line rc-onesided' }] : [])
+          .concat(isPerm(focus, id) ? [{ t: 'Permanent', cls: 'rel-line rc-permanent' }] : []) };
       });
       html += '<div class="group-label">' + esc(nm(focus)) + '\'s Relationships</div>' + rowsHtml(cards);
       html += '<p class="help">"Feels" is how ' + esc(R.byId[focus].first) + ' feels about them. "Back" is how they feel about ' + esc(R.byId[focus].first) + '.</p>';
@@ -321,12 +325,13 @@
         ids.map(function (a) {
           return '<tr><th class="rc-row"><a data-sim-action="relfocus" data-focus-id="' + esc(a) + '">' + thumb(a) + '<span>' + esc(R.byId[a].first) + '</span></a></th>' + ids.map(function (b) {
             if (a === b) return '<td class="rc rc-self"></td>';
-            var v = snap.m[a][b], os = oneSided(v, snap.m[b][a]);
-            return '<td class="rc ' + relCls(v) + (os ? ' rc-one' : '') + '" title="' + esc(nm(a) + ' → ' + nm(b) + ': ' + relLabel(v) + (os ? ' (one-sided: ' + nm(b) + ' → ' + nm(a) + ': ' + relLabel(snap.m[b][a]) + ')' : '')) + '">' + REL_CODE[String(v)] + '</td>';
+            var v = snap.m[a][b], os = oneSided(v, snap.m[b][a]), pm = isPerm(a, b);
+            return '<td class="rc ' + relCls(v) + (os ? ' rc-one' : '') + (pm ? ' rc-perm' : '') + '" title="' + esc(nm(a) + ' → ' + nm(b) + ': ' + relLabel(v) + (os ? ' (one-sided: ' + nm(b) + ' → ' + nm(a) + ': ' + relLabel(snap.m[b][a]) + ')' : '') + (pm ? ' (permanent)' : '')) + '">' + REL_CODE[String(v)] + '</td>';
           }).join('') + '</tr>';
         }).join('') + '</table></div>';
       html += '<p class="help rel-legend">' + RS.REL_LEVELS.map(function (l) { return '<span class="rc ' + relCls(l.v) + '">' + (REL_CODE[String(l.v)] || '&nbsp;') + '</span> ' + esc(l.label); }).join(' &nbsp; ') +
-        ' &nbsp; <span class="rc rc-neutral rc-one">&nbsp;</span> One-sided</p>';
+        ' &nbsp; <span class="rc rc-neutral rc-one">&nbsp;</span> One-sided' +
+        ((R.permanentPairs || []).length ? ' &nbsp; <span class="rc rc-neutral rc-perm">&nbsp;</span> Permanent' : '') + '</p>';
     }
     html += '<div class="group-label">One-Sided Relationships</div>';
     html += pairs.length ? '<div class="event-text rel-list">' + pairs.map(function (p) {
