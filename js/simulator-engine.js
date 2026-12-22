@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 4;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal
+  RS.ENGINE_VERSION = 5;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -1719,6 +1719,7 @@
           { hgs: top.map(function (t) { return card(t, [{ t: tally[t.id] + ' vote' + (tally[t.id] === 1 ? '' : 's') }]); }), note: 'The house votes between ' + RS.esc(list(top)) + '.' }], text: [] });
       if (caught) {
         var R = remaining();
+        top.forEach(function (t) { t.stats.votesAgainst += tally[t.id]; });   // an Accomplice vote that evicts counts like an eviction vote
         acc.active = false; acc.placement = R; acc.evictedIn = 'Day 1'; acc.placeNote = 'Caught as the Accomplice'; acc.voteRecord = rec;
         acc.juror = jurySize > 0 && acc.placement <= jurySize + 2;
         if (mm.four) mm.four = mm.four.filter(function (h) { return h !== acc; });
@@ -2030,6 +2031,7 @@
         out = srt[0];
         var cnt = [tl[out.id]].concat(noms.filter(function (n) { return n !== out; }).map(function (n) { return tl[n.id]; }).sort(function (a, b) { return b - a; }));
         rec = cnt.join('-'); round.tally = cnt;
+        noms.forEach(function (n) { n.stats.votesAgainst += tl[n.id]; });   // the Night 1 house vote counts toward each nominee's votes against
         push({ type: 'voting', sidebar: 'Night 1 Vote', title: 'Night 1 Eviction Vote', groups: groups, text: [] });
       }
       out.active = false; out.placement = remaining() + 1; out.evictedIn = 'Night 1'; out.voteRecord = rec;
@@ -2989,13 +2991,16 @@
         replPool = noClose(namer, replPool);   // the namer never puts up their closest ally if anyone else is eligible
         var rsc = {};
         replPool.forEach(function (h) { rsc[h.id] = !logic ? rng() : like(namer, h) - threat(h) * (0.2 + namer.strategy * 0.5) + (h.pop - 0.5) * 0.3 + (allied(namer, h) ? 1.5 : 0) + (unreasonedAlly(namer, h) ? 8 : 0) + (rng() - 0.5) * 0.2; });
+        // houseguests left out of the preferred pool (closest allies) still get a score, ranked behind everyone else,
+        // for the rare case where a whole Festie Bestie set has to be found among them
+        replAll.forEach(function (h) { if (rsc[h.id] === undefined) rsc[h.id] = 20 + like(namer, h); });
         // the HoH sticks to the plan: when the target can be named, the target is the replacement
         if (logic && namer === hoh && hohPlan && hohPlan.type === 'backdoor' && replPool.indexOf(hohPlan.target) >= 0 && !unreasonedAlly(hoh, hohPlan.target)) { rsc[hohPlan.target.id] = -99; hohPlan.done = true; }
         replPool.sort(function (a, b) { return rsc[a.id] - rsc[b.id]; });
         // The Cloud: its holder can't be named as the replacement if they use it now
         var cl = power('cloud');
         if (cl && replPool[0] === cl.h && replPool.length > 1 && rng() < 0.85) {
-          cl.used = true; replPool.shift();
+          cl.used = true; replPool.shift(); replAll = replAll.filter(function (h) { return h !== cl.h; });
           cerGroups.push({ hgs: [card(cl.h, [], { bare: true })], note: RS.esc(dn(cl.h)) + ' uses The Cloud and can\'t be named as the replacement nominee.' });
         }
         var repl = replPool[0];
@@ -3013,13 +3018,28 @@
         }
         if (!isDE && bestiePhase() && alsoSavedList.length) {
           // the HoH names a whole replacement set
+          // first choice: a set the namer is happy to put up; then any set whose members can all be named;
+          // last resort: the eligible members of the set that has the most of them
+          var avgSc = function (st) { return st.reduce(function (t, h) { return t + rsc[h.id]; }, 0) / st.length; };
           var setOpts = bestieSets.map(liveSet).filter(function (st) { return st.length && st.every(function (h) { return replPool.indexOf(h) >= 0; }); });
+          if (!setOpts.length) setOpts = bestieSets.map(liveSet).filter(function (st) { return st.length && st.every(function (h) { return replAll.indexOf(h) >= 0; }); });
+          if (!setOpts.length) {
+            setOpts = bestieSets.map(function (st) { return liveSet(st).filter(function (h) { return replAll.indexOf(h) >= 0; }); }).filter(function (st) { return st.length; });
+            var most = Math.max.apply(null, setOpts.map(function (st) { return st.length; }).concat([0]));
+            setOpts = setOpts.filter(function (st) { return st.length === most; });
+          }
           if (setOpts.length) {
-            setOpts.sort(function (a, b) { return a.reduce(function (t, h) { return t + rsc[h.id]; }, 0) / a.length - b.reduce(function (t, h) { return t + rsc[h.id]; }, 0) / b.length; });
+            setOpts.sort(function (a, b) { return avgSc(a) - avgSc(b); });
             curNoms.splice(curNoms.indexOf(repl), 1); replList.splice(replList.indexOf(repl), 1); repl.stats.noms--;
             repl = setOpts[0][0]; curNoms.push(repl); replList.push(repl); repl.stats.noms++;
             replExtra = setOpts[0].slice(1);
           }
+        }
+        // never leave the block short: in a pair or set week, if the replacement still leaves fewer than two nominees,
+        // the namer adds the next eligible houseguest
+        if ((alsoSavedList.length || replExtra.length) && curNoms.length + replExtra.length < 2) {
+          var topUp = replAll.filter(function (h) { return h !== repl && replExtra.indexOf(h) < 0; }).sort(function (a, b) { return rsc[a.id] - rsc[b.id]; })[0];
+          if (topUp) replExtra.push(topUp);
         }
         replExtra.forEach(function (x) { curNoms.push(x); replList.push(x); x.stats.noms++; bump(x, hoh, -0.4); });
         var replAll = [repl].concat(replExtra);
@@ -3045,7 +3065,8 @@
       /* Coup d'État and Diamond Power of Veto (used at the live eviction) */
       var tieBreaker = hoh, nonVoters = [hoh];
       if (round.deepfake) nonVoters.push(round.dethroned);   // BB26: the dethroned HoH doesn't vote; the Deepfake HOH only breaks a tie
-      var cp = !isDE ? maybeCoup(act, hoh, finalNoms, round.pov) : null;
+      // the Coup can be used at a double eviction only where the season says so (BB7: it covered the next three evictions, the double eviction included)
+      var cp = !isDE || (sp.coup && sp.coup.includeDE) ? maybeCoup(act, hoh, finalNoms, round.pov) : null;
       if (cp) {
         finalNoms.forEach(function (n) { if (cp.noms.indexOf(n) < 0) n.stats.saved++; });
         cp.noms.forEach(function (n) { if (finalNoms.indexOf(n) < 0) n.stats.noms++; bump(n, cp.holder, -0.45); });
@@ -3421,7 +3442,7 @@
         } else {
           wt.members.forEach(function (m) { if (m.active) makeSafe(m, 'Wildcard Team Safety'); });
           mates.forEach(function (m) { bump(m, w, 0.2); });
-          text.push(RS.esc(dn(w)) + ' chooses safety for the whole ' + RS.esc(wt.name) + ' this week.');
+          text.push(RS.esc(dn(w)) + ' chooses safety for the whole ' + RS.esc(wt.name) + (/\bteam\b/i.test(wt.name) ? '' : ' team') + ' this week.');
           extra = mates;
         }
       } else {
