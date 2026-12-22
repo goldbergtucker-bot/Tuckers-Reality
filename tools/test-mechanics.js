@@ -96,6 +96,27 @@ test('6b. BB19 Temptation Competition: held after the HoH competition and before
   }
   ok(st, st.seen > 0, 'no Temptation Competitions seen');
 });
+test('7c. BB24 Festie Besties: when the Veto saves a set, the replacement is a whole set (or every eligible member of one), and at least two nominees always face the vote', st => {
+  let replWeeks = 0;
+  for (let i = 0; i < RUNS * 2; i++) {
+    const r = sim(24, i);
+    r.rounds.forEach(rd => {
+      if (!rd.besties || rd.de || rd.final3) return;
+      st.seen++;
+      const tag = 'seed ' + i + ' wk ' + rd.week;
+      ok(st, (rd.finalNoms || []).length >= 2, tag + ': only ' + (rd.finalNoms || []).length + ' final nominee(s)');
+      const repl = rd.replList || [];
+      if (!repl.length) return;
+      replWeeks++;
+      const setOf = h => rd.besties.find(s => s.indexOf(h) >= 0) || [h];
+      // every live member of the replacement's set who could have been named is on the block too
+      const set = setOf(repl[0]);
+      const left = set.filter(x => x !== rd.hoh && x !== rd.pov && (rd.finalNoms || []).indexOf(x) < 0 && (rd.savedList || []).indexOf(x) < 0 && !(rd.vetoHolders || []).includes(x) && x.placement < 99 && r.rounds.indexOf(rd) <= r.rounds.findIndex(z => [].concat(z.evictedAll || z.evicted || []).indexOf(x) >= 0));
+      ok(st, repl.length >= 2 || set.length === 1 || left.length === 0, tag + ': replacement ' + repl[0].first + ' named without the rest of the set');
+    });
+  }
+  st.info = { replacementWeeks: replWeeks };
+});
 test('7a. BB13 Dynamic Duos: duos are nominated together and a Veto save keeps the pair together', st => {
   for (let i = 0; i < RUNS; i++) { const r = sim(13, i); stdRounds(r).filter(rd => rd.week <= 3).forEach(rd => {
     st.seen++; ok(st, rd.initialNoms.length === 2, 'duo week not 2 noms');
