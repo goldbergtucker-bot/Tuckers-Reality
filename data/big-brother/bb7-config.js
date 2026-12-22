@@ -43,10 +43,13 @@ RealitySim.registerSeason("big-brother", "bb7", {
   /* ---------------- Season twists ---------------- */
   special: {
     "coup": {
-      "week": 4,
+      "week": 6,
       "method": "puzzle",
-      "evictions": 4,
-      "text": "The Coup d'État lets its holder overturn the Head of Household's nominations at a live eviction and name two new nominees. The HoH and the Veto holder can't be nominated."
+      "evictions": 3,
+      "includeDE": true,
+      "overthrow": true,
+      "howText": "{name} is the first to solve the secret phrase and wins the Coup d'État.",
+      "text": "At any of the next three evictions, the Coup d'État lets its holder overthrow the Head of Household and name two new nominees. The HoH and the Veto holder can't be nominated."
     },
     "haveNots": {
       "weekly": {
