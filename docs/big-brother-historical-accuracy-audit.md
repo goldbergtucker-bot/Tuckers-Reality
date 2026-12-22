@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36664225/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36719642/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -444,3 +444,50 @@ Only BB19 plays out differently on the same seeds. `RS.ENGINE_VERSION` is now 4.
 - The test fails if the lock is removed.
 
 **Same seeds:** seasons without permanent relationships play out exactly as before (all 27 compared), so `ENGINE_VERSION` stays 4.
+
+### Follow-up: BB24 Festie Bestie replacements and a full BB1–27 bug sweep
+
+**BB24 bug:** when the Veto saved a set of Festie Besties, the HoH sometimes named only one replacement, so a single nominee faced eviction. This happened in about 1 week in 55 (22 of 1,200).
+- **Cause:** the replacement set was chosen only from houseguests the HoH was happy to nominate, which leaves out their closest ally. When no whole set qualified, the code fell back to one houseguest.
+- **Fix** (`js/simulator-engine.js`): the HoH now looks for a set the HoH is happy to put up first. If there's none, any set whose members can all be named. As a last resort, every eligible member of the set with the most of them.
+- **Safeguard:** in any pair or set week (BB13 duos too), if the block would still have fewer than two nominees, the namer adds the next eligible houseguest.
+- **Result:** 0 of 1,200 Festie Bestie weeks now go wrong.
+- **Test:** `test-mechanics.js` 7c. It fails on the old engine.
+
+**BB7 Coup d'État timing** (`data/big-brother/bb7-config.js`, `tools/build_batch1.py`; checked against Wikipedia and CBS's press release):
+- Mike won it on Day 43, the week of the 6th eviction, by solving the secret phrase. The simulator had it in Week 4.
+- It could be used at any of the next three evictions (Marcellas, Howie at the double eviction, and James). The simulator had four.
+- CBS described it as overthrowing the HoH.
+- **Now:** Week 6, three evictions, and the Coup holder overthrows the HoH.
+- **New option:** `coup.includeDE` lets a season's Coup be used at a double eviction. Only BB7 sets it; BB11 is unchanged, and its timing was confirmed (awarded after the 3rd eviction, good for two, both the holder and the overthrown HoH sit out the vote).
+- **Uncertain:** Mike never used it, so how the vote works after a BB7 Coup follows BB11's rules.
+
+**Statistics fixes:**
+- BB19's Night 1 house vote now counts toward each nominee's votes against.
+- So does a BB27 Accomplice vote that catches the Accomplice.
+
+**Text fix:** BB23 now says "safety for the whole Aces team" instead of "safety for the whole Aces".
+
+**New sweep checks** (`tools/sweep.js`). Run over 4,050 seasons (150 per season), plus 200 per season at the end:
+- at least two final nominees;
+- no one on the block twice;
+- no evicted houseguest as HoH, nominee, Veto player, replacement or Veto winner, or voting;
+- a nominated Veto holder saves themselves (except under BB3's Silver Veto);
+- a Festie Bestie replacement is never half a set.
+
+**Other one-off checks:**
+- **Voting:** every houseguest in the house who should vote does vote. Each exception was traced to a real rule: the HoH couple (BB9), two HoHs (BB16/17, BB26 Week 1), the Coup holder and overthrown HoH (BB7/11), Care Package lost votes (BB18), the Backstage Boss and backstage houseguests (BB24), the split house (BB24), the dethroned Deepfake HoH (BB26), and Paul on Night 1 (BB19, matching the real 8–3–2 vote).
+- **Statistics:** HoH and Veto wins and votes against match the rounds. Differences come only from co-HoHs, couples, co-Vetoes, nullified or eliminated votes, the Camp Director, and the Deepfake and Interrogation usurpers.
+- **Placements:** follow the order of elimination (returning houseguests aside).
+- **Veto players:** the HoH and nominees play. Exceptions are the real rules: BB3/4 everyone plays, Battle of the Block winners, the H@cker, BB22 Safety Suite and BB23 Chopping Block Roulette, BB26 Mascots, and BB11 Pandora's Box.
+- **Have-Nots:** no evicted houseguest is ever a Have-Not.
+- **Season files:** save and reopen identically for every season.
+- **Text:** all 1,245 sentence patterns were read for grammar and pronoun glitches.
+- **Structure:** cast size, jury size, and double and triple eviction weeks were checked against the real seasons.
+  - BB18 had one double eviction (Day 58, the simulator's Week 7). Its Week 12 entry models the fast final-five and final-four evictions (Days 90 and 92), so it varies with returns.
+  - BB5's Fast Forward is skipped only when the twins go out together before the reveal, which leaves one fewer houseguest.
+- **Browser:** every page of 2 seasons of each of BB1–27 was walked, with no script errors and no broken text. The only missing files are the BB1–15 logos, which fall back to placeholders until the logos are added.
+
+**Known and correct, so left alone:** BB2 voided jury votes, BB3 tied juries broken by America, BB22 and BB25 repeat HoHs, and real names and competition titles that repeat words ("Will will", "Hungry Hungry", "Ice Ice").
+
+`RS.ENGINE_VERSION` is now 5.
