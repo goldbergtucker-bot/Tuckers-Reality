@@ -48,7 +48,7 @@ for (let n = lo; n <= hi; n++) {
       if (jv.length && jv.length !== jurors.length) bad(n, 'some jurors missing a vote', jv.length + '/' + jurors.length);
       jv.forEach(j => { if (j.juryVote !== r.winner && j.juryVote !== r.runnerUp) bad(n, 'juror voted for a non-finalist', nm(j) + '->' + nm(j.juryVote)); });
       const wv = jv.filter(j => j.juryVote === r.winner).length, lv = jv.filter(j => j.juryVote === r.runnerUp).length;
-      if (jv.length && wv <= lv && !/America(?:'s)? (?:vote|Vote)/.test(blob)) bad(n, 'winner did not get more jury votes', wv + '-' + lv);
+      if (jv.length && wv <= lv && !/America(?:'s)? (?:vote|Vote)|America casts the deciding vote/.test(blob)) bad(n, 'winner did not get more jury votes', wv + '-' + lv);
       jurors.forEach(j => { if (j.placement <= 2) bad(n, 'finalist marked as juror', nm(j)); });
       // jurors are the most recent evictees
       const nonFinal = hs.filter(h => h.placement > 2).sort((a, b) => a.placement - b.placement);
@@ -59,11 +59,29 @@ for (let n = lo; n <= hi; n++) {
     // ---- rounds
     let prev = null;
     const evictedSoFar = new Set();
+    const out = new Set();   // evicted and not (yet) returned, as of the current round
     r.rounds.forEach((rd, ri) => {
       const tag = (rd.label || ('Wk ' + rd.week));
-      if (rd.cancelled || rd.bb1 || c.format?.style === 'bb1') { prev = rd; return; }
+      (rd.returned || []).forEach(h => h && out.delete(h.id));
+      if (rd.cancelled || rd.bb1 || c.format?.style === 'bb1') { prev = rd; [].concat(rd.evictedAll || rd.evicted || []).forEach(e => e && out.add(e.id)); return; }
       const noms = rd.finalNoms || [];
       const ev = [].concat(rd.evictedAll || rd.evicted || []);
+      // ---- nominee counts and eligibility
+      const normal = !rd.final3 && !rd.couple && !rd.headToHead && !rd.evictedLabel && rd.label !== 'Night 1' && rd.label !== 'Accomplice' && rd.tallyLabel !== 'Competition';
+      if (normal && rd.hoh && noms.length < 2 && ev.length) bad(n, 'fewer than 2 final nominees', tag + ': ' + noms.map(nm).join(', '));
+      if (noms.length !== new Set(noms.map(h => h && h.id)).size) bad(n, 'same houseguest on the block twice', tag);
+      [['HoH', [rd.hoh]], ['nominee', noms], ['initial nominee', rd.initialNoms || []], ['Veto player', rd.povPlayers || []], ['replacement', rd.replList || []], ['Veto winner', [rd.pov]]].forEach(([what, list]) =>
+        (list || []).forEach(h => { if (h && out.has(h.id)) bad(n, 'evicted houseguest is a ' + what, tag + ' ' + nm(h)); }));
+      if (rd.pov && (rd.initialNoms || []).indexOf(rd.pov) >= 0 && noms.indexOf(rd.pov) >= 0 && rd.saved && rd.saved !== rd.pov && !rd.coVeto && !((c.twists || []).some(t => /Golden Power of Veto/.test(t.title || '') && rd.week < t.week)))   // BB3: the Silver Veto can't be used on its holder bad(n, 'nominated Veto holder saved someone else instead', tag + ' ' + nm(rd.pov));
+      if (rd.votes) { const vs = Object.keys(rd.votes); vs.forEach(v => { if (out.has(v)) bad(n, 'evicted houseguest voted (timeline)', tag + ' ' + nm(byId[v])); }); }
+      if (rd.besties && normal) {
+        // BB24: the HoH nominates whole sets, and a replacement after a set is saved is a whole set too (or every eligible member of one)
+        const setOf = h => rd.besties.find(s => s.indexOf(h) >= 0);
+        const repl = rd.replList || [];
+        if (repl.length === 1 && (setOf(repl[0]) || []).filter(x => x !== rd.hoh && noms.indexOf(x) < 0 && x !== rd.pov).length > 0 && setOf(repl[0]).every(x => x === repl[0] || !out.has(x.id)))
+          bad(n, 'Festie Bestie replacement is only part of a set', tag + ' ' + nm(repl[0]));
+      }
+      ev.forEach(e => e && out.add(e.id));
       if (rd.hoh && !rd.final3 && !rd.couple && noms.indexOf(rd.hoh) >= 0) bad(n, 'HoH on the block', tag);
       if (rd.hoh2 && noms.indexOf(rd.hoh2) >= 0 && !rd.dethroned) bad(n, 'second HoH on the block', tag);
       if (rd.saved && noms.indexOf(rd.saved) >= 0 && !(rd.savedList && rd.savedList.length > 1) && !rd.coup && !/uses the Coup/.test(blob)) bad(n, 'vetoed nominee still on the block', tag + ' ' + nm(rd.saved));
