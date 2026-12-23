@@ -96,6 +96,24 @@ test('6b. BB19 Temptation Competition: held after the HoH competition and before
   }
   ok(st, st.seen > 0, 'no Temptation Competitions seen');
 });
+test('6c. BB19 Den of Temptation: in Weeks 1-3 it comes right after the HoH competition (and Golden Apple) and before the Have-Nots, and its curse never falls on the HoH', st => {
+  for (let i = 0; i < RUNS / 2; i++) {
+    const r = sim(19, i);
+    r.groups.forEach(g => {
+      const wk = (g.label.match(/^Week (\d+)$/) || [])[1];
+      const evs = g.events.map(ix => r.events[ix]);
+      const den = evs.findIndex(e => e.sidebar === 'Den of Temptation');
+      if (!['1', '2', '3'].includes(wk)) { ok(st, den < 0, 'Den of Temptation in ' + g.label); return; }
+      st.seen++;
+      const hoh = evs.findIndex(e => e.sidebar === 'HoH Competition'), hn = evs.findIndex(e => e.sidebar === 'Have-Nots');
+      const between = evs.slice(hoh + 1, den).map(e => e.sidebar).filter(s => s !== 'Golden Apple');
+      ok(st, hoh >= 0 && den > hoh && between.length === 0 && (hn < 0 || den < hn), 'seed ' + i + ' ' + g.label + ': HoH ' + hoh + ', Den ' + den + ', Have-Nots ' + hn + (between.length ? ' (between: ' + between.join(', ') + ')' : ''));
+      const rd = r.rounds.find(x => x.week === +wk && !x.de && x.hoh);
+      const cursed = (evs[den].groups || []).slice(1).flatMap(gr => gr.hgs || []).filter(c => (c.lines || []).some(l => l.t === 'Cursed'));
+      cursed.forEach(c => ok(st, !rd || c.id !== rd.hoh.id, 'seed ' + i + ' ' + g.label + ': the HoH was cursed'));
+    });
+  }
+});
 test('7c. BB24 Festie Besties: when the Veto saves a set, the replacement is a whole set (or every eligible member of one), and at least two nominees always face the vote', st => {
   let replWeeks = 0;
   for (let i = 0; i < RUNS * 2; i++) {
