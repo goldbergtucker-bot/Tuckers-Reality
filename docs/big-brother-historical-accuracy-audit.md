@@ -1,4 +1,4 @@
-[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36719642/big-brother-historical-accuracy-audit.md)
+[big-brother-historical-accuracy-audit.md](https://github.com/user-attachments/files/36740362/big-brother-historical-accuracy-audit.md)
 # Big Brother (US) 1–24 — Historical Accuracy and Game Mechanics Audit
 
 Primary reference: the Big Brother Fandom Wiki season pages (`https://bigbrother.fandom.com/wiki/Big_Brother_N_(US)`), their "Twists" sections, week-by-week summaries, and the [Pandora's Box](https://bigbrother.fandom.com/wiki/Pandora%27s_Box) page.
@@ -491,3 +491,15 @@ Only BB19 plays out differently on the same seeds. `RS.ENGINE_VERSION` is now 4.
 **Known and correct, so left alone:** BB2 voided jury votes, BB3 tied juries broken by America, BB22 and BB25 repeat HoHs, and real names and competition titles that repeat words ("Will will", "Hungry Hungry", "Ice Ice").
 
 `RS.ENGINE_VERSION` is now 5.
+
+### Follow-up: BB19 Den of Temptation timing
+
+**Change:** in Weeks 1–3 the Den of Temptation now comes right after the Head of Household competition, after the Golden Apple in Week 1 since that happens during the HoH competition, and before the Have-Nots. Before this it ran before the HoH competition.
+
+**Because the HoH is now known:**
+- The Pendant of Protection's curse (nominate yourself as a third nominee) never falls on the sitting HoH.
+- The Pendant still protects its holder at that week's eviction.
+
+**Test:** `test-mechanics.js` 6c checks the order HoH, (Golden Apple), Den, Have-Nots in Weeks 1–3, that there's no Den in any other week, and that the HoH is never cursed.
+
+Only BB19 plays out differently. `RS.ENGINE_VERSION` is now 6.
