@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 5;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing
+  RS.ENGINE_VERSION = 6;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing; 6: BB19 Den of Temptation after the HoH
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -1404,7 +1404,7 @@
 
     // Den of Temptation: America sends one houseguest in each week; each temptation has a curse
     var denUsed = {};
-    function denOfTemptation(act) {
+    function denOfTemptation(act, hoh) {
       var d = sp.den && sp.den[weekNo];
       if (!d) return;
       var pool = act.filter(function (h) { return !denUsed[h.id]; });
@@ -1413,9 +1413,10 @@
       denUsed[h.id] = true;
       var groups = [{ hgs: [card(h, [], { bare: true })], note: (d.text || '').replace(/\{name\}/g, RS.esc(dn(h))) }];
       var others = act.filter(function (x) { return x !== h; });
+      var curseable = others.filter(function (x) { return x !== hoh; });   // the sitting HoH can't nominate themselves
       if (d.kind === 'pendant') {
         powers.push({ kind: 'pendant', name: 'Pendant of Protection', h: h, left: d.evictions || 3 });
-        var cursed = rng.pick(others);
+        var cursed = rng.pick(curseable.length ? curseable : others);
         var by = d.curseBy || weekNo + 2;
         if (cursed) { cursedThird = { h: cursed, from: weekNo, until: by }; groups.push({ hgs: [card(cursed, [{ t: 'Cursed', cls: 'status-nom' }])], note: 'The curse: ' + RS.esc(dn(cursed)) + ' must nominate ' + pr(cursed, 3) + ' as a third nominee by Week ' + by + '.' }); }
       } else if (d.kind === 'ring') {
@@ -2090,7 +2091,6 @@
         pendantWeek(act);
         gardenOfTemptation(act);
         if (night1()) act = active();
-        denOfTemptation(act);
         backstageWeek(act);
         if (bestiePhase() || (sp.besties && weekNo === sp.besties.weeks[0])) setupBesties(act);
       }
@@ -2250,6 +2250,8 @@
         push({ type: 'twist', sidebar: 'Golden Apple', title: 'Golden Apple', groups: [{ hgs: [card(appleHolder, [{ t: 'Safe', cls: 'status-pov' }])],
           note: 'During the Head of Household competition, ' + RS.esc(dn(appleHolder)) + ' picked up the Golden Apple and is safe for the week, but it knocked ' + pr(appleHolder, 1) + ' out of the competition.' }], text: [] });
       }
+      // BB19 Den of Temptation: held right after the HoH competition, before the Have-Nots (Weeks 1-3)
+      if (!isDE) denOfTemptation(act.filter(function (h) { return h.active; }), hoh);
       if (pendant && pendant.h.active && weekNo <= pendant.until && pendant.h !== hoh) makeSafe(pendant.h, 'Pendant of Protection');
       var pend = power('pendant');
       if (pend && pend.h !== hoh) makeSafe(pend.h, 'Pendant of Protection');
