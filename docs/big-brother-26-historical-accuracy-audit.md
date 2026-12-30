@@ -1,4 +1,4 @@
-[big-brother-26-historical-accuracy-audit.md](https://github.com/user-attachments/files/36275556/big-brother-26-historical-accuracy-audit.md)
+[big-brother-26-historical-accuracy-audit.md](https://github.com/user-attachments/files/37030936/big-brother-26-historical-accuracy-audit.md)
 # Big Brother 26 (2024) — Historical Accuracy Audit
 
 **Sources:**
@@ -109,3 +109,33 @@ The simulator uses the same weeks and counts.
 7. **Kenney Kelley** was evicted normally in Week 3, so there's nothing special about him. Expelled and self-evicted houseguests were left alone, as instructed.
 8. **America's Favorite Houseguest** ($50,000; Tucker in real life) is decided by the simulator's usual popularity vote.
 9. **Upgrade and Downgrade formats.** The short descriptions come from the format pages (Repeat After Me, HouseguestsOnly.com, AI Chip Install, Facial Recognition). How each Downgrade loser was ranked (fewest correct, or slowest) follows those pages where they say; otherwise "did worst".
+
+## Follow-up: Deepfake HOH and America's Veto use
+
+**Problem:** both upgrades were won in almost every season, but often never used. In 300 seasons the Deepfake HOH went unused 1 time in 5, and America's Veto 1 time in 3. On the show both were used (Wikipedia): Makensy used America's Veto on herself in Week 3 after being named the replacement nominee, and Quinn used the Deepfake HOH in Week 4 through Angela. Both would have expired after four weeks.
+
+**Fix** (`js/simulator-engine.js`):
+- **Deepfake HOH, Week 4:** if it hasn't been used, the holder always uses it in Week 4, the last week before it expires.
+  - It can't be used if the holder is the HoH that week or has already been evicted. Then it expires and appears on the Powers Expire page.
+- **Deepfake HOH, Weeks 1–3:**
+  - almost never used against an ally or close friend;
+  - likely when the HoH might nominate the holder;
+  - sometimes when the HoH is likely to nominate the holder's allies.
+- **America's Veto:**
+  - a nominated holder saves themselves, including as a replacement nominee, as Makensy did;
+  - otherwise the holder saves an ally, showmance or family member, or a close friend;
+  - in the last week the holder saves whichever nominee they like at all, rather than let the power expire;
+  - America still chooses the replacement.
+
+**Results** (300 seasons, same seeds):
+
+| | Before | Now |
+|---|---|---|
+| Deepfake HOH used | 234 of 293 | 259 of 293 |
+| America's Veto used | 195 of 296 | 262 of 296 |
+
+Every unused Deepfake HOH is now a holder evicted in Weeks 1–3 (25) or one who is HoH in Week 4 (9).
+
+**Test:** `test-mechanics.js` 6d.
+
+Only BB26 plays out differently. `RS.ENGINE_VERSION` is now 7.
