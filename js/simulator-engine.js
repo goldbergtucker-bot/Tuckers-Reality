@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 6;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing; 6: BB19 Den of Temptation after the HoH
+  RS.ENGINE_VERSION = 7;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing; 6: BB19 Den of Temptation after the HoH; 7: BB26 Deepfake HOH forced in Week 4, America's Veto used strategically
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -1577,11 +1577,16 @@
       var df = ainsleyPower('deepfake');
       if (!df || df.h === hoh || act.length < 8) return null;
       var h = df.h, last = weekNo >= (sp.ainsley.powerWeeks || 4);
-      var hostile = like(hoh, h) < 0 || hohWantOf(hoh, h) > 0.3;   // the HoH may well put the holder up
-      var p = !logic ? (last ? 0.7 : 0.2) :
-        last ? (allied(h, hoh) ? 0.35 : 0.85) :
-          (allied(h, hoh) || like(h, hoh) > 0.5 ? 0.03 : hostile ? 0.3 + h.strategy * 0.3 : 0.08 + h.strategy * 0.1);
-      if (rng() >= p) return null;
+      // last chance (Week 4): the power would expire unused, so the holder always uses it (BB26: Quinn used it in Week 4)
+      if (!last) {
+        var hostile = like(hoh, h) < 0 || hohWantOf(hoh, h) > 0.3;   // the HoH may well put the holder up
+        // the holder's own allies are in danger if the HoH would rather nominate one of them than leave them alone
+        var alliesAtRisk = act.some(function (x) { return x !== h && x !== hoh && (allied(h, x) || like(h, x) > 0.5) && hohWantOf(hoh, x) > 0.4; });
+        var p = !logic ? 0.2 :
+          allied(h, hoh) || like(h, hoh) > 0.5 ? 0.03 :
+          hostile ? 0.3 + h.strategy * 0.3 : alliesAtRisk ? 0.18 + h.strategy * 0.2 : 0.06 + h.strategy * 0.08;
+        if (rng() >= p) return null;
+      }
       df.used = true;
       return h;
     }
@@ -1592,12 +1597,17 @@
     function americasVeto(act, hoh, finalNoms, safe, keepOff) {
       var av = ainsleyPower('americasVeto');
       if (!av || act.length < 8) return null;
-      var h = av.h, target = null;
-      if (finalNoms.indexOf(h) >= 0) target = rng() < (logic ? 0.95 : 0.6) ? h : null;
+      var h = av.h, target = null, last = weekNo >= (sp.ainsley.powerWeeks || 4);
+      // a nominated holder saves themselves (BB26: Makensy used it on herself after being named the replacement nominee)
+      if (finalNoms.indexOf(h) >= 0) target = !logic && rng() >= 0.8 ? null : h;
       else {
-        var fav = finalNoms.slice().sort(function (a, b) { return (like(h, b) + (allied(h, b) ? 0.5 : 0)) - (like(h, a) + (allied(h, a) ? 0.5 : 0)); })[0];
-        var last = weekNo >= (sp.ainsley.powerWeeks || 4);
-        if (fav && rng() < (!logic ? 0.2 : allied(h, fav) ? (last ? 0.6 : 0.3) : like(h, fav) > 0.4 ? (last ? 0.3 : 0.08) : 0.02)) target = fav;
+        var care = function (x) { return like(h, x) + (allied(h, x) ? 0.5 : 0) + (bonds[h.id + '|' + x.id] ? 1 : 0); };
+        var fav = finalNoms.slice().sort(function (a, b) { return care(b) - care(a); })[0];
+        // in the last week before it expires, the holder saves whichever nominee they like at all; earlier, they keep it for an ally or a close friend
+        var p = !fav ? 0 : !logic ? (last ? 0.6 : 0.2) :
+          last ? (care(fav) > 0.15 ? 0.9 : care(fav) > 0 ? 0.5 : 0.05) :
+          allied(h, fav) || bonds[h.id + '|' + fav.id] ? 0.45 : like(h, fav) > 0.4 ? 0.18 : 0.02;
+        if (rng() < p) target = fav;
       }
       if (!target) return null;
       var pool = act.filter(function (x) { return x !== hoh && x !== target && finalNoms.indexOf(x) < 0 && !safe[x.id] && keepOff.indexOf(x) < 0; });
