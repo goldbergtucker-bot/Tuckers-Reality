@@ -1,4 +1,4 @@
-[big-brother-26-historical-accuracy-audit.md](https://github.com/user-attachments/files/37030936/big-brother-26-historical-accuracy-audit.md)
+[big-brother-26-historical-accuracy-audit.md](https://github.com/user-attachments/files/37031183/big-brother-26-historical-accuracy-audit.md)
 # Big Brother 26 (2024) — Historical Accuracy Audit
 
 **Sources:**
@@ -139,3 +139,25 @@ Every unused Deepfake HOH is now a holder evicted in Weeks 1–3 (25) or one who
 **Test:** `test-mechanics.js` 6d.
 
 Only BB26 plays out differently. `RS.ENGINE_VERSION` is now 7.
+
+## Follow-up: BB26-only audit
+
+**Fix:** the JANKIE Power of Veto now counts as a Veto win in the season statistics. Before, its winner was left out.
+- Win counts feed how much of a competition threat the house sees in a player, so BB26 seasons play out a little differently.
+- `RS.ENGINE_VERSION` is now 8.
+
+**Checked, no problems found:**
+- `tools/sweep.js` on 500 BB26 seasons: 0 issues.
+- **Voting audit, 300 seasons:** every houseguest who should vote does. The exceptions are the real rules: two HoHs in Week 1, mascots, and the dethroned HoH and Deepfake holder.
+- **Statistics audit, 300 seasons:** match the rounds. The only difference is a Deepfake week, where the round records the controller and the HoH win stays with the real HoH.
+- **Text:** all 184 BB26 sentence patterns were read, with no grammar or pronoun glitches.
+- **A full season read by hand:** every vote total matches the number of eligible voters.
+- **Structure against Wikipedia:**
+  - AI Arena in Weeks 1–7 with three nominees;
+  - AI Instigator in Week 6, paid after the eviction;
+  - jury of seven announced after Week 7, with the first juror in Week 8;
+  - JANKIE World in Week 9, where the runner-up must beat a carnival game;
+  - Evil AINSLEY, Zingbot and the Double Eviction in Week 10;
+  - 14 evictions, a 3-part Final HoH, and $50,000 for America's Favorite.
+- **Have-Nots:** Week 2 Have-Nots follow the wiki's Have/Have-Not table (Leah, Makensy, Rubina, Lisa), which Wikipedia doesn't mention.
+- **Browser:** two BB26 seasons, every page, with no errors.
