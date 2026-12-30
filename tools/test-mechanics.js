@@ -114,6 +114,30 @@ test('6c. BB19 Den of Temptation: in Weeks 1-3 it comes right after the HoH comp
     });
   }
 });
+test('6d. BB26 upgrades: the Deepfake HOH is always used by Week 4 unless its holder was evicted first or is HoH in Week 4', st => {
+  const strip = s => String(s).replace(/<[^>]+>/g, '').replace(/&#39;/g, "'");
+  let used = 0, won = 0, av = 0;
+  for (let i = 0; i < RUNS; i++) {
+    const r = sim(26, i), J = strip(JSON.stringify(r.events));
+    const h = r.houseguests.find(x => J.indexOf(x.name + ' is upgraded and wins the Deepfake') >= 0 || J.indexOf(x.first + ' is upgraded and wins the Deepfake') >= 0);
+    if (h) {
+      won++; st.seen++;
+      const df = r.rounds.find(rd => rd.deepfake);
+      if (df) { used++; ok(st, df.week <= 4, 'seed ' + i + ': Deepfake HOH used in Week ' + df.week); }
+      else {
+        const out = r.rounds.find(rd => [].concat(rd.evicted || []).indexOf(h) >= 0);
+        const wk4 = r.rounds.find(rd => rd.week === 4 && !rd.de);
+        ok(st, (out && out.week < 4) || (wk4 && wk4.hoh === h), 'seed ' + i + ': Deepfake HOH never used although ' + h.first + ' was in the game and not HoH in Week 4');
+      }
+    }
+    r.rounds.forEach(rd => { if (rd.week > 4) return;
+      const avPage = r.events.find(e => e.sidebar === "America's Veto" && r.groups[e.group].label === 'Week ' + rd.week);
+      if (avPage) av++;
+    });
+  }
+  ok(st, won > 0 && used / won > 0.8, 'Deepfake HOH used in only ' + used + ' of ' + won + ' seasons');
+  st.info = { deepfakeWon: won, deepfakeUsed: used, americasVetoUsed: av };
+});
 test('7c. BB24 Festie Besties: when the Veto saves a set, the replacement is a whole set (or every eligible member of one), and at least two nominees always face the vote', st => {
   let replWeeks = 0;
   for (let i = 0; i < RUNS * 2; i++) {
