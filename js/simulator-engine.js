@@ -104,7 +104,7 @@
    */
   /* Simulator version, stored in saves and season codes. BUMP THIS whenever a change makes the same seed and
      cast play out differently, so older saves and codes can warn that they may replay a little differently. */
-  RS.ENGINE_VERSION = 7;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing; 6: BB19 Den of Temptation after the HoH; 7: BB26 Deepfake HOH forced in Week 4, America's Veto used strategically
+  RS.ENGINE_VERSION = 8;   // 2: allies only nominate each other for a reason; 3: ally nominations almost never happen; 4: BB19 Temptation Competition before nominations, BB8 America's pick isn't a betrayal; 5: BB24 whole-set replacements, BB7 Coup timing; 6: BB19 Den of Temptation after the HoH; 7: BB26 Deepfake HOH forced in Week 4, America's Veto used strategically; 8: BB26 JANKIE Veto counts as a Veto win
 
   RS.simulateBigBrother = function (season, cast, options) {
     options = options || {};
@@ -2867,6 +2867,7 @@
       var jk = !isDE && sp.jankie && sp.jankie.week === weekNo && povRank[1] ? povRank[1] : null;
       if (jk) {
         holders.push({ hg: jk, src: 'JANKIE Power of Veto' });
+        jk.stats.pov++;   // the JANKIE Veto is a Power of Veto win (like a second Veto)
         round.jankie = jk;
         povGroups.push({ label: sp.jankie.name || 'JANKIE Power of Veto', hgs: [card(jk, [{ t: 'JANKIE Veto', cls: 'status-pov' }])] });
         povText.push(RS.esc(dn(jk)) + ' comes in second and wins the ' + RS.esc(sp.jankie.name || 'JANKIE Power of Veto') + '. To use it, ' + pr(jk, 0) + ' must first complete one of JANKIE\'s carnival games at the Veto meeting.');
