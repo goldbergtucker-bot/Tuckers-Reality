@@ -63,7 +63,7 @@
   }
 
   var HELP = {
-    profiles: 'Each houseguest has six stats from 1 to 10. Physical, Mental and Endurance decide who wins those kinds of competitions. Social drives house events and jury appeal. Strategy makes a houseguest target bigger threats. Loyalty makes them stick to their alliances.',
+    profiles: 'Each houseguest has six stats from 1 to 10. Physical, Mental and Endurance decide who wins those kinds of competitions. Social drives house events and jury appeal. Strategy makes a houseguest target bigger threats. Loyalty makes them stick to their alliances. Reset All to Neutral sets every stat to 5 for everyone; Reset to Defaults brings back each houseguest\'s own stats.',
     popularity: 'Popularity (1–10) is how well the audience and house see each houseguest. Unpopular houseguests are nominated more often and have a harder time with the jury. Popularity rises and falls with house events, and very unpopular houseguests trigger their own events.',
     relationships: 'Click a houseguest to see their relationships. "Feels" is how they feel about each person. There are 9 levels from Enemies to Best Friends, plus Showmance and Family. Leave "Mutual" ticked for a relationship that goes both ways, or untick it to set how the other person feels back, for one-sided relationships like a Crush or a friendship that isn\'t returned. Friends protect each other and enemies target each other. Showmances and family almost always stick together. Relationships keep changing during the season unless you tick "Permanent": a permanent relationship stays exactly as set, both ways, for the whole season, and nothing in the house can change it. Open Relationships in the right-hand menu during a season to see the chart.',
     alliances: 'Alliances protect their members in nominations, Veto decisions and votes. Loyalty (1–10) is how reliably members stick together. Nominating an ally lowers an alliance\'s loyalty, and it can fall apart. New alliances can also form during the season.'
@@ -102,7 +102,7 @@
             return '<td><select data-prof="' + esc(n) + '" data-stat="' + s.key + '">' + options(RS.POP_LEVELS, p[s.key]) + '</select></td>';
           }).join('') + '</tr>';
         });
-        return h + '</table></div>' + footer('<a data-se="randomize">Randomize All</a> | <a data-se="reset">Reset to Defaults</a><br>');
+        return h + '</table></div>' + footer('<a data-se="randomize">Randomize All</a> | <a data-se="neutral">Reset All to Neutral</a> | <a data-se="reset">Reset to Defaults</a><br>');
       }
 
       function viewPopularity() {
@@ -248,6 +248,11 @@
         if (act === 'perm-all' || act === 'perm-none') {
           draft.permanent = [];
           if (act === 'perm-all') names.forEach(function (a, i) { names.slice(i + 1).forEach(function (b) { draft.permanent.push(RS.relKey(a, b)); }); });
+          return draw();
+        }
+        if (act === 'neutral' && mode === 'profiles') {
+          // every stat at 5, so no houseguest starts stronger or weaker than another
+          names.forEach(function (n) { var p = {}; RS.BB_STATS.forEach(function (s) { p[s.key] = 5; }); draft.profiles[n] = p; });
           return draw();
         }
         if (act === 'reset') {
